@@ -1,0 +1,794 @@
+//
+//  SpeedTestApp.swift
+//  网络测速 / Speed Test（单文件版，iOS 15+，中文 / English）
+//
+//  使用方法：
+//  1. Xcode 新建 iOS App（Interface: SwiftUI, Language: Swift）
+//  2. 删除自动生成的 XXXApp.swift 和 ContentView.swift，把本文件拖进项目
+//  3. 无需任何额外权限，免费 Apple ID 即可自签运行
+//
+
+import SwiftUI
+import Network
+import Foundation
+import Darwin
+import CoreFoundation
+
+// MARK: - App 入口
+
+@main
+struct SpeedTestApp: App {
+    var body: some Scene {
+        WindowGroup { ContentView() }
+    }
+}
+
+// MARK: - 多语言（中文 / English，默认跟随系统）
+
+enum Lang { case zh, en }
+
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case system, zh, en
+    var id: String { rawValue }
+}
+
+enum K: Hashable {
+    case title, connection, localIP, publicIP, regionNode
+    case connChecking, connNone, connWifi, connCellular, connWired, connOther
+    case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
+    case download, upload, latency, jitter
+    case start, running, again
+    case history, clear, noHistory, deleteItem, time, type, ipPrefix
+    case testFailed, language, langSystem
+}
+
+final class LanguageManager: ObservableObject {
+    private let key = "app.language"
+
+    @Published var setting: AppLanguage {
+        didSet { UserDefaults.standard.set(setting.rawValue, forKey: key) }
+    }
+
+    init() {
+        let saved = UserDefaults.standard.string(forKey: "app.language") ?? ""
+        setting = AppLanguage(rawValue: saved) ?? .system
+    }
+
+    // 实际使用的语言：选"跟随系统"时按系统首选语言判断，中文系统用中文，其余用英文
+    var lang: Lang {
+        switch setting {
+        case .zh: return .zh
+        case .en: return .en
+        case .system:
+            let code = Locale.preferredLanguages.first ?? "en"
+            return code.hasPrefix("zh") ? .zh : .en
+        }
+    }
+
+    var locale: Locale { Locale(identifier: lang == .zh ? "zh_CN" : "en_US") }
+
+    func t(_ k: K) -> String {
+        guard let pair = Self.table[k] else { return "" }
+        return lang == .zh ? pair.zh : pair.en
+    }
+
+    func name(of l: AppLanguage) -> String {
+        switch l {
+        case .system: return t(.langSystem)
+        case .zh: return "中文"
+        case .en: return "English"
+        }
+    }
+
+    private typealias Pair = (zh: String, en: String)
+
+    private static let table: [K: Pair] = [
+        .title: ("网络测速", "Speed Test"),
+        .connection: ("连接方式", "Connection"),
+        .localIP: ("局域网 IP", "Local IP"),
+        .publicIP: ("公网 IP", "Public IP"),
+        .regionNode: ("出口地区 / 节点", "Region / Server"),
+        .connChecking: ("检测中…", "Checking…"),
+        .connNone: ("未连接", "Offline"),
+        .connWifi: ("Wi-Fi", "Wi-Fi"),
+        .connCellular: ("蜂窝网络", "Cellular"),
+        .connWired: ("有线网络", "Ethernet"),
+        .connOther: ("其他", "Other"),
+        .phaseIdle: ("准备就绪", "Ready"),
+        .phasePing: ("测试延迟…", "Testing latency…"),
+        .phaseDownload: ("测试下载…", "Testing download…"),
+        .phaseUpload: ("测试上传…", "Testing upload…"),
+        .phaseDone: ("测试完成", "Test complete"),
+        .download: ("下载", "Download"),
+        .upload: ("上传", "Upload"),
+        .latency: ("延迟", "Ping"),
+        .jitter: ("抖动", "Jitter"),
+        .start: ("开始测速", "Start Test"),
+        .running: ("测试中…", "Testing…"),
+        .again: ("重新测速", "Test Again"),
+        .history: ("历史记录", "History"),
+        .clear: ("清空", "Clear"),
+        .noHistory: ("还没有测试记录", "No test results yet"),
+        .deleteItem: ("删除这条", "Delete"),
+        .time: ("时间", "Time"),
+        .type: ("类型", "Type"),
+        .ipPrefix: ("IP：", "IP: "),
+        .testFailed: ("测试失败：请检查网络连接", "Test failed. Please check your network connection."),
+        .language: ("语言", "Language"),
+        .langSystem: ("跟随系统", "System"),
+    ]
+}
+
+// MARK: - 数据模型
+
+struct TestResult: Codable, Identifiable {
+    var id = UUID()
+    var date: Date
+    var download: Double   // Mbps
+    var upload: Double     // Mbps
+    var ping: Double       // ms
+    var jitter: Double     // ms
+    var ip: String
+}
+
+// MARK: - 线程安全的字节计数器
+
+final class ByteCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _bytes: Int64 = 0
+    private var _stopped = false
+
+    func add(_ n: Int64) { lock.lock(); _bytes += n; lock.unlock() }
+    var total: Int64 { lock.lock(); defer { lock.unlock() }; return _bytes }
+    func stop() { lock.lock(); _stopped = true; lock.unlock() }
+    var stopped: Bool { lock.lock(); defer { lock.unlock() }; return _stopped }
+}
+
+// MARK: - 下载 / 上传 Delegate（任务结束后自动续上，保持带宽跑满）
+
+final class DownloadDelegate: NSObject, URLSessionDataDelegate {
+    let counter: ByteCounter
+    let request: URLRequest
+    init(counter: ByteCounter, request: URLRequest) {
+        self.counter = counter
+        self.request = request
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        counter.add(Int64(data.count))
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if error == nil && !counter.stopped {
+            session.dataTask(with: request).resume()
+        }
+    }
+}
+
+final class UploadDelegate: NSObject, URLSessionTaskDelegate {
+    let counter: ByteCounter
+    let request: URLRequest
+    let payload: Data
+    init(counter: ByteCounter, request: URLRequest, payload: Data) {
+        self.counter = counter
+        self.request = request
+        self.payload = payload
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                    totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        counter.add(bytesSent)
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if error == nil && !counter.stopped {
+            session.uploadTask(with: request, from: payload).resume()
+        }
+    }
+}
+
+// MARK: - 测速引擎
+
+@MainActor
+final class SpeedTestEngine: ObservableObject {
+    enum Phase {
+        case idle, ping, download, upload, done
+
+        var titleKey: K {
+            switch self {
+            case .idle: return .phaseIdle
+            case .ping: return .phasePing
+            case .download: return .phaseDownload
+            case .upload: return .phaseUpload
+            case .done: return .phaseDone
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .idle: return .gray
+            case .ping: return .orange
+            case .download: return .blue
+            case .upload: return .green
+            case .done: return .purple
+            }
+        }
+    }
+
+    @Published var phase: Phase = .idle
+    @Published var liveSpeed: Double = 0
+    @Published var progress: Double = 0
+    @Published var download: Double = 0
+    @Published var upload: Double = 0
+    @Published var ping: Double = 0
+    @Published var jitter: Double = 0
+    @Published var history: [TestResult] = []
+    @Published var errorDetail: String?
+
+    private let historyKey = "speedtest.history.v1"
+    private let base = "https://speed.cloudflare.com"
+    private let testDuration: TimeInterval = 8
+
+    var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
+
+    init() { loadHistory() }
+
+    // 完整测试流程
+    func start(ip: String) async {
+        guard !isRunning else { return }
+        errorDetail = nil
+        download = 0; upload = 0; ping = 0; jitter = 0; liveSpeed = 0; progress = 0
+
+        do {
+            phase = .ping
+            try await runPing()
+
+            phase = .download
+            liveSpeed = 0
+            download = await runThroughput(upload: false)
+
+            phase = .upload
+            liveSpeed = 0
+            upload = await runThroughput(upload: true)
+
+            liveSpeed = 0
+            progress = 1
+            phase = .done
+
+            let result = TestResult(date: Date(), download: download, upload: upload,
+                                    ping: ping, jitter: jitter, ip: ip)
+            history.insert(result, at: 0)
+            if history.count > 50 { history.removeLast(history.count - 50) }
+            saveHistory()
+        } catch {
+            errorDetail = error.localizedDescription
+            phase = .idle
+        }
+    }
+
+    // 延迟与抖动
+    private func runPing() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.timeoutIntervalForRequest = 5
+        let session = URLSession(configuration: config)
+        defer { session.finishTasksAndInvalidate() }
+
+        var samples: [Double] = []
+        let total = 11   // 第 1 次用于建立连接，不计入
+        for i in 0..<total {
+            guard let url = URL(string: "\(base)/__down?bytes=0&r=\(UUID().uuidString)") else { continue }
+            let t0 = CFAbsoluteTimeGetCurrent()
+            do {
+                _ = try await session.data(from: url)
+            } catch {
+                if i == 0 { throw error }
+                continue
+            }
+            let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+            if i > 0 {
+                samples.append(ms)
+                ping = samples.reduce(0, +) / Double(samples.count)
+            }
+            progress = Double(i + 1) / Double(total)
+            try? await Task.sleep(nanoseconds: 80_000_000)
+        }
+        guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
+
+        var diffs: [Double] = []
+        for i in 1..<samples.count { diffs.append(abs(samples[i] - samples[i - 1])) }
+        jitter = diffs.reduce(0, +) / Double(diffs.count)
+    }
+
+    // 下载 / 上传吞吐量
+    private func runThroughput(upload isUpload: Bool) async -> Double {
+        let counter = ByteCounter()
+        let config = URLSessionConfiguration.ephemeral
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 15
+        config.httpMaximumConnectionsPerHost = 6
+
+        let session: URLSession
+        if isUpload {
+            let payload = Data(count: 8_000_000)
+            var req = URLRequest(url: URL(string: "\(base)/__up")!)
+            req.httpMethod = "POST"
+            req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+            let delegate = UploadDelegate(counter: counter, request: req, payload: payload)
+            session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
+            for _ in 0..<3 { session.uploadTask(with: req, from: payload).resume() }
+        } else {
+            let req = URLRequest(url: URL(string: "\(base)/__down?bytes=50000000&r=\(UUID().uuidString)")!)
+            let delegate = DownloadDelegate(counter: counter, request: req)
+            session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
+            for _ in 0..<4 { session.dataTask(with: req).resume() }
+        }
+
+        let start = Date()
+        var lastTime = start
+        var lastBytes: Int64 = 0
+        var smooth = 0.0
+        var warmed = false
+        var warmBytes: Int64 = 0
+        var warmTime = start
+        let warmup: TimeInterval = 1.5
+
+        while Date().timeIntervalSince(start) < testDuration {
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            let now = Date()
+            let bytes = counter.total
+            let dt = now.timeIntervalSince(lastTime)
+            if dt > 0 {
+                let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
+                smooth = smooth == 0 ? inst : smooth * 0.65 + inst * 0.35
+                liveSpeed = smooth
+            }
+            lastTime = now
+            lastBytes = bytes
+
+            let elapsed = now.timeIntervalSince(start)
+            progress = min(1, elapsed / testDuration)
+            if !warmed && elapsed >= warmup {
+                warmed = true
+                warmBytes = bytes
+                warmTime = now
+            }
+        }
+
+        let endBytes = counter.total
+        let endTime = Date()
+        counter.stop()
+        session.invalidateAndCancel()
+
+        let result: Double
+        if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
+            result = Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
+        } else {
+            result = Double(endBytes) * 8 / max(0.1, endTime.timeIntervalSince(start)) / 1_000_000
+        }
+        return result
+    }
+
+    // 历史记录
+    func deleteResult(_ r: TestResult) {
+        history.removeAll { $0.id == r.id }
+        saveHistory()
+    }
+
+    func clearHistory() {
+        history.removeAll()
+        saveHistory()
+    }
+
+    private func saveHistory() {
+        if let data = try? JSONEncoder().encode(history) {
+            UserDefaults.standard.set(data, forKey: historyKey)
+        }
+    }
+
+    private func loadHistory() {
+        guard let data = UserDefaults.standard.data(forKey: historyKey),
+              let items = try? JSONDecoder().decode([TestResult].self, from: data) else { return }
+        history = items
+    }
+}
+
+// MARK: - 网络信息（连接方式 / IP）
+
+enum ConnectionType {
+    case checking, none, wifi, cellular, wired, other
+
+    var key: K {
+        switch self {
+        case .checking: return .connChecking
+        case .none: return .connNone
+        case .wifi: return .connWifi
+        case .cellular: return .connCellular
+        case .wired: return .connWired
+        case .other: return .connOther
+        }
+    }
+}
+
+final class NetworkInfo: ObservableObject {
+    @Published var connection: ConnectionType = .checking
+    @Published var localIP = "—"
+    @Published var publicIP = "—"
+    @Published var region = "—"
+    @Published var node = "—"
+
+    private let monitor = NWPathMonitor()
+
+    init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if path.status != .satisfied {
+                    self.connection = .none
+                } else if path.usesInterfaceType(.wifi) {
+                    self.connection = .wifi
+                } else if path.usesInterfaceType(.cellular) {
+                    self.connection = .cellular
+                } else if path.usesInterfaceType(.wiredEthernet) {
+                    self.connection = .wired
+                } else {
+                    self.connection = .other
+                }
+                self.localIP = Self.wifiIPAddress() ?? "—"
+            }
+        }
+        monitor.start(queue: DispatchQueue(label: "net.monitor"))
+    }
+
+    func refresh() {
+        localIP = Self.wifiIPAddress() ?? "—"
+        fetchPublicInfo()
+    }
+
+    // 公网 IP（Cloudflare trace）
+    func fetchPublicInfo() {
+        Task {
+            guard let url = URL(string: "https://www.cloudflare.com/cdn-cgi/trace"),
+                  let (data, _) = try? await URLSession.shared.data(from: url),
+                  let text = String(data: data, encoding: .utf8) else { return }
+            var dict: [String: String] = [:]
+            for line in text.split(separator: "\n") {
+                let kv = line.split(separator: "=", maxSplits: 1)
+                if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
+            }
+            await MainActor.run {
+                self.publicIP = dict["ip"] ?? "—"
+                self.region = dict["loc"] ?? "—"
+                self.node = dict["colo"] ?? "—"
+            }
+        }
+    }
+
+    // 局域网 IP（en0 = Wi-Fi）
+    static func wifiIPAddress() -> String? {
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
+        defer { freeifaddrs(ifaddr) }
+
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            guard let addr = ptr.pointee.ifa_addr,
+                  addr.pointee.sa_family == UInt8(AF_INET),
+                  String(cString: ptr.pointee.ifa_name) == "en0" else { continue }
+            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            getnameinfo(addr, socklen_t(addr.pointee.sa_len), &host, socklen_t(host.count),
+                        nil, 0, NI_NUMERICHOST)
+            return String(cString: host)
+        }
+        return nil
+    }
+}
+
+// MARK: - 仪表盘
+
+struct GaugeView: View {
+    let value: Double
+    let unit: String
+    let fraction: Double
+    let title: String
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .trim(from: 0, to: 0.75)
+                .stroke(Color.gray.opacity(0.18),
+                        style: StrokeStyle(lineWidth: 20, lineCap: .round))
+                .rotationEffect(.degrees(135))
+
+            Circle()
+                .trim(from: 0, to: 0.75 * max(0.003, min(1, fraction)))
+                .stroke(
+                    LinearGradient(colors: [color.opacity(0.5), color],
+                                   startPoint: .leading, endPoint: .trailing),
+                    style: StrokeStyle(lineWidth: 20, lineCap: .round)
+                )
+                .rotationEffect(.degrees(135))
+                .animation(.easeOut(duration: 0.3), value: fraction)
+
+            VStack(spacing: 2) {
+                Text(String(format: value >= 100 ? "%.0f" : "%.1f", value))
+                    .font(.system(size: 54, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                Text(unit)
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+                Text(title)
+                    .font(.subheadline)
+                    .foregroundStyle(color)
+                    .padding(.top, 4)
+            }
+        }
+        .frame(width: 250, height: 250)
+    }
+}
+
+// MARK: - 趋势图（自绘，兼容 iOS 15）
+
+struct TrendChart: View {
+    let download: [Double]
+    let upload: [Double]
+    let downloadLabel: String
+    let uploadLabel: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geo in
+                let maxV = max(1, (download + upload).max() ?? 1) * 1.1
+                ZStack {
+                    ForEach(0..<4) { i in
+                        Path { p in
+                            let y = geo.size.height * CGFloat(i) / 3
+                            p.move(to: CGPoint(x: 0, y: y))
+                            p.addLine(to: CGPoint(x: geo.size.width, y: y))
+                        }
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    }
+                    line(download, size: geo.size, maxV: maxV, color: .blue)
+                    line(upload, size: geo.size, maxV: maxV, color: .green)
+                }
+            }
+            HStack(spacing: 16) {
+                legend(downloadLabel, .blue)
+                legend(uploadLabel, .green)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private func legend(_ text: String, _ color: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text)
+        }
+    }
+
+    private func line(_ values: [Double], size: CGSize, maxV: Double, color: Color) -> some View {
+        Path { p in
+            for (i, v) in values.enumerated() {
+                let x = size.width * CGFloat(i) / CGFloat(max(1, values.count - 1))
+                let y = size.height * (1 - CGFloat(v / maxV))
+                if i == 0 {
+                    p.move(to: CGPoint(x: x, y: y))
+                } else {
+                    p.addLine(to: CGPoint(x: x, y: y))
+                }
+            }
+        }
+        .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+    }
+}
+
+// MARK: - 主界面
+
+struct ContentView: View {
+    @StateObject private var engine = SpeedTestEngine()
+    @StateObject private var info = NetworkInfo()
+    @StateObject private var lang = LanguageManager()
+
+    private func t(_ k: K) -> String { lang.t(k) }
+
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(spacing: 16) {
+                    gaugeSection
+                    startButton
+                    infoCard
+                    metricsRow
+                    if let detail = engine.errorDetail {
+                        Text("\(t(.testFailed)) (\(detail))")
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                    }
+                    historySection
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(t(.title))
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    HStack(spacing: 16) {
+                        Menu {
+                            Picker(t(.language), selection: $lang.setting) {
+                                ForEach(AppLanguage.allCases) { l in
+                                    Text(lang.name(of: l)).tag(l)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "globe")
+                        }
+                        Button {
+                            info.refresh()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+        .environment(\.locale, lang.locale)
+        .onAppear { info.refresh() }
+    }
+
+    // 网络信息卡片
+    private var infoCard: some View {
+        VStack(spacing: 10) {
+            infoRow("wifi", t(.connection), t(info.connection.key))
+            infoRow("house", t(.localIP), info.localIP)
+            infoRow("globe", t(.publicIP), info.publicIP)
+            infoRow("mappin.and.ellipse", t(.regionNode), "\(info.region) / \(info.node)")
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
+        HStack {
+            Image(systemName: icon).frame(width: 24).foregroundStyle(.blue)
+            Text(label).foregroundStyle(.secondary)
+            Spacer()
+            Text(value)
+                .font(.system(.body, design: .monospaced))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .textSelection(.enabled)
+        }
+        .font(.subheadline)
+    }
+
+    // 仪表盘
+    private var gaugeSection: some View {
+        VStack(spacing: 12) {
+            if engine.phase == .ping {
+                GaugeView(value: engine.ping, unit: "ms",
+                          fraction: min(1, engine.ping / 200),
+                          title: t(engine.phase.titleKey), color: engine.phase.color)
+            } else {
+                // 对数刻度：0–1000 Mbps
+                let frac = min(1, log10(1 + engine.liveSpeed) / log10(1001))
+                GaugeView(value: engine.liveSpeed, unit: "Mbps",
+                          fraction: frac,
+                          title: t(engine.phase.titleKey), color: engine.phase.color)
+            }
+            if engine.isRunning {
+                ProgressView(value: engine.progress)
+                    .tint(engine.phase.color)
+                    .padding(.horizontal, 40)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    // 四项指标
+    private var metricsRow: some View {
+        HStack(spacing: 10) {
+            metric(t(.download), engine.download, "Mbps", "arrow.down.circle.fill", .blue)
+            metric(t(.upload), engine.upload, "Mbps", "arrow.up.circle.fill", .green)
+            metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange)
+            metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink)
+        }
+    }
+
+    private func metric(_ title: String, _ value: Double, _ unit: String,
+                        _ icon: String, _ color: Color) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon).foregroundStyle(color)
+            Text(value > 0 ? String(format: "%.1f", value) : "—")
+                .font(.headline).monospacedDigit()
+            Text(unit).font(.caption2).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    // 开始按钮
+    private var startButton: some View {
+        Button {
+            info.refresh()
+            Task { await engine.start(ip: info.publicIP) }
+        } label: {
+            Text(engine.isRunning ? t(.running) : (engine.phase == .done ? t(.again) : t(.start)))
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(engine.isRunning)
+    }
+
+    // 历史记录
+    private var historySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(t(.history)).font(.headline)
+                Spacer()
+                if !engine.history.isEmpty {
+                    Button(t(.clear), role: .destructive) { engine.clearHistory() }
+                        .font(.subheadline)
+                }
+            }
+
+            if engine.history.isEmpty {
+                Text(t(.noHistory))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 20)
+            } else {
+                if engine.history.count >= 2 {
+                    let items = Array(engine.history.prefix(20).reversed())
+                    TrendChart(download: items.map { $0.download },
+                               upload: items.map { $0.upload },
+                               downloadLabel: t(.download),
+                               uploadLabel: t(.upload))
+                        .frame(height: 170)
+                }
+
+                ForEach(engine.history) { r in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(r.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened)
+                                .locale(lang.locale)))
+                            .font(.subheadline.bold())
+                        HStack(spacing: 12) {
+                            Label(String(format: "%.1f", r.download), systemImage: "arrow.down")
+                                .foregroundStyle(.blue)
+                            Label(String(format: "%.1f", r.upload), systemImage: "arrow.up")
+                                .foregroundStyle(.green)
+                            Label(String(format: "%.0f ms", r.ping), systemImage: "bolt")
+                                .foregroundStyle(.orange)
+                            Label(String(format: "%.1f ms", r.jitter), systemImage: "waveform.path")
+                                .foregroundStyle(.pink)
+                        }
+                        .font(.caption)
+                        .labelStyle(.titleAndIcon)
+                        Text("\(t(.ipPrefix))\(r.ip)")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                    .contextMenu {
+                        Button(t(.deleteItem), role: .destructive) { engine.deleteResult(r) }
+                    }
+                }
+            }
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
