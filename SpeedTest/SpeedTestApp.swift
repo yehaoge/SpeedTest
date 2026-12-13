@@ -360,9 +360,9 @@ final class SpeedTestEngine: ObservableObject {
             upload = await runThroughput(upload: true)
             liveSpeed = upload
 
-            liveSpeed = download   // 测完仪表盘停在下载结果，和卡片一致
             progress = 1
             phase = .done
+            liveSpeed = download   // 测完仪表盘停在下载结果，和卡片一致
 
             let result = TestResult(date: Date(), download: download, upload: upload,
                                     ping: ping, jitter: jitter, loss: loss, ip: ip)
@@ -385,7 +385,7 @@ final class SpeedTestEngine: ObservableObject {
 
         var samples: [Double] = []
         var failures = 0
-        let total = 21   // 第 1 次用于建立连接，不计入；其余 20 次统计丢包
+        let total = 51   // 第 1 次用于建立连接，不计入；其余 50 次统计丢包
         for i in 0..<total {
             let sep = node.pingURL.contains("?") ? "&" : "?"
             guard let url = URL(string: "\(node.pingURL)\(sep)r=\(UUID().uuidString)") else { continue }
@@ -406,7 +406,7 @@ final class SpeedTestEngine: ObservableObject {
                 ping = samples.reduce(0, +) / Double(samples.count)
             }
             progress = Double(i + 1) / Double(total)
-            try? await Task.sleep(nanoseconds: 200_000_000)
+            try? await Task.sleep(nanoseconds: 30_000_000)
         }
         guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
 
