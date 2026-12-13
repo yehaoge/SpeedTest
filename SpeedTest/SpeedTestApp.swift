@@ -332,7 +332,7 @@ final class SpeedTestEngine: ObservableObject {
     private let historyKey = "speedtest.history.v1"
     private let base = "https://speed.cloudflare.com"
     private var node: SpeedNode = .chinaAuto
-    private let testDuration: TimeInterval = 10
+    private let testDuration: TimeInterval = 12
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
 
@@ -406,7 +406,7 @@ final class SpeedTestEngine: ObservableObject {
                 ping = samples.reduce(0, +) / Double(samples.count)
             }
             progress = Double(i + 1) / Double(total)
-            try? await Task.sleep(nanoseconds: 80_000_000)
+            try? await Task.sleep(nanoseconds: 200_000_000)
         }
         guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
 
@@ -457,16 +457,16 @@ final class SpeedTestEngine: ObservableObject {
         var warmBytes: Int64 = 0
         var warmTime = start
         var samples: [Double] = []
-        let warmup: TimeInterval = 1.5
+        let warmup: TimeInterval = 2.5
 
         while Date().timeIntervalSince(start) < testDuration {
-            try? await Task.sleep(nanoseconds: 150_000_000)
+            try? await Task.sleep(nanoseconds: 250_000_000)
             let now = Date()
             let bytes = counter.total
             let dt = now.timeIntervalSince(lastTime)
             if dt > 0 {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
-                smooth = smooth == 0 ? inst : smooth * 0.65 + inst * 0.35
+                smooth = smooth == 0 ? inst : smooth * 0.85 + inst * 0.15
                 liveSpeed = smooth
                 if warmed { samples.append(inst) }
             }
