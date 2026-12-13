@@ -35,6 +35,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
 enum K: Hashable {
     case title, connection, localIP, publicIP, publicIPv6, regionNode, cellularTech
+    case ipLocation, ipQueryTitle, ipInputHint, query, querying, queryFailed, isp, asn
     case connChecking, connNone, connWifi, connCellular, connWired, connOther
     case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
     case download, upload, latency, jitter
@@ -95,6 +96,14 @@ final class LanguageManager: ObservableObject {
         .publicIP: ("公网 IPv4", "Public IPv4"),
         .publicIPv6: ("公网 IPv6", "Public IPv6"),
         .regionNode: ("出口地区 / 节点", "Region / Server"),
+        .ipLocation: ("IP 归属地", "IP Location"),
+        .ipQueryTitle: ("IP 归属地查询", "IP Lookup"),
+        .ipInputHint: ("输入 IP 地址", "Enter an IP address"),
+        .query: ("查询", "Look Up"),
+        .querying: ("查询中…", "Looking up…"),
+        .queryFailed: ("查询失败，检查 IP 是否正确", "Lookup failed, check the IP"),
+        .isp: ("运营商", "ISP"),
+        .asn: ("ASN", "ASN"),
         .cellularTech: ("蜂窝制式", "Cellular"),
         .statsMax: ("最高", "Max"),
         .statsMin: ("最低", "Min"),
@@ -151,13 +160,13 @@ final class LanguageManager: ObservableObject {
         .done: ("完成", "Done"),
         .versionLabel: ("版本", "Version"),
         .aboutFeatures: (
-            "下载速度、上传速度、延迟（Ping）和抖动一次测完，仪表盘实时显示，Mbps / MB/s 单位可切换，历史记录自动保存并绘制趋势图。",
-            "Measures download, upload, ping and jitter in one run with a live gauge. Switch between Mbps and MB/s anytime; history is saved automatically with a trend chart."
+            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信，全球自动及东京、首尔、新加坡、悉尼、洛杉矶等城市\n• 网络信息：连接方式、蜂窝制式、局域网 IP、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
+            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom, Global Auto plus Tokyo, Seoul, Singapore, Sydney, Los Angeles and more\n• Network info: connection type, cellular radio, local IP, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
-            "国内节点走国内镜像与运营商测速节点，全球节点走 Cloudflare + 东京、首尔、新加坡、悉尼、洛杉矶多节点并行。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
-            "China servers use domestic mirrors and carrier speed-test nodes; Global uses Cloudflare plus Tokyo, Seoul, Singapore, Sydney and Los Angeles nodes in parallel. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. The globe icon switches language; the refresh icon re-checks your IP info."
+            "国内下载走华为云、清华、南大、浙大四镜像并行，上传走全球节点；全球下载多节点并行、失败自动切换。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors in parallel, uploads use the global server; Global downloads use several nodes in parallel with automatic failover. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
         ),
     ]
 }
@@ -666,6 +675,8 @@ final class NetworkInfo: ObservableObject {
     @Published var region = "—"
     @Published var node = "—"
     @Published var cellularTech = "—"
+    @Published var location = "—"
+    @Published var isp = "—"
     @Published var isRefreshing = false
 
     private let monitor = NWPathMonitor()
@@ -736,6 +747,22 @@ final class NetworkInfo: ObservableObject {
                     if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
                 }
             }
+            // IP 归属地（国家 / 省 / 市 + 运营商）
+            var loc = "—"
+            var ispName = "—"
+            if let ip = dict["ip"],
+               let url = URL(string: "https://ipwho.is/\(ip)?lang=zh-CN"),
+               let (data, _) = try? await URLSession.shared.data(from: url),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               (obj["success"] as? Bool) == true {
+                let parts = [obj["country"], obj["region"], obj["city"]]
+                    .compactMap { $0 as? String }
+                    .filter { !$0.isEmpty }
+                if !parts.isEmpty { loc = parts.joined(separator: " · ") }
+                if let conn = obj["connection"] as? [String: Any] {
+                    ispName = (conn["isp"] as? String) ?? (conn["org"] as? String) ?? "—"
+                }
+            }
             // IPv6 地址（无 IPv6 网络时显示 —）
             var v6 = "—"
             if let url = URL(string: "https://api6.ipify.org?format=json"),
@@ -756,6 +783,8 @@ final class NetworkInfo: ObservableObject {
                     self.node = dict["colo"] ?? "—"
                 }
                 self.ipv6 = v6
+                self.location = loc
+                self.isp = ispName
                 self.isRefreshing = false
             }
         }
@@ -890,6 +919,108 @@ struct TrendChart: View {
 
 // MARK: - 主界面
 
+
+// MARK: - IP 归属地查询
+
+struct IPQueryView: View {
+    @ObservedObject var lang: LanguageManager
+    @Environment(\.dismiss) private var dismiss
+    @State private var input: String
+    @State private var querying = false
+    @State private var failed = false
+    @State private var result: [(String, String)] = []
+
+    init(lang: LanguageManager, initialIP: String) {
+        self.lang = lang
+        _input = State(initialValue: initialIP)
+    }
+
+    private func t(_ k: K) -> String { lang.t(k) }
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section {
+                    HStack {
+                        TextField(t(.ipInputHint), text: $input)
+                            .keyboardType(.numbersAndPunctuation)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                            .font(.system(.body, design: .monospaced))
+                        Button(querying ? t(.querying) : t(.query)) {
+                            Task { await lookup() }
+                        }
+                        .disabled(querying || input.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                if failed {
+                    Section {
+                        Text(t(.queryFailed)).foregroundStyle(.red)
+                    }
+                }
+                if !result.isEmpty {
+                    Section {
+                        ForEach(result.indices, id: \.self) { i in
+                            HStack {
+                                Text(result[i].0).foregroundStyle(.secondary)
+                                Spacer()
+                                Text(result[i].1)
+                                    .multilineTextAlignment(.trailing)
+                                    .textSelection(.enabled)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(t(.ipQueryTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(t(.done)) { dismiss() }
+                }
+            }
+            .onAppear {
+                if !input.isEmpty && result.isEmpty {
+                    Task { await lookup() }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private func lookup() async {
+        let ip = input.trimmingCharacters(in: .whitespaces)
+        guard !ip.isEmpty,
+              let encoded = ip.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: "https://ipwho.is/\(encoded)?lang=zh-CN") else { return }
+        querying = true
+        failed = false
+        defer { querying = false }
+        guard let (data, _) = try? await URLSession.shared.data(from: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              (obj["success"] as? Bool) == true else {
+            failed = true
+            result = []
+            return
+        }
+        var rows: [(String, String)] = []
+        if let v = obj["ip"] as? String { rows.append(("IP", v)) }
+        let parts = [obj["country"], obj["region"], obj["city"]]
+            .compactMap { $0 as? String }
+            .filter { !$0.isEmpty }
+        if !parts.isEmpty { rows.append((t(.ipLocation), parts.joined(separator: " · "))) }
+        if let conn = obj["connection"] as? [String: Any] {
+            if let isp = (conn["isp"] as? String) ?? (conn["org"] as? String) {
+                rows.append((t(.isp), isp))
+            }
+            if let asn = conn["asn"] as? Int {
+                rows.append((t(.asn), "AS\(asn)"))
+            }
+        }
+        result = rows
+    }
+}
+
 struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
     @StateObject private var info = NetworkInfo()
@@ -897,6 +1028,7 @@ struct ContentView: View {
     @AppStorage("speed.unit") private var unitRaw = SpeedUnit.mbps.rawValue
     @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
+    @State private var showIPQuery = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
@@ -979,6 +1111,9 @@ struct ContentView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showIPQuery) {
+                IPQueryView(lang: lang, initialIP: info.publicIP == "—" ? "" : info.publicIP)
+            }
             .sheet(isPresented: $showAbout) {
                 aboutSheet
             }
@@ -991,20 +1126,19 @@ struct ContentView: View {
     // 关于页面（右上角 ⓘ 按钮）
     private var aboutSheet: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 16) {
+            VStack(spacing: 16) {
                     if let icon = UIImage(named: "AppIcon60x60") {
                         Image(uiImage: icon)
                             .resizable()
                             .frame(width: 88, height: 88)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
                             .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-                            .padding(.top, 24)
+                            .padding(.top, 8)
                     } else {
                         Image(systemName: "speedometer")
                             .font(.system(size: 64))
                             .foregroundStyle(.purple)
-                            .padding(.top, 24)
+                            .padding(.top, 8)
                     }
                     Text(t(.title))
                         .font(.title.bold())
@@ -1019,13 +1153,24 @@ struct ContentView: View {
                         .font(.headline)
                         .foregroundStyle(.blue)
                     }
-                    Text(t(.aboutFeatures))
-                        .font(.body)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(t(.aboutNote))
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // 软件介绍：文字在框内上下滚动查看，长按可复制
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(t(.aboutFeatures))
+                                .font(.body)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .textSelection(.enabled)
+                            Text(t(.aboutNote))
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .textSelection(.enabled)
+                        }
+                        .padding()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(.secondarySystemGroupedBackground),
+                                in: RoundedRectangle(cornerRadius: 16))
                 }
                 .padding()
             }
@@ -1050,6 +1195,18 @@ struct ContentView: View {
             infoRow("globe", t(.publicIP), info.publicIP)
             infoRow("network", t(.publicIPv6), info.ipv6)
             infoRow("mappin.and.ellipse", t(.regionNode), "\(info.region) / \(info.node)")
+            Button {
+                showIPQuery = true
+            } label: {
+                HStack(spacing: 4) {
+                    infoRow("location", t(.ipLocation), info.location)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .buttonStyle(.plain)
+            infoRow("antenna.radiowaves.left.and.right", t(.isp), info.isp)
         }
         .padding()
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
