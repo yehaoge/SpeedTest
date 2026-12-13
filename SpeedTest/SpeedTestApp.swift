@@ -39,7 +39,7 @@ enum K: Hashable {
     case download, upload, latency, jitter
     case start, running, again
     case history, clear, noHistory, deleteItem, time, type, ipPrefix
-    case testFailed, language, langSystem
+    case testFailed, language, langSystem, unit
 }
 
 final class LanguageManager: ObservableObject {
@@ -116,7 +116,32 @@ final class LanguageManager: ObservableObject {
         .testFailed: ("测试失败：请检查网络连接", "Test failed. Please check your network connection."),
         .language: ("语言", "Language"),
         .langSystem: ("跟随系统", "System"),
+        .unit: ("单位", "Unit"),
     ]
+}
+
+// MARK: - 测速单位（Mbps / MB/s）
+
+enum SpeedUnit: String, CaseIterable, Identifiable {
+    case mbps
+    case mbs
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .mbps: return "Mbps"
+        case .mbs: return "MB/s"
+        }
+    }
+
+    // 内部数据统一存 Mbps，显示时换算（1 MB/s = 8 Mbps）
+    func convert(_ mbps: Double) -> Double {
+        switch self {
+        case .mbps: return mbps
+        case .mbs: return mbps / 8
+        }
+    }
 }
 
 // MARK: - 数据模型
@@ -417,6 +442,7 @@ final class NetworkInfo: ObservableObject {
     @Published var publicIP = "—"
     @Published var region = "—"
     @Published var node = "—"
+    @Published var isRefreshing = false
 
     private let monitor = NWPathMonitor()
 
@@ -442,6 +468,8 @@ final class NetworkInfo: ObservableObject {
     }
 
     func refresh() {
+        guard !isRefreshing else { return }
+        isRefreshing = true
         localIP = Self.wifiIPAddress() ?? "—"
         fetchPublicInfo()
     }
@@ -449,18 +477,28 @@ final class NetworkInfo: ObservableObject {
     // 公网 IP（Cloudflare trace）
     func fetchPublicInfo() {
         Task {
-            guard let url = URL(string: "https://www.cloudflare.com/cdn-cgi/trace"),
-                  let (data, _) = try? await URLSession.shared.data(from: url),
-                  let text = String(data: data, encoding: .utf8) else { return }
+            let start = Date()
             var dict: [String: String] = [:]
-            for line in text.split(separator: "\n") {
-                let kv = line.split(separator: "=", maxSplits: 1)
-                if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
+            if let url = URL(string: "https://www.cloudflare.com/cdn-cgi/trace"),
+               let (data, _) = try? await URLSession.shared.data(from: url),
+               let text = String(data: data, encoding: .utf8) {
+                for line in text.split(separator: "\n") {
+                    let kv = line.split(separator: "=", maxSplits: 1)
+                    if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
+                }
+            }
+            // 至少转 0.8 秒，让用户看得出正在刷新
+            let elapsed = Date().timeIntervalSince(start)
+            if elapsed < 0.8 {
+                try? await Task.sleep(nanoseconds: UInt64((0.8 - elapsed) * 1_000_000_000))
             }
             await MainActor.run {
-                self.publicIP = dict["ip"] ?? "—"
-                self.region = dict["loc"] ?? "—"
-                self.node = dict["colo"] ?? "—"
+                if !dict.isEmpty {
+                    self.publicIP = dict["ip"] ?? "—"
+                    self.region = dict["loc"] ?? "—"
+                    self.node = dict["colo"] ?? "—"
+                }
+                self.isRefreshing = false
             }
         }
     }
@@ -512,7 +550,7 @@ struct GaugeView: View {
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
             VStack(spacing: 2) {
-                Text(String(format: value >= 100 ? "%.0f" : "%.1f", value))
+                Text(formatSpeed(value))
                     .font(.system(size: 54, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text(unit)
@@ -526,6 +564,13 @@ struct GaugeView: View {
         }
         .frame(width: 250, height: 250)
     }
+}
+
+// 速度数字格式：大数值少小数，小数值（MB/s）多留一位
+func formatSpeed(_ v: Double) -> String {
+    if v >= 100 { return String(format: "%.0f", v) }
+    if v >= 10 { return String(format: "%.1f", v) }
+    return String(format: "%.2f", v)
 }
 
 // MARK: - 趋势图（自绘，兼容 iOS 15）
@@ -591,6 +636,9 @@ struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
     @StateObject private var info = NetworkInfo()
     @StateObject private var lang = LanguageManager()
+    @AppStorage("speed.unit") private var unitRaw = SpeedUnit.mbps.rawValue
+
+    private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
 
     private func t(_ k: K) -> String { lang.t(k) }
 
@@ -629,7 +677,13 @@ struct ContentView: View {
                             info.refresh()
                         } label: {
                             Image(systemName: "arrow.clockwise")
+                                .rotationEffect(.degrees(info.isRefreshing ? 360 : 0))
+                                .animation(info.isRefreshing
+                                           ? .linear(duration: 0.8).repeatForever(autoreverses: false)
+                                           : .default,
+                                           value: info.isRefreshing)
                         }
+                        .disabled(info.isRefreshing)
                     }
                 }
             }
@@ -673,9 +727,9 @@ struct ContentView: View {
                           fraction: min(1, engine.ping / 200),
                           title: t(engine.phase.titleKey), color: engine.phase.color)
             } else {
-                // 对数刻度：0–1000 Mbps
+                // 对数刻度：0–1000 Mbps（弧度按 Mbps 算，数字按所选单位显示）
                 let frac = min(1, log10(1 + engine.liveSpeed) / log10(1001))
-                GaugeView(value: engine.liveSpeed, unit: "Mbps",
+                GaugeView(value: unit.convert(engine.liveSpeed), unit: unit.label,
                           fraction: frac,
                           title: t(engine.phase.titleKey), color: engine.phase.color)
             }
@@ -684,6 +738,13 @@ struct ContentView: View {
                     .tint(engine.phase.color)
                     .padding(.horizontal, 40)
             }
+            Picker(t(.unit), selection: $unitRaw) {
+                ForEach(SpeedUnit.allCases) { u in
+                    Text(u.label).tag(u.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 200)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical)
@@ -693,8 +754,8 @@ struct ContentView: View {
     // 四项指标
     private var metricsRow: some View {
         HStack(spacing: 10) {
-            metric(t(.download), engine.download, "Mbps", "arrow.down.circle.fill", .blue)
-            metric(t(.upload), engine.upload, "Mbps", "arrow.up.circle.fill", .green)
+            metric(t(.download), unit.convert(engine.download), unit.label, "arrow.down.circle.fill", .blue)
+            metric(t(.upload), unit.convert(engine.upload), unit.label, "arrow.up.circle.fill", .green)
             metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange)
             metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink)
         }
@@ -704,7 +765,7 @@ struct ContentView: View {
                         _ icon: String, _ color: Color) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon).foregroundStyle(color)
-            Text(value > 0 ? String(format: "%.1f", value) : "—")
+            Text(value > 0 ? formatSpeed(value) : "—")
                 .font(.headline).monospacedDigit()
             Text(unit).font(.caption2).foregroundStyle(.secondary)
             Text(title).font(.caption).foregroundStyle(.secondary)
@@ -751,10 +812,10 @@ struct ContentView: View {
             } else {
                 if engine.history.count >= 2 {
                     let items = Array(engine.history.prefix(20).reversed())
-                    TrendChart(download: items.map { $0.download },
-                               upload: items.map { $0.upload },
-                               downloadLabel: t(.download),
-                               uploadLabel: t(.upload))
+                    TrendChart(download: items.map { unit.convert($0.download) },
+                               upload: items.map { unit.convert($0.upload) },
+                               downloadLabel: "\(t(.download)) (\(unit.label))",
+                               uploadLabel: "\(t(.upload)) (\(unit.label))")
                         .frame(height: 170)
                 }
 
@@ -764,9 +825,9 @@ struct ContentView: View {
                                 .locale(lang.locale)))
                             .font(.subheadline.bold())
                         HStack(spacing: 12) {
-                            Label(String(format: "%.1f", r.download), systemImage: "arrow.down")
+                            Label("\(formatSpeed(unit.convert(r.download))) \(unit.label)", systemImage: "arrow.down")
                                 .foregroundStyle(.blue)
-                            Label(String(format: "%.1f", r.upload), systemImage: "arrow.up")
+                            Label("\(formatSpeed(unit.convert(r.upload))) \(unit.label)", systemImage: "arrow.up")
                                 .foregroundStyle(.green)
                             Label(String(format: "%.0f ms", r.ping), systemImage: "bolt")
                                 .foregroundStyle(.orange)
