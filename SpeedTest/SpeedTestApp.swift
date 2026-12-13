@@ -448,9 +448,11 @@ final class SpeedTestEngine: ObservableObject {
     private let base = "https://speed.cloudflare.com"
     private var node: SpeedNode = .chinaAuto
     private var stopped = false
+    private var runGeneration = 0   // 每次开始/停止递增，旧任务靠它自检退出
     private var activeSessions: [URLSession] = []
 
     func stop() {
+        runGeneration += 1
         stopped = true
         activeSessions.forEach { $0.invalidateAndCancel() }
         activeSessions = []
@@ -467,6 +469,8 @@ final class SpeedTestEngine: ObservableObject {
     // 完整测试流程
     func start(ip: String, node: SpeedNode) async {
         guard !isRunning else { return }
+        runGeneration += 1
+        let gen = runGeneration
         stopped = false
         self.node = node
         errorDetail = nil
@@ -475,19 +479,19 @@ final class SpeedTestEngine: ObservableObject {
 
         do {
             phase = .ping
-            try await runPing()
-            if stopped { return }
+            try await runPing(gen: gen)
+            if stopped || gen != runGeneration { return }
 
             phase = .download
             liveSpeed = 0
-            download = await runThroughput(upload: false)
-            if stopped { return }
+            download = await runThroughput(upload: false, gen: gen)
+            if stopped || gen != runGeneration { return }
             liveSpeed = download   // 仪表盘停在最终平均值，和卡片一致
 
             phase = .upload
             liveSpeed = 0
-            upload = await runThroughput(upload: true)
-            if stopped { return }
+            upload = await runThroughput(upload: true, gen: gen)
+            if stopped || gen != runGeneration { return }
             liveSpeed = upload
 
             progress = 1
@@ -537,7 +541,7 @@ final class SpeedTestEngine: ObservableObject {
     }
 
     // 延迟与抖动
-    private func runPing() async throws {
+    private func runPing(gen: Int) async throws {
         // TCP 握手延迟，在候选线路里选最快的一条
         // 国内：多个国内大站；全球自动：Cloudflare + 五个城市选最快；单选城市测该城市
         do {
@@ -563,6 +567,7 @@ final class SpeedTestEngine: ObservableObject {
             var bestHost = hosts[0]
             var best = Double.greatestFiniteMagnitude
             for host in hosts {
+                if gen != runGeneration { return }
                 if let ms = await tcpPing(host: host), ms < best {
                     best = ms
                     bestHost = host
@@ -575,6 +580,7 @@ final class SpeedTestEngine: ObservableObject {
             var failures = 0
             let total = 50
             for i in 0..<total {
+                if gen != runGeneration { return }
                 if let ms = await tcpPing(host: bestHost) {
                     samples.append(ms)
                     ping = samples.reduce(0, +) / Double(samples.count)
@@ -651,7 +657,7 @@ final class SpeedTestEngine: ObservableObject {
     }
 
     // 下载 / 上传吞吐量
-    private func runThroughput(upload isUpload: Bool) async -> Double {
+    private func runThroughput(upload isUpload: Bool, gen: Int) async -> Double {
         let counter = ByteCounter()
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -683,7 +689,8 @@ final class SpeedTestEngine: ObservableObject {
                 let startIndex = i % requests.count
                 let delegate = DownloadDelegate(counter: counter, requests: requests,
                                                 startIndex: startIndex) { [weak self] in
-                    !(self?.stopped ?? true)
+                    guard let self else { return false }
+                    return !self.stopped && self.runGeneration == gen
                 }
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
                 sessions.append(s); activeSessions.append(s)
@@ -701,7 +708,7 @@ final class SpeedTestEngine: ObservableObject {
         var samples: [Double] = []
         let warmup: TimeInterval = 2.5
 
-        while Date().timeIntervalSince(start) < testDuration && !stopped {
+        while Date().timeIntervalSince(start) < testDuration && !stopped && gen == runGeneration {
             try? await Task.sleep(nanoseconds: 250_000_000)
             let now = Date()
             let bytes = counter.total
