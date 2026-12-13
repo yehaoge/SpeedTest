@@ -144,8 +144,8 @@ final class LanguageManager: ObservableObject {
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
-            "测速节点为 Cloudflare 全球网络。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
-            "Tests run against Cloudflare's global network. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. The globe icon switches language; the refresh icon re-checks your IP info."
+            "国内节点走国内镜像与运营商测速节点，全球节点走 Cloudflare 全球网络。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "China servers use domestic mirrors and carrier speed-test nodes; Global uses Cloudflare. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. The globe icon switches language; the refresh icon re-checks your IP info."
         ),
     ]
 }
@@ -212,16 +212,20 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         switch self {
         case .chinaAuto:
             return [
+                "https://speedtest.dukekunshan.edu.cn:8080/upload",
                 "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
                 "https://node-36-250-1-90.speedtest.cn:51090/upload",
                 "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
             ]
         case .chinaMobile:
-            return ["https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload"]
+            return ["https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.dukekunshan.edu.cn:8080/upload"]
         case .chinaUnicom:
-            return ["https://node-36-250-1-90.speedtest.cn:51090/upload"]
+            return ["https://node-36-250-1-90.speedtest.cn:51090/upload",
+                    "https://speedtest.dukekunshan.edu.cn:8080/upload"]
         case .chinaTelecom:
-            return ["https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload"]
+            return ["https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.dukekunshan.edu.cn:8080/upload"]
         case .cloudflare:
             return ["https://speed.cloudflare.com/__up"]
         }
@@ -873,10 +877,19 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 16) {
-                    Image(systemName: "speedometer")
-                        .font(.system(size: 64))
-                        .foregroundStyle(.purple)
-                        .padding(.top, 24)
+                    if let icon = UIImage(named: "AppIcon60x60") {
+                        Image(uiImage: icon)
+                            .resizable()
+                            .frame(width: 88, height: 88)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+                            .padding(.top, 24)
+                    } else {
+                        Image(systemName: "speedometer")
+                            .font(.system(size: 64))
+                            .foregroundStyle(.purple)
+                            .padding(.top, 24)
+                    }
                     Text(t(.title))
                         .font(.title.bold())
                     Text("\(t(.versionLabel)) \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")")
