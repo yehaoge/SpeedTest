@@ -3,7 +3,11 @@
 一款简洁好看的 iOS 网络测速 App，SwiftUI 单文件实现，支持中文 / English。
 A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English.
 
-
+<p align="center">
+  <img src="IMG_0511.jpeg" width="260" alt="网络测速界面预览 / SpeedTest preview">
+  <img src="IMG_0512.jpeg" width="260" alt="网络测速界面预览 / SpeedTest preview">
+  <img src="IMG_0513.jpeg" width="260" alt="网络测速界面预览 / SpeedTest preview">
+</p>
 
 ---
 
@@ -26,6 +30,7 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
 - **中英文界面**：跟随系统 / 中文 / English，右上角地球图标切换
 - **刷新按钮**：重新获取 IP 与归属地信息，点击后转圈提示
 - **关于页面**：右上角 ⓘ 查看版本与软件介绍，介绍文字可在框内滚动查看
+- **自定义图标**：白色仪表盘图标
 
 ### 使用说明
 
@@ -72,7 +77,7 @@ open SpeedTest.xcodeproj
 - **Bilingual UI**: System / 中文 / English, switchable via the globe icon
 - **Refresh button**: re-checks your IP and location info with a spinning indicator
 - **About page**: tap the ⓘ icon for the version and an introduction that scrolls inside its box
-
+- **Custom icon**: white speedometer gauge
 
 ### Notes
 
