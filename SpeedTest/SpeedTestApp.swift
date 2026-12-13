@@ -478,7 +478,7 @@ final class SpeedTestEngine: ObservableObject {
         // 结果取预热后样本的上半区平均，贴近稳定跑满的速度，不被起步爬坡拉低
         if samples.count >= 8 {
             let sorted = samples.sorted()
-            let upper = Array(sorted[sorted.count / 2...])
+            let upper = sorted.suffix(sorted.count - sorted.count / 2)
             return upper.reduce(0, +) / Double(upper.count)
         }
         if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
