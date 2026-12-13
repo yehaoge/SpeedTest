@@ -196,6 +196,16 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         }
     }
 
+    // 上传源：国内走国内测速节点，全球走 Cloudflare
+    var uploadURL: String {
+        switch self {
+        case .china:
+            return "https://speedtest.dukekunshan.edu.cn:8080/upload"
+        case .cloudflare:
+            return "https://speed.cloudflare.com/__up"
+        }
+    }
+
     var pingURL: String {
         switch self {
         case .china:
@@ -342,7 +352,7 @@ final class SpeedTestEngine: ObservableObject {
             upload = await runThroughput(upload: true)
             liveSpeed = upload
 
-            liveSpeed = 0
+            liveSpeed = download   // 测完仪表盘停在下载结果，和卡片一致
             progress = 1
             phase = .done
 
@@ -407,7 +417,7 @@ final class SpeedTestEngine: ObservableObject {
         var sessions: [URLSession] = []
         if isUpload {
             let payload = Data(count: 16_000_000)
-            var req = URLRequest(url: URL(string: "\(base)/__up")!)
+            var req = URLRequest(url: URL(string: node.uploadURL)!)
             req.httpMethod = "POST"
             req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
             for _ in 0..<4 {
@@ -434,6 +444,7 @@ final class SpeedTestEngine: ObservableObject {
         var warmed = false
         var warmBytes: Int64 = 0
         var warmTime = start
+        var samples: [Double] = []
         let warmup: TimeInterval = 1.5
 
         while Date().timeIntervalSince(start) < testDuration {
@@ -445,6 +456,7 @@ final class SpeedTestEngine: ObservableObject {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
                 smooth = smooth == 0 ? inst : smooth * 0.65 + inst * 0.35
                 liveSpeed = smooth
+                if warmed { samples.append(inst) }
             }
             lastTime = now
             lastBytes = bytes
@@ -463,13 +475,16 @@ final class SpeedTestEngine: ObservableObject {
         counter.stop()
         sessions.forEach { $0.invalidateAndCancel() }
 
-        let result: Double
-        if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
-            result = Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
-        } else {
-            result = Double(endBytes) * 8 / max(0.1, endTime.timeIntervalSince(start)) / 1_000_000
+        // 结果取预热后样本的上半区平均，贴近稳定跑满的速度，不被起步爬坡拉低
+        if samples.count >= 8 {
+            let sorted = samples.sorted()
+            let upper = Array(sorted[sorted.count / 2...])
+            return upper.reduce(0, +) / Double(upper.count)
         }
-        return result
+        if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
+            return Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
+        }
+        return Double(endBytes) * 8 / max(0.1, endTime.timeIntervalSince(start)) / 1_000_000
     }
 
     // 历史记录
