@@ -204,31 +204,12 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                 "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
             ]
         }
-        return ["https://speed.cloudflare.com/__down?bytes=100000000"]
+        return ["https://speed.cloudflare.com/__down?bytes=25000000"]
     }
 
-    // 上传源：国内按运营商选节点（福州移动 / 福州联通 / 杭州电信），自动则三家并行
+    // 上传源：统一走全球 Cloudflare 节点（国内上传节点跑不满）
     var uploadURLs: [String] {
-        switch self {
-        case .chinaAuto:
-            return [
-                "https://speedtest.dukekunshan.edu.cn:8080/upload",
-                "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
-                "https://node-36-250-1-90.speedtest.cn:51090/upload",
-                "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
-            ]
-        case .chinaMobile:
-            return ["https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://speedtest.dukekunshan.edu.cn:8080/upload"]
-        case .chinaUnicom:
-            return ["https://node-36-250-1-90.speedtest.cn:51090/upload",
-                    "https://speedtest.dukekunshan.edu.cn:8080/upload"]
-        case .chinaTelecom:
-            return ["https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://speedtest.dukekunshan.edu.cn:8080/upload"]
-        case .cloudflare:
-            return ["https://speed.cloudflare.com/__up"]
-        }
+        return ["https://speed.cloudflare.com/__up"]
     }
 
     var pingURL: String {
