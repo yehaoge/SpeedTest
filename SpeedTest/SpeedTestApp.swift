@@ -500,6 +500,29 @@ final class NetworkInfo: ObservableObject {
         fetchPublicInfo()
     }
 
+    // 蜂窝制式（5G / LTE / 3G / 2G）；iOS 不开放蜂窝信号强度，只能显示制式
+    static func currentCellularTech() -> String {
+        let info = CTTelephonyNetworkInfo()
+        guard let techs = info.serviceCurrentRadioAccessTechnology,
+              let tech = techs.values.first else { return "—" }
+        switch tech {
+        case CTRadioAccessTechnologyNR, CTRadioAccessTechnologyNRNSA:
+            return "5G"
+        case CTRadioAccessTechnologyLTE:
+            return "LTE (4G)"
+        case CTRadioAccessTechnologyWCDMA, CTRadioAccessTechnologyHSDPA,
+             CTRadioAccessTechnologyHSUPA, CTRadioAccessTechnologyCDMAEVDORev0,
+             CTRadioAccessTechnologyCDMAEVDORevA, CTRadioAccessTechnologyCDMAEVDORevB,
+             CTRadioAccessTechnologyeHRPD:
+            return "3G"
+        case CTRadioAccessTechnologyGPRS, CTRadioAccessTechnologyEdge,
+             CTRadioAccessTechnologyCDMA1x:
+            return "2G"
+        default:
+            return "—"
+        }
+    }
+
     // 公网 IP（Cloudflare trace）
     func fetchPublicInfo() {
         Task {
