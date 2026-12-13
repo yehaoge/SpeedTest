@@ -1,7 +1,7 @@
 # 网络测速 SpeedTest
 
-一款简洁好看的 iOS 网络测速 App，SwiftUI 单文件实现，支持中文 / English。当前版本 **1.0.8**。
-A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English. Current version **1.0.8**.
+一款简洁好看的 iOS 网络测速 App，SwiftUI 单文件实现，支持中文 / English。
+A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English.
 
 <p align="center">
   <img src="IMG_0501.jpeg" width="260" alt="网络测速界面预览 / SpeedTest preview">
@@ -17,23 +17,24 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
 
 - **下载速度测试**：多连接并行下载并计时，跑满带宽，仪表盘刻度支持到 2500 Mbps
 - **上传速度测试**：多连接并行上传，实时计算上行速率
-- **延迟（Ping）、抖动与丢包率**：50 次采样统计，丢包率灵敏显示
+- **延迟（Ping）、抖动与丢包率**：TCP 握手延迟，自动选最快线路，50 次采样去掉尖峰，数字又快又稳；失败重试后才计丢包
 - **实时仪表盘动画**：测速时弧线平滑转动，各阶段颜色不同，带进度条；测到一半可随时点「停止测速」
 - **单位切换**：Mbps / MB/s 一键切换（1 MB/s = 8 Mbps），仪表盘、指标卡片、历史记录同步换算，选择会被记住
 - **节点选择**（下拉菜单）：
   - 国内节点 · 自动 / 中国移动 / 中国联通 / 中国电信：下载走华为云、清华、南大、浙大四镜像并行，失败自动切换
-  - 全球节点 · 自动：Cloudflare + 东京、首尔、新加坡、悉尼、洛杉矶多节点并行
-  - 全球节点也可单独选 Cloudflare、东京、首尔、新加坡、悉尼或洛杉矶，延迟测对应节点
+  - 全球节点 · 自动：先测十四条线路延迟，下载用最快的四条并行，延迟显示最快线路
+  - 全球节点也可单独选：Cloudflare、香港、台湾、东京、首尔、新加坡、悉尼、洛杉矶、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国，延迟测对应节点，多为双线路备份
 - **网络信息**：连接方式（Wi-Fi / 蜂窝 / 有线）、蜂窝制式（5G / LTE）、局域网 IP、公网 IPv4 / IPv6、出口地区与节点
 - **IP 归属地**：自动显示归属地（国家 · 省 · 市）与运营商；点归属地一行可打开查询页，输入任意 IP 查询归属地、运营商与 ASN
 - **历史记录**：每次结果自动保存（含丢包率），带趋势折线图与最高 / 最低 / 平均速度、稳定性评级，可清空，也可长按删除单条
 - **中英文界面**：跟随系统 / 中文 / English，右上角地球图标切换
 - **刷新按钮**：重新获取 IP 与归属地信息，点击后转圈提示
-- **关于页面**：右上角 ⓘ 查看版本与软件介绍，介绍文字可在框内滚动
+- **关于页面**：右上角 ⓘ 查看版本与软件介绍，介绍文字可在框内滚动查看
+- **自定义图标**：白色仪表盘图标
 
 ### 使用说明
 
-国内节点下载走华为云、清华、南大、浙大四镜像并行，上传走全球节点；全球节点下载多节点并行、失败自动切换。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。
+国内节点下载走华为云、清华、南大、浙大四镜像并行，上传走全球节点；全球下载多线路并行、双线路备份、失败自动切换，上传 20 路并行。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。
 
 ### 编译方法
 
@@ -63,24 +64,24 @@ open SpeedTest.xcodeproj
 
 - **Download speed test**: parallel connections saturate your bandwidth, gauge scale up to 2500 Mbps
 - **Upload speed test**: parallel uploads with live upstream rate calculation
-- **Ping, jitter & packet loss**: statistics over 50 samples, sensitive packet-loss readout
+- **Ping, jitter & packet loss**: TCP-handshake latency over the fastest route, 50 samples with spikes trimmed; a failure only counts as loss after a retry
 - **Live gauge animation**: smooth arc with a different color per phase and a progress bar; tap Stop anytime mid-test
 - **Unit toggle**: switch between Mbps and MB/s (1 MB/s = 8 Mbps); gauge, metric cards and history convert together, and your choice is remembered
 - **Server selection** (dropdown):
   - China · Auto / China Mobile / China Unicom / China Telecom: downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors in parallel, with automatic failover
-  - Global · Auto: Cloudflare plus Tokyo, Seoul, Singapore, Sydney and Los Angeles nodes in parallel
-  - Or pick a single global node — Cloudflare, Tokyo, Seoul, Singapore, Sydney or Los Angeles — with latency measured against that node
+  - Global · Auto: probes fourteen routes first, downloads over the four fastest in parallel, and shows the fastest route's latency
+  - Or pick a single global node — Cloudflare, Hong Kong, Taiwan, Tokyo, Seoul, Singapore, Sydney, Los Angeles, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain or United Kingdom — with latency measured against that node, mostly with dual-route backup
 - **Network info**: connection type (Wi-Fi / cellular / ethernet), cellular type (5G / LTE), local IP, public IPv4 / IPv6, exit region and node
 - **IP location**: your location (country · region · city) and ISP shown automatically; tap the location row to look up any IP's location, ISP and ASN
 - **History**: every result is saved automatically (including packet loss) with a trend chart, max / min / average speed and a stability rating; clear all or long-press to delete a single entry
 - **Bilingual UI**: System / 中文 / English, switchable via the globe icon
 - **Refresh button**: re-checks your IP and location info with a spinning indicator
 - **About page**: tap the ⓘ icon for the version and an introduction that scrolls inside its box
-
+- **Custom icon**: white speedometer gauge
 
 ### Notes
 
-China servers download from four domestic mirrors (Huawei Cloud, Tsinghua, Nanjing University, Zhejiang University) in parallel and upload via the global node; Global downloads use several nodes in parallel with automatic failover. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended.
+China servers download from four domestic mirrors (Huawei Cloud, Tsinghua, Nanjing University, Zhejiang University) in parallel and upload via the global node; Global downloads run over many routes in parallel with dual-route backup and automatic failover, and uploads run 20 streams in parallel. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended.
 
 ### Building
 
