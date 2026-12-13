@@ -1173,7 +1173,6 @@ struct ContentView: View {
                                 in: RoundedRectangle(cornerRadius: 16))
                 }
                 .padding()
-            }
             .background(Color(.systemGroupedBackground))
             .navigationTitle(t(.about))
             .navigationBarTitleDisplayMode(.inline)
