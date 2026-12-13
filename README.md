@@ -62,8 +62,8 @@ open SpeedTest.xcodeproj
 - **Network info**: connection type (Wi-Fi / cellular / ethernet), local IP, public IP, exit region and node
 - **History**: every result is saved automatically with a trend chart; clear all or long-press to delete a single entry
 - **Bilingual UI**: System / 中文 / English, switchable via the globe icon
-- **Refresh button**: re-checks your IP info with a spinning indicator
-- **About page: Tap the ⓘ icon in the top‑right corner to view the version and instructions.
+- **Refresh button**: re-checks your IP info with a spinning icon
+- **About page**:Tap the ⓘ icon in the top‑right corner to view the version and instructions.
 
 ### Notes
 
