@@ -40,6 +40,7 @@ enum K: Hashable {
     case start, running, again
     case history, clear, noHistory, deleteItem, time, type, ipPrefix
     case testFailed, language, langSystem, unit
+    case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
 }
 
 final class LanguageManager: ObservableObject {
@@ -117,6 +118,18 @@ final class LanguageManager: ObservableObject {
         .language: ("语言", "Language"),
         .langSystem: ("跟随系统", "System"),
         .unit: ("单位", "Unit"),
+        .about: ("关于", "About"),
+        .done: ("完成", "Done"),
+        .versionLabel: ("版本", "Version"),
+        .aboutFeatures: (
+            "下载速度、上传速度、延迟（Ping）和抖动一次测完，仪表盘实时显示，Mbps / MB/s 单位可切换，历史记录自动保存并绘制趋势图。",
+            "Measures download, upload, ping and jitter in one run with a live gauge. Switch between Mbps and MB/s anytime; history is saved automatically with a trend chart."
+        ),
+        .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
+        .aboutNote: (
+            "测速节点为 Cloudflare 全球网络。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "Tests run against Cloudflare's global network. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. The globe icon switches language; the refresh icon re-checks your IP info."
+        ),
     ]
 }
 
@@ -637,6 +650,7 @@ struct ContentView: View {
     @StateObject private var info = NetworkInfo()
     @StateObject private var lang = LanguageManager()
     @AppStorage("speed.unit") private var unitRaw = SpeedUnit.mbps.rawValue
+    @State private var showAbout = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
 
@@ -684,13 +698,65 @@ struct ContentView: View {
                                            value: info.isRefreshing)
                         }
                         .disabled(info.isRefreshing)
+                        Button {
+                            showAbout = true
+                        } label: {
+                            Image(systemName: "info.circle")
+                        }
                     }
                 }
+            }
+            .sheet(isPresented: $showAbout) {
+                aboutSheet
             }
         }
         .navigationViewStyle(.stack)
         .environment(\.locale, lang.locale)
         .onAppear { info.refresh() }
+    }
+
+    // 关于页面（右上角 ⓘ 按钮）
+    private var aboutSheet: some View {
+        NavigationView {
+            ScrollView {
+                VStack(spacing: 16) {
+                    Image(systemName: "speedometer")
+                        .font(.system(size: 64))
+                        .foregroundStyle(.purple)
+                        .padding(.top, 24)
+                    Text(t(.title))
+                        .font(.title.bold())
+                    Text("\(t(.versionLabel)) \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Link(destination: URL(string: "https://github.com/yehaoge/SpeedTest")!) {
+                        HStack(spacing: 4) {
+                            Text(t(.authorQQ))
+                            Image(systemName: "arrow.up.right.square")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.blue)
+                    }
+                    Text(t(.aboutFeatures))
+                        .font(.body)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(t(.aboutNote))
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(t(.about))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(t(.done)) { showAbout = false }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
     }
 
     // 网络信息卡片
