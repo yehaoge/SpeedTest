@@ -1078,6 +1078,10 @@ struct ContentView: View {
                                 .foregroundStyle(.orange)
                             Label(String(format: "%.1f ms", r.jitter), systemImage: "waveform.path")
                                 .foregroundStyle(.pink)
+                            if let loss = r.loss {
+                                Label(String(format: "%.0f%%", loss), systemImage: "wifi.exclamationmark")
+                                    .foregroundStyle(.red)
+                            }
                         }
                         .font(.caption)
                         .labelStyle(.titleAndIcon)
