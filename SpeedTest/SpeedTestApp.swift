@@ -47,6 +47,8 @@ enum K: Hashable {
     case liveCurve, loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom
     case nodeGlobal, nodeGlobalCloudflare, nodeGlobalTokyo, nodeGlobalSeoul
     case nodeGlobalSingapore, nodeGlobalSydney, nodeGlobalLosAngeles
+    case nodeGlobalHongKong, nodeGlobalTaiwan, nodeGlobalCanada
+    case nodeGlobalGermany, nodeGlobalNetherlands, nodeGlobalSweden, nodeGlobalIndia, nodeGlobalIsrael, nodeGlobalFinland, nodeGlobalPoland, nodeGlobalItaly, nodeGlobalTurkey, nodeGlobalSpain, nodeGlobalUK
 }
 
 final class LanguageManager: ObservableObject {
@@ -126,6 +128,19 @@ final class LanguageManager: ObservableObject {
         .nodeGlobalSingapore: ("全球节点 · 新加坡", "Global · Singapore"),
         .nodeGlobalSydney: ("全球节点 · 悉尼", "Global · Sydney"),
         .nodeGlobalLosAngeles: ("全球节点 · 洛杉矶", "Global · Los Angeles"),
+        .nodeGlobalHongKong: ("全球节点 · 香港", "Global · Hong Kong"),
+        .nodeGlobalTaiwan: ("全球节点 · 台湾", "Global · Taiwan"),
+        .nodeGlobalCanada: ("全球节点 · 加拿大", "Global · Canada"),
+        .nodeGlobalGermany: ("全球节点 · 德国", "Global · Germany"),
+        .nodeGlobalNetherlands: ("全球节点 · 荷兰", "Global · Netherlands"),
+        .nodeGlobalSweden: ("全球节点 · 瑞典", "Global · Sweden"),
+        .nodeGlobalIndia: ("全球节点 · 印度", "Global · India"),
+        .nodeGlobalIsrael: ("全球节点 · 以色列", "Global · Israel"),
+        .nodeGlobalFinland: ("全球节点 · 芬兰", "Global · Finland"),
+        .nodeGlobalPoland: ("全球节点 · 波兰", "Global · Poland"),
+        .nodeGlobalItaly: ("全球节点 · 意大利", "Global · Italy"),
+        .nodeGlobalTurkey: ("全球节点 · 土耳其", "Global · Turkey"),
+        .nodeGlobalSpain, nodeGlobalUK: ("全球节点 · 西班牙", "Global · Spain"),
         .connChecking: ("检测中…", "Checking…"),
         .connNone: ("未连接", "Offline"),
         .connWifi: ("Wi-Fi", "Wi-Fi"),
@@ -160,13 +175,13 @@ final class LanguageManager: ObservableObject {
         .done: ("完成", "Done"),
         .versionLabel: ("版本", "Version"),
         .aboutFeatures: (
-            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信，全球自动及东京、首尔、新加坡、悉尼、洛杉矶等城市\n• 网络信息：连接方式、蜂窝制式、局域网 IP、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
-            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom, Global Auto plus Tokyo, Seoul, Singapore, Sydney, Los Angeles and more\n• Network info: connection type, cellular radio, local IP, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
+            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、东京、首尔、新加坡、悉尼、洛杉矶、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
+            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Tokyo, Seoul, Singapore, Sydney, Los Angeles, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
-            "国内下载走华为云、清华、南大、浙大四镜像并行，上传走全球节点；全球下载多节点并行、失败自动切换。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
-            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors in parallel, uploads use the global server; Global downloads use several nodes in parallel with automatic failover. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
+            "国内下载走华为云、清华、南大、浙大四镜像并行，上传走全球节点；全球下载多线路并行、双线路备份、失败自动切换，上传多路并行，延迟用 TCP 握手测最快线路并去掉尖峰，数字又快又稳。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors in parallel, uploads use the global server; Global downloads run over many routes in parallel with dual-route backup and automatic failover; uploads run many streams in parallel; ping uses the fastest TCP-handshake route with spikes trimmed, for fast and stable numbers. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
         ),
     ]
 }
@@ -204,11 +219,25 @@ enum SpeedNode: String, CaseIterable, Identifiable {
     case chinaTelecom   // 国内 · 中国电信
     case cloudflare         // 全球 · 自动（多节点并行）
     case globalCloudflare   // 全球 · Cloudflare
+    case globalHongKong     // 全球 · 香港
+    case globalTaiwan       // 全球 · 台湾（台北）
     case globalTokyo        // 全球 · 东京
     case globalSeoul        // 全球 · 首尔
     case globalSingapore    // 全球 · 新加坡
     case globalSydney       // 全球 · 悉尼
     case globalLosAngeles   // 全球 · 洛杉矶
+    case globalCanada       // 全球 · 加拿大（多伦多+蒙特利尔）
+    case globalGermany   // 全球 · 德国
+    case globalNetherlands   // 全球 · 荷兰
+    case globalSweden   // 全球 · 瑞典
+    case globalIndia   // 全球 · 印度
+    case globalIsrael   // 全球 · 以色列
+    case globalFinland   // 全球 · 芬兰
+    case globalPoland   // 全球 · 波兰
+    case globalItaly   // 全球 · 意大利
+    case globalTurkey   // 全球 · 土耳其
+    case globalSpain   // 全球 · 西班牙
+    case globalUK   // 全球 · 英国（伦敦）
 
     var id: String { rawValue }
     var isChina: Bool {
@@ -231,6 +260,20 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .globalSingapore: return .nodeGlobalSingapore
         case .globalSydney: return .nodeGlobalSydney
         case .globalLosAngeles: return .nodeGlobalLosAngeles
+        case .globalHongKong: return .nodeGlobalHongKong
+        case .globalTaiwan: return .nodeGlobalTaiwan
+        case .globalCanada: return .nodeGlobalCanada
+        case .globalGermany: return .nodeGlobalGermany
+        case .globalNetherlands: return .nodeGlobalNetherlands
+        case .globalSweden: return .nodeGlobalSweden
+        case .globalIndia: return .nodeGlobalIndia
+        case .globalIsrael: return .nodeGlobalIsrael
+        case .globalFinland: return .nodeGlobalFinland
+        case .globalPoland: return .nodeGlobalPoland
+        case .globalItaly: return .nodeGlobalItaly
+        case .globalTurkey: return .nodeGlobalTurkey
+        case .globalSpain: return .nodeGlobalSpain
+        case .globalUK: return .nodeGlobalUK, nodeGlobalUK
         }
     }
 
@@ -248,16 +291,53 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .globalCloudflare:
             return ["https://speed.cloudflare.com/__down?bytes=25000000"]
         case .globalTokyo:
-            return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin"]
         case .globalSeoul:
             return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin"]
         case .globalSingapore:
-            return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.sin1.sg.leaseweb.net/100mb.bin"]
         case .globalSydney:
-            return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.syd12.au.leaseweb.net/100mb.bin"]
         case .globalLosAngeles:
-            return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin"]
-        default:   // 全球 · 自动：六个节点并行
+            return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.lax12.us.leaseweb.net/100mb.bin"]
+        case .globalHongKong:
+            return ["http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"]
+        case .globalTaiwan:
+            return ["https://lg.tw.psychz.net/200MB.test"]
+        case .globalCanada:
+            return ["https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin"]
+        case .globalGermany:
+            return ["https://fsn1-speed.hetzner.com/100MB.bin",
+                    "http://speedtest.fra1.de.leaseweb.net/100mb.bin"]
+        case .globalNetherlands:
+            return ["https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.ams1.nl.leaseweb.net/100mb.bin"]
+        case .globalSweden:
+            return ["https://sto-se-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalIndia:
+            return ["https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://blr-in-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalIsrael:
+            return ["https://tlv-il-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalFinland:
+            return ["https://hel1-speed.hetzner.com/100MB.bin"]
+        case .globalPoland:
+            return ["https://waw-pl-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalItaly:
+            return ["https://mxp-it-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalTurkey:
+            return ["https://lg.turkvps.cloud/100MB.bin"]
+        case .globalSpain:
+            return ["https://mad-es-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalUK:
+            return ["https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
+                    "http://speedtest.lon1.uk.leaseweb.net/100mb.bin"]
+        default:   // 全球 · 自动：十四条线路并行
             return [
                 "https://speed.cloudflare.com/__down?bytes=25000000",
                 "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
@@ -265,6 +345,14 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                 "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
                 "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
                 "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
+                "http://speedtest.hkg12.hk.leaseweb.net/100mb.bin",
+                "https://lg.tw.psychz.net/200MB.test",
+                "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
+                "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
+                "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
+                "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
+                "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
+                "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
             ]
         }
     }
@@ -297,6 +385,20 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .globalSingapore: return "https://sgp-ping.vultr.com/vultr.com.100MB.bin"
         case .globalSydney: return "https://syd-au-ping.vultr.com/vultr.com.100MB.bin"
         case .globalLosAngeles: return "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalHongKong: return "http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"
+        case .globalTaiwan: return "https://lg.tw.psychz.net/200MB.test"
+        case .globalCanada: return "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalGermany: return "https://fsn1-speed.hetzner.com/100MB.bin"
+        case .globalNetherlands: return "https://ams-nl-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalSweden: return "https://sto-se-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalIndia: return "https://bom-in-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalIsrael: return "https://tlv-il-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalFinland: return "https://hel1-speed.hetzner.com/100MB.bin"
+        case .globalPoland: return "https://waw-pl-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalItaly: return "https://mxp-it-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalTurkey: return "https://lg.turkvps.cloud/100MB.bin"
+        case .globalSpain: return "https://mad-es-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalUK: return "https://lon-gb-ping.vultr.com/vultr.com.100MB.bin"
         default: return "https://speed.cloudflare.com/__down?bytes=0"
         }
     }
@@ -554,24 +656,56 @@ final class SpeedTestEngine: ObservableObject {
                 case .cloudflare:
                     hosts = ["speed.cloudflare.com", "hnd-jp-ping.vultr.com",
                              "sel-kor-ping.vultr.com", "sgp-ping.vultr.com",
-                             "syd-au-ping.vultr.com", "lax-ca-us-ping.vultr.com"]
+                             "syd-au-ping.vultr.com", "lax-ca-us-ping.vultr.com",
+                             "speedtest.hkg12.hk.leaseweb.net", "lg.tw.psychz.net",
+                             "tor-ca-ping.vultr.com"]
                 case .globalCloudflare: hosts = ["speed.cloudflare.com"]
                 case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com"]
                 case .globalSeoul: hosts = ["sel-kor-ping.vultr.com"]
                 case .globalSingapore: hosts = ["sgp-ping.vultr.com"]
                 case .globalSydney: hosts = ["syd-au-ping.vultr.com"]
                 case .globalLosAngeles: hosts = ["lax-ca-us-ping.vultr.com"]
+                case .globalHongKong: hosts = ["speedtest.hkg12.hk.leaseweb.net"]
+                case .globalTaiwan: hosts = ["lg.tw.psychz.net"]
+                case .globalCanada: hosts = ["tor-ca-ping.vultr.com",
+                                              "speedtest.mtl2.ca.leaseweb.net"]
+                case .globalGermany: hosts = ["fsn1-speed.hetzner.com", "speedtest.fra1.de.leaseweb.net"]
+                case .globalNetherlands: hosts = ["ams-nl-ping.vultr.com", "speedtest.ams1.nl.leaseweb.net"]
+                case .globalSweden: hosts = ["sto-se-ping.vultr.com"]
+                case .globalIndia: hosts = ["bom-in-ping.vultr.com", "blr-in-ping.vultr.com"]
+                case .globalIsrael: hosts = ["tlv-il-ping.vultr.com"]
+                case .globalFinland: hosts = ["hel1-speed.hetzner.com"]
+                case .globalPoland: hosts = ["waw-pl-ping.vultr.com"]
+                case .globalItaly: hosts = ["mxp-it-ping.vultr.com"]
+                case .globalTurkey: hosts = ["lg.turkvps.cloud"]
+                case .globalSpain: hosts = ["mad-es-ping.vultr.com"]
+                case .globalUK: hosts = ["lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net"]
                 default: hosts = ["speed.cloudflare.com"]
                 }
             }
             var bestHost = hosts[0]
             var best = Double.greatestFiniteMagnitude
-            for host in hosts {
-                if gen != runGeneration { return }
-                if let ms = await tcpPing(host: host), ms < best {
-                    best = ms
-                    bestHost = host
+            // 所有候选线路并行探测，每条探两次取最快
+            let probed = await withTaskGroup(of: (String, Double).self) { group in
+                for host in hosts {
+                    group.addTask {
+                        var hostBest = Double.greatestFiniteMagnitude
+                        for _ in 0..<2 {
+                            if let ms = await self.tcpPing(host: host) {
+                                hostBest = min(hostBest, ms)
+                            }
+                        }
+                        return (host, hostBest)
+                    }
                 }
+                var results: [(String, Double)] = []
+                for await r in group { results.append(r) }
+                return results
+            }
+            if gen != runGeneration { return }
+            for (host, ms) in probed where ms < best {
+                best = ms
+                bestHost = host
             }
             guard best < .greatestFiniteMagnitude else {
                 throw URLError(.cannotConnectToHost)
@@ -589,12 +723,18 @@ final class SpeedTestEngine: ObservableObject {
                     loss = Double(failures) / Double(total) * 100
                 }
                 progress = Double(i + 1) / Double(total)
-                try? await Task.sleep(nanoseconds: 30_000_000)
+                try? await Task.sleep(nanoseconds: 20_000_000)
             }
             guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
+            // 去掉最高和最低的 20%，偶发尖峰不拉高延迟
+            let sorted = samples.sorted()
+            let trim = sorted.count / 5
+            let core = sorted.dropFirst(trim).dropLast(trim)
+            ping = core.reduce(0, +) / Double(core.count)
             var diffs: [Double] = []
             for i in 1..<samples.count { diffs.append(abs(samples[i] - samples[i - 1])) }
-            jitter = diffs.reduce(0, +) / Double(diffs.count)
+            let sortedDiffs = diffs.sorted()
+            jitter = sortedDiffs[sortedDiffs.count / 2]
             return
         }
 
@@ -647,7 +787,7 @@ final class SpeedTestEngine: ObservableObject {
                 ping = samples.reduce(0, +) / Double(samples.count)
             }
             progress = Double(i + 1) / Double(total)
-            try? await Task.sleep(nanoseconds: 30_000_000)
+            try? await Task.sleep(nanoseconds: 20_000_000)
         }
         guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
 
@@ -663,13 +803,14 @@ final class SpeedTestEngine: ObservableObject {
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
         config.timeoutIntervalForRequest = 15
-        config.httpMaximumConnectionsPerHost = 16
+        config.httpMaximumConnectionsPerHost = 32
+        config.multipathServiceType = .aggregate
 
         // 多个独立 Session = 多条 TCP 连接，避免 HTTP/2 单连接在高延迟下跑不满
         var sessions: [URLSession] = []
         if isUpload {
-            let payload = Data(count: 16_000_000)
-            for i in 0..<6 {
+            let payload = Data(count: 25_000_000)
+            for i in 0..<10 {
                 var req = URLRequest(url: URL(string: node.uploadURLs[i % node.uploadURLs.count])!)
                 req.httpMethod = "POST"
                 req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
@@ -679,8 +820,8 @@ final class SpeedTestEngine: ObservableObject {
                 for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
             }
         } else {
-            // 全球 6 个节点 × 2 个 Session × 2 条任务 = 24 路并行；国内保持 20 路
-            let sessionCount = node.isChina ? 10 : 12
+            // 全球十四条线路并行 36 路；国内保持 20 路
+            let sessionCount = node.isChina ? 10 : 18
             let requests = node.downloadURLs.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"
                 return URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)

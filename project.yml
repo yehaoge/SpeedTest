@@ -37,6 +37,13 @@ targets:
               $PB -c "Add :$KEY:CFBundlePrimaryIcon:CFBundleIconFiles: string $n" "$APP/Info.plist"
             done
           done
+          # Leaseweb 测速节点只有 HTTP，给该域名开 ATS 例外
+          $PB -c "Delete :NSAppTransportSecurity" "$APP/Info.plist" 2>/dev/null || true
+          $PB -c "Add :NSAppTransportSecurity dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:leaseweb.net dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:leaseweb.net:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:leaseweb.net:NSIncludesSubdomains bool true" "$APP/Info.plist"
           ls "$APP" | grep AppIcon
     settings:
       base:
