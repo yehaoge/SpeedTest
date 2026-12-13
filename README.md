@@ -3,6 +3,10 @@
 一款简洁好看的 iOS 网络测速 App，SwiftUI 单文件实现，支持中文 / English。
 A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English.
 
+<p align="center">
+  <img src="IMG_0462.jpeg" width="320" alt="网络测速界面预览 / SpeedTest preview">
+</p>
+
 ---
 
 ## 中文介绍
