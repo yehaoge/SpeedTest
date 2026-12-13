@@ -42,7 +42,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.speedtest
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.5"
+        MARKETING_VERSION: "1.8.0"
         CURRENT_PROJECT_VERSION: "9"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"

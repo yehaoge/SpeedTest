@@ -38,7 +38,7 @@ enum K: Hashable {
     case connChecking, connNone, connWifi, connCellular, connWired, connOther
     case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
     case download, upload, latency, jitter
-    case start, running, again
+    case start, running, stop, again
     case history, clear, noHistory, deleteItem, time, type, ipPrefix
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
@@ -126,6 +126,7 @@ final class LanguageManager: ObservableObject {
         .jitter: ("抖动", "Jitter"),
         .start: ("开始测速", "Start Test"),
         .running: ("测试中…", "Testing…"),
+        .stop: ("停止测速", "Stop"),
         .again: ("重新测速", "Test Again"),
         .history: ("历史记录", "History"),
         .clear: ("清空", "Clear"),
@@ -335,6 +336,17 @@ final class SpeedTestEngine: ObservableObject {
     private let historyKey = "speedtest.history.v1"
     private let base = "https://speed.cloudflare.com"
     private var node: SpeedNode = .chinaAuto
+    private var stopped = false
+    private var activeSessions: [URLSession] = []
+
+    func stop() {
+        stopped = true
+        activeSessions.forEach { $0.invalidateAndCancel() }
+        activeSessions = []
+        phase = .idle
+        liveSpeed = 0
+        progress = 0
+    }
     private let testDuration: TimeInterval = 12
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
@@ -344,6 +356,7 @@ final class SpeedTestEngine: ObservableObject {
     // 完整测试流程
     func start(ip: String, node: SpeedNode) async {
         guard !isRunning else { return }
+        stopped = false
         self.node = node
         errorDetail = nil
         download = 0; upload = 0; ping = 0; jitter = 0; loss = 0
@@ -352,15 +365,18 @@ final class SpeedTestEngine: ObservableObject {
         do {
             phase = .ping
             try await runPing()
+            if stopped { return }
 
             phase = .download
             liveSpeed = 0
             download = await runThroughput(upload: false)
+            if stopped { return }
             liveSpeed = download   // 仪表盘停在最终平均值，和卡片一致
 
             phase = .upload
             liveSpeed = 0
             upload = await runThroughput(upload: true)
+            if stopped { return }
             liveSpeed = upload
 
             progress = 1
@@ -437,7 +453,7 @@ final class SpeedTestEngine: ObservableObject {
                 req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
                 let delegate = UploadDelegate(counter: counter, request: req, payload: payload)
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
-                sessions.append(s)
+                sessions.append(s); activeSessions.append(s)
                 for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
             }
         } else {
@@ -447,7 +463,7 @@ final class SpeedTestEngine: ObservableObject {
                 let req = URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
                 let delegate = DownloadDelegate(counter: counter, request: req)
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
-                sessions.append(s)
+                sessions.append(s); activeSessions.append(s)
                 for _ in 0..<2 { s.dataTask(with: req).resume() }
             }
         }
@@ -462,7 +478,7 @@ final class SpeedTestEngine: ObservableObject {
         var samples: [Double] = []
         let warmup: TimeInterval = 2.5
 
-        while Date().timeIntervalSince(start) < testDuration {
+        while Date().timeIntervalSince(start) < testDuration && !stopped {
             try? await Task.sleep(nanoseconds: 250_000_000)
             let now = Date()
             let bytes = counter.total
@@ -1039,17 +1055,21 @@ struct ContentView: View {
     // 开始按钮
     private var startButton: some View {
         Button {
-            info.refresh()
-            Task { await engine.start(ip: info.publicIP, node: node) }
+            if engine.isRunning {
+                engine.stop()
+            } else {
+                info.refresh()
+                Task { await engine.start(ip: info.publicIP, node: node) }
+            }
         } label: {
-            Text(engine.isRunning ? t(.running) : (engine.phase == .done ? t(.again) : t(.start)))
-                .font(.headline)
+            Text(engine.isRunning ? t(.stop) : (engine.phase == .done ? t(.again) : t(.start)))
+                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, 9)
         }
         .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .disabled(engine.isRunning)
+        .tint(engine.isRunning ? .red : .blue)
+        .controlSize(.regular)
     }
 
     // 历史记录
