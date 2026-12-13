@@ -43,7 +43,7 @@ enum K: Hashable {
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
     case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
-    case loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeGlobal
+    case liveCurve, loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeGlobal
 }
 
 final class LanguageManager: ObservableObject {
@@ -100,6 +100,7 @@ final class LanguageManager: ObservableObject {
         .stableGood: ("很稳定", "Very stable"),
         .stableOk: ("比较稳定", "Fairly stable"),
         .stableBad: ("波动较大", "Unstable"),
+        .liveCurve: ("实时速度曲线", "Live Speed"),
         .loss: ("丢包", "Loss"),
         .node: ("测速节点", "Server"),
         .nodeChinaAuto: ("国内节点 · 自动", "China · Auto"),
@@ -320,6 +321,7 @@ final class SpeedTestEngine: ObservableObject {
 
     @Published var phase: Phase = .idle
     @Published var liveSpeed: Double = 0
+    @Published var speedHistory: [Double] = []
     @Published var progress: Double = 0
     @Published var download: Double = 0
     @Published var upload: Double = 0
@@ -344,7 +346,7 @@ final class SpeedTestEngine: ObservableObject {
         self.node = node
         errorDetail = nil
         download = 0; upload = 0; ping = 0; jitter = 0; loss = 0
-        liveSpeed = 0; progress = 0
+        liveSpeed = 0; progress = 0; speedHistory = []
 
         do {
             phase = .ping
@@ -468,6 +470,7 @@ final class SpeedTestEngine: ObservableObject {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
                 smooth = smooth == 0 ? inst : smooth * 0.7 + inst * 0.3
                 liveSpeed = smooth
+                speedHistory.append(smooth)
                 if warmed { samples.append(inst) }
             }
             lastTime = now
@@ -667,7 +670,7 @@ struct GaugeView: View {
             Circle()
                 .trim(from: 0, to: 0.75)
                 .stroke(Color.gray.opacity(0.18),
-                        style: StrokeStyle(lineWidth: 20, lineCap: .round))
+                        style: StrokeStyle(lineWidth: 24, lineCap: .round))
                 .rotationEffect(.degrees(135))
 
             Circle()
@@ -675,7 +678,7 @@ struct GaugeView: View {
                 .stroke(
                     LinearGradient(colors: [color.opacity(0.5), color],
                                    startPoint: .leading, endPoint: .trailing),
-                    style: StrokeStyle(lineWidth: 20, lineCap: .round)
+                    style: StrokeStyle(lineWidth: 24, lineCap: .round)
                 )
                 .rotationEffect(.degrees(135))
                 .animation(.easeOut(duration: 0.3), value: fraction)
@@ -786,9 +789,9 @@ struct ContentView: View {
                     selection.wrappedValue = opt.0
                 } label: {
                     Text(opt.1)
-                        .font(.footnote.weight(selection.wrappedValue == opt.0 ? .semibold : .regular))
+                        .font(.caption.weight(selection.wrappedValue == opt.0 ? .semibold : .regular))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 5)
+                        .padding(.vertical, 4)
                         .background(selection.wrappedValue == opt.0
                                     ? Color(.systemBackground) : Color.clear,
                                     in: RoundedRectangle(cornerRadius: 7))
@@ -798,15 +801,16 @@ struct ContentView: View {
             }
         }
         .padding(2)
-        .frame(width: 168)
+        .frame(width: 132)
         .background(Color(.systemGray5), in: RoundedRectangle(cornerRadius: 9))
     }
 
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 10) {
                     gaugeSection
+                    if !engine.speedHistory.isEmpty { curveSection }
                     startButton
                     infoCard
                     metricsRow
@@ -944,6 +948,7 @@ struct ContentView: View {
     // 仪表盘
     private var gaugeSection: some View {
         VStack(spacing: 12) {
+            Spacer().frame(height: 10)
             if engine.phase == .ping {
                 GaugeView(value: engine.ping, unit: "ms",
                           fraction: min(1, engine.ping / 200),
@@ -981,10 +986,10 @@ struct ContentView: View {
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption2)
                 }
-                .font(.footnote.weight(.semibold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
                 .background(Color(.systemGray5), in: Capsule())
             }
             .disabled(engine.isRunning)
@@ -995,6 +1000,35 @@ struct ContentView: View {
     }
 
     // 四项指标
+
+    // 实时速度曲线
+    private var curveSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(t(.liveCurve)).font(.caption).foregroundStyle(.secondary)
+            Canvas { ctx, size in
+                let data = engine.speedHistory
+                guard data.count > 1 else { return }
+                let maxV = max(data.max() ?? 1, 1)
+                var path = Path()
+                for (i, v) in data.enumerated() {
+                    let x = size.width * CGFloat(i) / CGFloat(data.count - 1)
+                    let y = size.height - size.height * CGFloat(v / maxV) * 0.9 - 2
+                    if i == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                    else { path.addLine(to: CGPoint(x: x, y: y)) }
+                }
+                ctx.stroke(path, with: .color(engine.phase.color), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                var fill = path
+                fill.addLine(to: CGPoint(x: size.width, y: size.height))
+                fill.addLine(to: CGPoint(x: 0, y: size.height))
+                fill.closeSubpath()
+                ctx.fill(fill, with: .color(engine.phase.color.opacity(0.15)))
+            }
+            .frame(height: 36)
+        }
+        .padding()
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
     private var metricsRow: some View {
         HStack(spacing: 10) {
             metric(t(.download), unit.convert(engine.download), unit.label, "arrow.down.circle.fill", .blue)
