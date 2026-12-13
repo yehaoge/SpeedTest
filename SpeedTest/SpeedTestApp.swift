@@ -34,7 +34,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 }
 
 enum K: Hashable {
-    case title, connection, localIP, publicIP, regionNode, cellularTech
+    case title, connection, localIP, publicIP, publicIPv6, regionNode, cellularTech
     case connChecking, connNone, connWifi, connCellular, connWired, connOther
     case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
     case download, upload, latency, jitter
@@ -90,7 +90,8 @@ final class LanguageManager: ObservableObject {
         .title: ("网络测速", "Speed Test"),
         .connection: ("连接方式", "Connection"),
         .localIP: ("局域网 IP", "Local IP"),
-        .publicIP: ("公网 IP", "Public IP"),
+        .publicIP: ("公网 IPv4", "Public IPv4"),
+        .publicIPv6: ("公网 IPv6", "Public IPv6"),
         .regionNode: ("出口地区 / 节点", "Region / Server"),
         .cellularTech: ("蜂窝制式", "Cellular"),
         .statsMax: ("最高", "Max"),
@@ -548,6 +549,7 @@ final class NetworkInfo: ObservableObject {
     @Published var connection: ConnectionType = .checking
     @Published var localIP = "—"
     @Published var publicIP = "—"
+    @Published var ipv6 = "—"
     @Published var region = "—"
     @Published var node = "—"
     @Published var cellularTech = "—"
@@ -621,6 +623,14 @@ final class NetworkInfo: ObservableObject {
                     if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
                 }
             }
+            // IPv6 地址（无 IPv6 网络时显示 —）
+            var v6 = "—"
+            if let url = URL(string: "https://api6.ipify.org?format=json"),
+               let (data, _) = try? await URLSession.shared.data(from: url),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+               let ip = obj["ip"], ip.contains(":") {
+                v6 = ip
+            }
             // 至少转 0.8 秒，让用户看得出正在刷新
             let elapsed = Date().timeIntervalSince(start)
             if elapsed < 0.8 {
@@ -632,6 +642,7 @@ final class NetworkInfo: ObservableObject {
                     self.region = dict["loc"] ?? "—"
                     self.node = dict["colo"] ?? "—"
                 }
+                self.ipv6 = v6
                 self.isRefreshing = false
             }
         }
@@ -810,7 +821,6 @@ struct ContentView: View {
             ScrollView {
                 VStack(spacing: 10) {
                     gaugeSection
-                    if !engine.speedHistory.isEmpty { curveSection }
                     startButton
                     infoCard
                     metricsRow
@@ -925,6 +935,7 @@ struct ContentView: View {
             infoRow("network", t(.cellularTech), info.cellularTech)
             infoRow("house", t(.localIP), info.localIP)
             infoRow("globe", t(.publicIP), info.publicIP)
+            infoRow("network", t(.publicIPv6), info.ipv6)
             infoRow("mappin.and.ellipse", t(.regionNode), "\(info.region) / \(info.node)")
         }
         .padding()
@@ -1000,34 +1011,6 @@ struct ContentView: View {
     }
 
     // 四项指标
-
-    // 实时速度曲线
-    private var curveSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(t(.liveCurve)).font(.caption).foregroundStyle(.secondary)
-            Canvas { ctx, size in
-                let data = engine.speedHistory
-                guard data.count > 1 else { return }
-                let maxV = max(data.max() ?? 1, 1)
-                var path = Path()
-                for (i, v) in data.enumerated() {
-                    let x = size.width * CGFloat(i) / CGFloat(data.count - 1)
-                    let y = size.height - size.height * CGFloat(v / maxV) * 0.9 - 2
-                    if i == 0 { path.move(to: CGPoint(x: x, y: y)) }
-                    else { path.addLine(to: CGPoint(x: x, y: y)) }
-                }
-                ctx.stroke(path, with: .color(engine.phase.color), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
-                var fill = path
-                fill.addLine(to: CGPoint(x: size.width, y: size.height))
-                fill.addLine(to: CGPoint(x: 0, y: size.height))
-                fill.closeSubpath()
-                ctx.fill(fill, with: .color(engine.phase.color.opacity(0.15)))
-            }
-            .frame(height: 36)
-        }
-        .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
-    }
 
     private var metricsRow: some View {
         HStack(spacing: 10) {
