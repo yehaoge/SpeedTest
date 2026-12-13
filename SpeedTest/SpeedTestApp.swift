@@ -552,6 +552,7 @@ final class SpeedTestEngine: ObservableObject {
     private var node: SpeedNode = .chinaAuto
     private var stopped = false
     private var runGeneration = 0   // 每次开始/停止递增，旧任务靠它自检退出
+    private var autoDownloadURLs: [String] = []   // 全球自动选出的最快线路
     private var activeSessions: [URLSession] = []
 
     func stop() {
@@ -579,6 +580,7 @@ final class SpeedTestEngine: ObservableObject {
         errorDetail = nil
         download = 0; upload = 0; ping = 0; jitter = 0; loss = 0
         liveSpeed = 0; progress = 0; speedHistory = []
+        autoDownloadURLs = []
 
         do {
             phase = .ping
@@ -615,8 +617,10 @@ final class SpeedTestEngine: ObservableObject {
     // TCP 连接延迟（只测握手往返，不含服务器处理时间）
     private func tcpPing(host: String) async -> Double? {
         await withCheckedContinuation { cont in
+            // Leaseweb 节点只有 HTTP，延迟测 80 端口；其余测 443
+            let port: NWEndpoint.Port = host.contains("leaseweb.net") ? 80 : 443
             let conn = NWConnection(host: NWEndpoint.Host(host),
-                                    port: 443, using: .tcp)
+                                    port: port, using: .tcp)
             let queue = DispatchQueue(label: "tcp.ping")
             var resumed = false
             let t0 = CFAbsoluteTimeGetCurrent()
@@ -659,7 +663,12 @@ final class SpeedTestEngine: ObservableObject {
                              "sel-kor-ping.vultr.com", "sgp-ping.vultr.com",
                              "syd-au-ping.vultr.com", "lax-ca-us-ping.vultr.com",
                              "speedtest.hkg12.hk.leaseweb.net", "lg.tw.psychz.net",
-                             "tor-ca-ping.vultr.com"]
+                             "tor-ca-ping.vultr.com",
+                             "speedtest.tyo11.jp.leaseweb.net",
+                             "speedtest.sin1.sg.leaseweb.net",
+                             "speedtest.syd12.au.leaseweb.net",
+                             "speedtest.lax12.us.leaseweb.net",
+                             "speedtest.mtl2.ca.leaseweb.net"]
                 case .globalCloudflare: hosts = ["speed.cloudflare.com"]
                 case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com"]
                 case .globalSeoul: hosts = ["sel-kor-ping.vultr.com"]
@@ -708,6 +717,30 @@ final class SpeedTestEngine: ObservableObject {
                 best = ms
                 bestHost = host
             }
+            // 全球自动：下载只用延迟最快的四条线，远线路不拖后腿
+            if node == .cloudflare {
+                let routeURL: [String: String] = [
+                    "speed.cloudflare.com": "https://speed.cloudflare.com/__down?bytes=25000000",
+                    "hnd-jp-ping.vultr.com": "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
+                    "sel-kor-ping.vultr.com": "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
+                    "sgp-ping.vultr.com": "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
+                    "syd-au-ping.vultr.com": "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
+                    "lax-ca-us-ping.vultr.com": "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.hkg12.hk.leaseweb.net": "http://speedtest.hkg12.hk.leaseweb.net/100mb.bin",
+                    "lg.tw.psychz.net": "https://lg.tw.psychz.net/200MB.test",
+                    "tor-ca-ping.vultr.com": "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.tyo11.jp.leaseweb.net": "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
+                    "speedtest.sin1.sg.leaseweb.net": "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
+                    "speedtest.syd12.au.leaseweb.net": "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
+                    "speedtest.lax12.us.leaseweb.net": "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
+                    "speedtest.mtl2.ca.leaseweb.net": "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
+                ]
+                autoDownloadURLs = probed
+                    .filter { $0.1 < .greatestFiniteMagnitude }
+                    .sorted { $0.1 < $1.1 }
+                    .prefix(4)
+                    .compactMap { routeURL[$0.0] }
+            }
             guard best < .greatestFiniteMagnitude else {
                 throw URLError(.cannotConnectToHost)
             }
@@ -716,7 +749,13 @@ final class SpeedTestEngine: ObservableObject {
             let total = 50
             for i in 0..<total {
                 if gen != runGeneration { return }
-                if let ms = await tcpPing(host: bestHost) {
+                var sample = await tcpPing(host: bestHost)
+                if sample == nil {
+                    // 失败先重试一次，服务器限速误报不算丢包
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    sample = await tcpPing(host: bestHost)
+                }
+                if let ms = sample {
                     samples.append(ms)
                     ping = samples.reduce(0, +) / Double(samples.count)
                 } else {
@@ -724,7 +763,7 @@ final class SpeedTestEngine: ObservableObject {
                     loss = Double(failures) / Double(total) * 100
                 }
                 progress = Double(i + 1) / Double(total)
-                try? await Task.sleep(nanoseconds: 20_000_000)
+                try? await Task.sleep(nanoseconds: 50_000_000)
             }
             guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
             // 去掉最高和最低的 20%，偶发尖峰不拉高延迟
@@ -788,7 +827,7 @@ final class SpeedTestEngine: ObservableObject {
                 ping = samples.reduce(0, +) / Double(samples.count)
             }
             progress = Double(i + 1) / Double(total)
-            try? await Task.sleep(nanoseconds: 20_000_000)
+            try? await Task.sleep(nanoseconds: 50_000_000)
         }
         guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
 
@@ -822,7 +861,9 @@ final class SpeedTestEngine: ObservableObject {
         } else {
             // 全球十四条线路并行 36 路；国内保持 20 路
             let sessionCount = node.isChina ? 10 : 18
-            let requests = node.downloadURLs.map { baseURL -> URLRequest in
+            let urls = (node == .cloudflare && !autoDownloadURLs.isEmpty)
+                ? autoDownloadURLs : node.downloadURLs
+            let requests = urls.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"
                 return URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
             }
