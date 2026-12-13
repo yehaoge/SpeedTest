@@ -1,7 +1,7 @@
 # 网络测速 SpeedTest
 
-一款简洁好看的 iOS 网络测速 App，SwiftUI 单文件实现，支持中文 / English。当前版本 **2.0.1**。
-A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English. Current version **2.0.1**.
+一款简洁好看的 iOS 网络测速 App，SwiftUI 单文件实现，支持中文 / English。当前版本 **1.0.8**。
+A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English. Current version **1.0.8**.
 
 <p align="center">
   <img src="IMG_0501.jpeg" width="260" alt="网络测速界面预览 / SpeedTest preview">
