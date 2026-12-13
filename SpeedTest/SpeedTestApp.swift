@@ -43,7 +43,7 @@ enum K: Hashable {
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
     case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
-    case node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeGlobal
+    case loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeGlobal
 }
 
 final class LanguageManager: ObservableObject {
@@ -100,6 +100,7 @@ final class LanguageManager: ObservableObject {
         .stableGood: ("很稳定", "Very stable"),
         .stableOk: ("比较稳定", "Fairly stable"),
         .stableBad: ("波动较大", "Unstable"),
+        .loss: ("丢包", "Loss"),
         .node: ("测速节点", "Server"),
         .nodeChinaAuto: ("国内节点 · 自动", "China · Auto"),
         .nodeMobile: ("国内节点 · 中国移动", "China Mobile"),
@@ -229,6 +230,7 @@ struct TestResult: Codable, Identifiable {
     var upload: Double     // Mbps
     var ping: Double       // ms
     var jitter: Double     // ms
+    var loss: Double?      // 丢包率 %
     var ip: String
 }
 
@@ -323,6 +325,7 @@ final class SpeedTestEngine: ObservableObject {
     @Published var upload: Double = 0
     @Published var ping: Double = 0
     @Published var jitter: Double = 0
+    @Published var loss: Double = 0
     @Published var history: [TestResult] = []
     @Published var errorDetail: String?
 
@@ -340,7 +343,8 @@ final class SpeedTestEngine: ObservableObject {
         guard !isRunning else { return }
         self.node = node
         errorDetail = nil
-        download = 0; upload = 0; ping = 0; jitter = 0; liveSpeed = 0; progress = 0
+        download = 0; upload = 0; ping = 0; jitter = 0; loss = 0
+        liveSpeed = 0; progress = 0
 
         do {
             phase = .ping
@@ -361,7 +365,7 @@ final class SpeedTestEngine: ObservableObject {
             phase = .done
 
             let result = TestResult(date: Date(), download: download, upload: upload,
-                                    ping: ping, jitter: jitter, ip: ip)
+                                    ping: ping, jitter: jitter, loss: loss, ip: ip)
             history.insert(result, at: 0)
             if history.count > 50 { history.removeLast(history.count - 50) }
             saveHistory()
@@ -380,7 +384,8 @@ final class SpeedTestEngine: ObservableObject {
         defer { session.finishTasksAndInvalidate() }
 
         var samples: [Double] = []
-        let total = 11   // 第 1 次用于建立连接，不计入
+        var failures = 0
+        let total = 21   // 第 1 次用于建立连接，不计入；其余 20 次统计丢包
         for i in 0..<total {
             let sep = node.pingURL.contains("?") ? "&" : "?"
             guard let url = URL(string: "\(node.pingURL)\(sep)r=\(UUID().uuidString)") else { continue }
@@ -391,6 +396,8 @@ final class SpeedTestEngine: ObservableObject {
                 _ = try await session.data(for: req)
             } catch {
                 if i == 0 { throw error }
+                failures += 1
+                loss = Double(failures) / Double(total - 1) * 100
                 continue
             }
             let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
@@ -993,14 +1000,15 @@ struct ContentView: View {
             metric(t(.upload), unit.convert(engine.upload), unit.label, "arrow.up.circle.fill", .green)
             metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange)
             metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink)
+            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase == .done || engine.phase == .download || engine.phase == .upload)
         }
     }
 
     private func metric(_ title: String, _ value: Double, _ unit: String,
-                        _ icon: String, _ color: Color) -> some View {
+                        _ icon: String, _ color: Color, alwaysShow: Bool = false) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon).foregroundStyle(color)
-            Text(value > 0 ? formatSpeed(value) : "—")
+            Text(value > 0 || alwaysShow ? formatSpeed(value) : "—")
                 .font(.headline).monospacedDigit()
             Text(unit).font(.caption2).foregroundStyle(.secondary)
             Text(title).font(.caption).foregroundStyle(.secondary)
