@@ -805,7 +805,6 @@ final class SpeedTestEngine: ObservableObject {
         config.urlCache = nil
         config.timeoutIntervalForRequest = 15
         config.httpMaximumConnectionsPerHost = 32
-        config.multipathServiceType = .aggregate
 
         // 多个独立 Session = 多条 TCP 连接，避免 HTTP/2 单连接在高延迟下跑不满
         var sessions: [URLSession] = []
