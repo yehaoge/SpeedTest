@@ -275,7 +275,7 @@ final class SpeedTestEngine: ObservableObject {
 
     private let historyKey = "speedtest.history.v1"
     private let base = "https://speed.cloudflare.com"
-    private let testDuration: TimeInterval = 8
+    private let testDuration: TimeInterval = 10
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
 
@@ -355,22 +355,29 @@ final class SpeedTestEngine: ObservableObject {
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
         config.timeoutIntervalForRequest = 15
-        config.httpMaximumConnectionsPerHost = 6
+        config.httpMaximumConnectionsPerHost = 16
 
-        let session: URLSession
+        // 多个独立 Session = 多条 TCP 连接，避免 HTTP/2 单连接在高延迟下跑不满
+        var sessions: [URLSession] = []
         if isUpload {
-            let payload = Data(count: 8_000_000)
+            let payload = Data(count: 16_000_000)
             var req = URLRequest(url: URL(string: "\(base)/__up")!)
             req.httpMethod = "POST"
             req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
-            let delegate = UploadDelegate(counter: counter, request: req, payload: payload)
-            session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
-            for _ in 0..<3 { session.uploadTask(with: req, from: payload).resume() }
+            for _ in 0..<4 {
+                let delegate = UploadDelegate(counter: counter, request: req, payload: payload)
+                let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
+                sessions.append(s)
+                for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
+            }
         } else {
-            let req = URLRequest(url: URL(string: "\(base)/__down?bytes=50000000&r=\(UUID().uuidString)")!)
-            let delegate = DownloadDelegate(counter: counter, request: req)
-            session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
-            for _ in 0..<4 { session.dataTask(with: req).resume() }
+            let req = URLRequest(url: URL(string: "\(base)/__down?bytes=100000000&r=\(UUID().uuidString)")!)
+            for _ in 0..<6 {
+                let delegate = DownloadDelegate(counter: counter, request: req)
+                let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
+                sessions.append(s)
+                for _ in 0..<2 { s.dataTask(with: req).resume() }
+            }
         }
 
         let start = Date()
@@ -407,7 +414,7 @@ final class SpeedTestEngine: ObservableObject {
         let endBytes = counter.total
         let endTime = Date()
         counter.stop()
-        session.invalidateAndCancel()
+        sessions.forEach { $0.invalidateAndCancel() }
 
         let result: Double
         if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
