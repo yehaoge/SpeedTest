@@ -140,7 +140,8 @@ final class LanguageManager: ObservableObject {
         .nodeGlobalPoland: ("全球节点 · 波兰", "Global · Poland"),
         .nodeGlobalItaly: ("全球节点 · 意大利", "Global · Italy"),
         .nodeGlobalTurkey: ("全球节点 · 土耳其", "Global · Turkey"),
-        .nodeGlobalSpain, nodeGlobalUK: ("全球节点 · 西班牙", "Global · Spain"),
+        .nodeGlobalSpain: ("全球节点 · 西班牙", "Global · Spain"),
+        .nodeGlobalUK: ("全球节点 · 英国", "Global · United Kingdom"),
         .connChecking: ("检测中…", "Checking…"),
         .connNone: ("未连接", "Offline"),
         .connWifi: ("Wi-Fi", "Wi-Fi"),
@@ -273,7 +274,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .globalItaly: return .nodeGlobalItaly
         case .globalTurkey: return .nodeGlobalTurkey
         case .globalSpain: return .nodeGlobalSpain
-        case .globalUK: return .nodeGlobalUK, nodeGlobalUK
+        case .globalUK: return .nodeGlobalUK
         }
     }
 
