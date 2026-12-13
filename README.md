@@ -18,7 +18,7 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
 - **历史记录**：每次结果自动保存，带趋势折线图，可清空，也可长按删除单条
 - **中英文界面**：跟随系统 / 中文 / English，右上角地球图标切换
 - **刷新按钮**：重新获取 IP 信息，点击后转圈提示
-- **关于页面**：右上角 ⓘ 查看版本与说明，作者 QQ 可点击跳转到本仓库
+- **关于页面**：右上角 ⓘ 查看版本与说明，可点击跳转到本仓库
 - **自定义图标**：紫色仪表盘图标
 
 ### 使用说明
@@ -45,10 +45,6 @@ open SpeedTest.xcodeproj
 
 编译出的 IPA 未签名，需要用自己的 Apple ID 签名后安装，AltStore 或 Sideloadly 均可。免费 Apple ID 签名有效期 7 天，过期重新签名即可，无需任何额外权限。
 
-### 作者
-
-作者 QQ：1749824662
-
 ---
 
 ## English
@@ -64,7 +60,7 @@ open SpeedTest.xcodeproj
 - **History**: every result is saved automatically with a trend chart; clear all or long-press to delete a single entry
 - **Bilingual UI**: System / 中文 / English, switchable via the globe icon
 - **Refresh button**: re-checks your IP info with a spinning indicator
-- **About page**: tap the ⓘ icon for version and notes; the author QQ line links back to this repository
+- **About page**: tap the ⓘ icon for version and notes, with a link back to this repository
 - **Custom icon**: purple speedometer gauge
 
 ### Notes
@@ -90,7 +86,3 @@ open SpeedTest.xcodeproj
 ### Installing
 
 The IPA is unsigned. Sign it with your own Apple ID using AltStore or Sideloadly. A free Apple ID works (7-day validity, just re-sign when it expires); no extra entitlements are needed.
-
-### Author
-
-Author QQ: 1749824662
