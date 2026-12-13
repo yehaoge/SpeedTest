@@ -505,8 +505,75 @@ final class SpeedTestEngine: ObservableObject {
         }
     }
 
+    // TCP 连接延迟（只测握手往返，不含服务器处理时间）
+    private func tcpPing(host: String) async -> Double? {
+        await withCheckedContinuation { cont in
+            let conn = NWConnection(host: NWEndpoint.Host(host),
+                                    port: 443, using: .tcp)
+            let queue = DispatchQueue(label: "tcp.ping")
+            var resumed = false
+            let t0 = CFAbsoluteTimeGetCurrent()
+            func finish(_ value: Double?) {
+                queue.async {
+                    guard !resumed else { return }
+                    resumed = true
+                    conn.cancel()
+                    cont.resume(returning: value)
+                }
+            }
+            conn.stateUpdateHandler = { state in
+                switch state {
+                case .ready:
+                    finish((CFAbsoluteTimeGetCurrent() - t0) * 1000)
+                case .failed, .cancelled:
+                    finish(nil)
+                default:
+                    break
+                }
+            }
+            conn.start(queue: queue)
+            queue.asyncAfter(deadline: .now() + 3) { finish(nil) }
+        }
+    }
+
     // 延迟与抖动
     private func runPing() async throws {
+        // 国内节点：TCP 握手延迟，在多个国内大站里选最快的一条线
+        if node.isChina {
+            let hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
+                         "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn"]
+            var bestHost = hosts[0]
+            var best = Double.greatestFiniteMagnitude
+            for host in hosts {
+                if let ms = await tcpPing(host: host), ms < best {
+                    best = ms
+                    bestHost = host
+                }
+            }
+            guard best < .greatestFiniteMagnitude else {
+                throw URLError(.cannotConnectToHost)
+            }
+            var samples: [Double] = []
+            var failures = 0
+            let total = 50
+            for i in 0..<total {
+                if let ms = await tcpPing(host: bestHost) {
+                    samples.append(ms)
+                    ping = samples.reduce(0, +) / Double(samples.count)
+                } else {
+                    failures += 1
+                    loss = Double(failures) / Double(total) * 100
+                }
+                progress = Double(i + 1) / Double(total)
+                try? await Task.sleep(nanoseconds: 30_000_000)
+            }
+            guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
+            var diffs: [Double] = []
+            for i in 1..<samples.count { diffs.append(abs(samples[i] - samples[i - 1])) }
+            jitter = diffs.reduce(0, +) / Double(diffs.count)
+            return
+        }
+
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.timeoutIntervalForRequest = 5
