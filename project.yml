@@ -42,11 +42,12 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.speedtest
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: "3"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_CFBundleDisplayName: 网络测速
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: 用于显示当前 Wi-Fi 名称和信号强度，不会记录你的位置。
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait

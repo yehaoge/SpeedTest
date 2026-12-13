@@ -10,6 +10,9 @@
 
 import SwiftUI
 import Network
+import NetworkExtension
+import CoreLocation
+import CoreTelephony
 import Foundation
 import Darwin
 import CoreFoundation
@@ -33,7 +36,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 }
 
 enum K: Hashable {
-    case title, connection, localIP, publicIP, regionNode
+    case title, connection, localIP, publicIP, regionNode, wifiName, wifiSignal, cellularTech
     case connChecking, connNone, connWifi, connCellular, connWired, connOther
     case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
     case download, upload, latency, jitter
@@ -41,6 +44,7 @@ enum K: Hashable {
     case history, clear, noHistory, deleteItem, time, type, ipPrefix
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
+    case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
 }
 
 final class LanguageManager: ObservableObject {
@@ -89,6 +93,16 @@ final class LanguageManager: ObservableObject {
         .localIP: ("局域网 IP", "Local IP"),
         .publicIP: ("公网 IP", "Public IP"),
         .regionNode: ("出口地区 / 节点", "Region / Server"),
+        .wifiName: ("Wi-Fi 名称", "Wi-Fi Name"),
+        .wifiSignal: ("信号强度", "Signal"),
+        .cellularTech: ("蜂窝制式", "Cellular"),
+        .statsMax: ("最高", "Max"),
+        .statsMin: ("最低", "Min"),
+        .statsAvg: ("平均", "Avg"),
+        .stability: ("稳定性", "Stability"),
+        .stableGood: ("很稳定", "Very stable"),
+        .stableOk: ("比较稳定", "Fairly stable"),
+        .stableBad: ("波动较大", "Unstable"),
         .connChecking: ("检测中…", "Checking…"),
         .connNone: ("未连接", "Offline"),
         .connWifi: ("Wi-Fi", "Wi-Fi"),
@@ -449,17 +463,28 @@ enum ConnectionType {
     }
 }
 
-final class NetworkInfo: ObservableObject {
+final class NetworkInfo: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var connection: ConnectionType = .checking
     @Published var localIP = "—"
     @Published var publicIP = "—"
     @Published var region = "—"
     @Published var node = "—"
+    @Published var wifiSSID = "—"
+    @Published var wifiSignal: Double? = nil   // 0.0–1.0，nil = 拿不到
+    @Published var cellularTech = "—"
     @Published var isRefreshing = false
 
     private let monitor = NWPathMonitor()
+    private let locationManager = CLLocationManager()
 
-    init() {
+    override init() {
+        super.init()
+        locationManager.delegate = self
+        // iOS 规定：读 Wi-Fi 名称/信号强度需要定位授权（或特殊 entitlement）
+        if locationManager.authorizationStatus == .notDetermined {
+            locationManager.requestWhenInUseAuthorization()
+        }
+        fetchWifi()
         monitor.pathUpdateHandler = { [weak self] path in
             DispatchQueue.main.async {
                 guard let self else { return }
@@ -475,6 +500,7 @@ final class NetworkInfo: ObservableObject {
                     self.connection = .other
                 }
                 self.localIP = Self.wifiIPAddress() ?? "—"
+                self.cellularTech = Self.currentCellularTech()
             }
         }
         monitor.start(queue: DispatchQueue(label: "net.monitor"))
@@ -484,7 +510,50 @@ final class NetworkInfo: ObservableObject {
         guard !isRefreshing else { return }
         isRefreshing = true
         localIP = Self.wifiIPAddress() ?? "—"
+        cellularTech = Self.currentCellularTech()
+        fetchWifi()
         fetchPublicInfo()
+    }
+
+    // 当前 Wi-Fi 名称与信号强度（需定位授权；未授权时显示 —）
+    func fetchWifi() {
+        NEHotspotNetwork.fetchCurrent { [weak self] network in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.wifiSSID = network?.ssid ?? "—"
+                self.wifiSignal = network?.signalStrength
+            }
+        }
+    }
+
+    // 蜂窝制式（5G / LTE / 3G / 2G）；iOS 不开放蜂窝信号强度，只能显示制式
+    static func currentCellularTech() -> String {
+        let info = CTTelephonyNetworkInfo()
+        guard let techs = info.serviceCurrentRadioAccessTechnology,
+              let tech = techs.values.first else { return "—" }
+        switch tech {
+        case CTRadioAccessTechnologyNR, CTRadioAccessTechnologyNRNSA:
+            return "5G"
+        case CTRadioAccessTechnologyLTE:
+            return "LTE (4G)"
+        case CTRadioAccessTechnologyWCDMA, CTRadioAccessTechnologyHSDPA,
+             CTRadioAccessTechnologyHSUPA, CTRadioAccessTechnologyCDMAEVDORev0,
+             CTRadioAccessTechnologyCDMAEVDORevA, CTRadioAccessTechnologyCDMAEVDORevB,
+             CTRadioAccessTechnologyeHRPD:
+            return "3G"
+        case CTRadioAccessTechnologyGPRS, CTRadioAccessTechnologyEdge,
+             CTRadioAccessTechnologyCDMA1x:
+            return "2G"
+        default:
+            return "—"
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager.authorizationStatus == .authorizedWhenInUse ||
+            manager.authorizationStatus == .authorizedAlways {
+            fetchWifi()
+        }
     }
 
     // 公网 IP（Cloudflare trace）
@@ -763,12 +832,41 @@ struct ContentView: View {
     private var infoCard: some View {
         VStack(spacing: 10) {
             infoRow("wifi", t(.connection), t(info.connection.key))
+            infoRow("dot.radiowaves.left.and.right", t(.wifiName), info.wifiSSID)
+            signalRow
+            infoRow("network", t(.cellularTech), info.cellularTech)
             infoRow("house", t(.localIP), info.localIP)
             infoRow("globe", t(.publicIP), info.publicIP)
             infoRow("mappin.and.ellipse", t(.regionNode), "\(info.region) / \(info.node)")
         }
         .padding()
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    // Wi-Fi 信号强度：4 格信号条 + 百分比
+    private var signalRow: some View {
+        HStack {
+            Image(systemName: "antenna.radiowaves.left.and.right")
+                .frame(width: 24).foregroundStyle(.blue)
+            Text(t(.wifiSignal)).foregroundStyle(.secondary)
+            Spacer()
+            if let signal = info.wifiSignal {
+                let filled = max(0, min(4, Int((signal * 4).rounded())))
+                let color: Color = signal >= 0.6 ? .green : (signal >= 0.35 ? .orange : .red)
+                HStack(alignment: .bottom, spacing: 2) {
+                    ForEach(0..<4, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(i < filled ? color : Color.gray.opacity(0.25))
+                            .frame(width: 4, height: CGFloat(4 + i * 3))
+                    }
+                }
+                Text("\(Int((signal * 100).rounded()))%")
+                    .font(.system(.body, design: .monospaced))
+            } else {
+                Text("—").font(.system(.body, design: .monospaced))
+            }
+        }
+        .font(.subheadline)
     }
 
     private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
@@ -885,6 +983,8 @@ struct ContentView: View {
                         .frame(height: 170)
                 }
 
+                statsView
+
                 ForEach(engine.history) { r in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(r.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened)
@@ -917,5 +1017,39 @@ struct ContentView: View {
         }
         .padding()
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    // 历史对比：最高 / 最低 / 平均 + 稳定性
+    private var statsView: some View {
+        let downs = engine.history.map { $0.download }
+        let ups = engine.history.map { $0.upload }
+        let ratio = (downs.min() ?? 0) / max(downs.max() ?? 1, 0.001)
+        let (stableKey, stableColor): (K, Color) =
+            ratio >= 0.8 ? (.stableGood, .green) :
+            ratio >= 0.5 ? (.stableOk, .orange) : (.stableBad, .red)
+        return VStack(spacing: 8) {
+            statRow(t(.download), .blue, downs)
+            statRow(t(.upload), .green, ups)
+            HStack {
+                Text(t(.stability)).foregroundStyle(.secondary)
+                Spacer()
+                Text(t(stableKey)).fontWeight(.semibold).foregroundStyle(stableColor)
+            }
+            .font(.subheadline)
+        }
+        .padding(10)
+        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    private func statRow(_ label: String, _ color: Color, _ values: [Double]) -> some View {
+        HStack(spacing: 12) {
+            Text(label).fontWeight(.semibold).foregroundStyle(color)
+            Spacer()
+            Text("\(t(.statsMax)) \(formatSpeed(unit.convert(values.max() ?? 0)))")
+            Text("\(t(.statsMin)) \(formatSpeed(unit.convert(values.min() ?? 0)))")
+            Text("\(t(.statsAvg)) \(formatSpeed(unit.convert(values.reduce(0, +) / Double(max(values.count, 1)))))")
+            Text(unit.label).foregroundStyle(.secondary)
+        }
+        .font(.caption)
     }
 }
