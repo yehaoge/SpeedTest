@@ -335,10 +335,12 @@ final class SpeedTestEngine: ObservableObject {
             phase = .download
             liveSpeed = 0
             download = await runThroughput(upload: false)
+            liveSpeed = download   // 仪表盘停在最终平均值，和卡片一致
 
             phase = .upload
             liveSpeed = 0
             upload = await runThroughput(upload: true)
+            liveSpeed = upload
 
             liveSpeed = 0
             progress = 1
