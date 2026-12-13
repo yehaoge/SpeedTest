@@ -25,7 +25,7 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
 - **中英文界面**：跟随系统 / 中文 / English，右上角地球图标切换
 - **刷新按钮**：重新获取 IP 信息，点击后转圈提示
 - **关于页面**：右上角 ⓘ 查看版本与说明，可点击跳转到本仓库
-- 
+  
 
 ### 使用说明
 
@@ -68,7 +68,7 @@ open SpeedTest.xcodeproj
 - **Bilingual UI**: System / 中文 / English, switchable via the globe icon
 - **Refresh button**: re-checks your IP info with a spinning indicator
 - **About page**: tap the ⓘ icon for version and notes, with a link back to this repository
-- 
+  
 
 ### Notes
 
