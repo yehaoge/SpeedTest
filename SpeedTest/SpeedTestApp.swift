@@ -438,7 +438,7 @@ final class SpeedTestEngine: ObservableObject {
                 for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
             }
         } else {
-            for i in 0..<6 {
+            for i in 0..<10 {
                 let baseURL = node.downloadURLs[i % node.downloadURLs.count]
                 let sep = baseURL.contains("?") ? "&" : "?"
                 let req = URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
@@ -948,8 +948,8 @@ struct ContentView: View {
                           fraction: min(1, engine.ping / 200),
                           title: t(engine.phase.titleKey), color: engine.phase.color)
             } else {
-                // 对数刻度：0–1000 Mbps（弧度按 Mbps 算，数字按所选单位显示）
-                let frac = min(1, log10(1 + engine.liveSpeed) / log10(1001))
+                // 对数刻度：0–2500 Mbps（弧度按 Mbps 算，数字按所选单位显示）
+                let frac = min(1, log10(1 + engine.liveSpeed) / log10(2501))
                 GaugeView(value: unit.convert(engine.liveSpeed), unit: unit.label,
                           fraction: frac,
                           title: t(engine.phase.titleKey), color: engine.phase.color)
