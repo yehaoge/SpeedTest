@@ -43,7 +43,9 @@ enum K: Hashable {
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
     case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
-    case liveCurve, loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeGlobal
+    case liveCurve, loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom
+    case nodeGlobal, nodeGlobalCloudflare, nodeGlobalTokyo, nodeGlobalSeoul
+    case nodeGlobalSingapore, nodeGlobalSydney, nodeGlobalLosAngeles
 }
 
 final class LanguageManager: ObservableObject {
@@ -108,7 +110,13 @@ final class LanguageManager: ObservableObject {
         .nodeMobile: ("国内节点 · 中国移动", "China Mobile"),
         .nodeUnicom: ("国内节点 · 中国联通", "China Unicom"),
         .nodeTelecom: ("国内节点 · 中国电信", "China Telecom"),
-        .nodeGlobal: ("全球节点", "Global"),
+        .nodeGlobal: ("全球节点 · 自动", "Global · Auto"),
+        .nodeGlobalCloudflare: ("全球节点 · Cloudflare", "Global · Cloudflare"),
+        .nodeGlobalTokyo: ("全球节点 · 东京", "Global · Tokyo"),
+        .nodeGlobalSeoul: ("全球节点 · 首尔", "Global · Seoul"),
+        .nodeGlobalSingapore: ("全球节点 · 新加坡", "Global · Singapore"),
+        .nodeGlobalSydney: ("全球节点 · 悉尼", "Global · Sydney"),
+        .nodeGlobalLosAngeles: ("全球节点 · 洛杉矶", "Global · Los Angeles"),
         .connChecking: ("检测中…", "Checking…"),
         .connNone: ("未连接", "Offline"),
         .connWifi: ("Wi-Fi", "Wi-Fi"),
@@ -148,8 +156,8 @@ final class LanguageManager: ObservableObject {
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
-            "国内节点走国内镜像与运营商测速节点，全球节点走 Cloudflare 全球网络。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
-            "China servers use domestic mirrors and carrier speed-test nodes; Global uses Cloudflare. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. The globe icon switches language; the refresh icon re-checks your IP info."
+            "国内节点走国内镜像与运营商测速节点，全球节点走 Cloudflare + 东京、首尔、新加坡、悉尼、洛杉矶多节点并行。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "China servers use domestic mirrors and carrier speed-test nodes; Global uses Cloudflare plus Tokyo, Seoul, Singapore, Sydney and Los Angeles nodes in parallel. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. The globe icon switches language; the refresh icon re-checks your IP info."
         ),
     ]
 }
@@ -178,17 +186,28 @@ enum SpeedUnit: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - 测速节点（全球 Cloudflare / 国内华为云镜像）
+// MARK: - 测速节点（全球多节点 / 国内华为云镜像）
 
 enum SpeedNode: String, CaseIterable, Identifiable {
     case chinaAuto      // 国内 · 自动（三家并行）
     case chinaMobile    // 国内 · 中国移动
     case chinaUnicom    // 国内 · 中国联通
     case chinaTelecom   // 国内 · 中国电信
-    case cloudflare     // 全球节点
+    case cloudflare         // 全球 · 自动（多节点并行）
+    case globalCloudflare   // 全球 · Cloudflare
+    case globalTokyo        // 全球 · 东京
+    case globalSeoul        // 全球 · 首尔
+    case globalSingapore    // 全球 · 新加坡
+    case globalSydney       // 全球 · 悉尼
+    case globalLosAngeles   // 全球 · 洛杉矶
 
     var id: String { rawValue }
-    var isChina: Bool { self != .cloudflare }
+    var isChina: Bool {
+        switch self {
+        case .chinaAuto, .chinaMobile, .chinaUnicom, .chinaTelecom: return true
+        default: return false
+        }
+    }
 
     var labelKey: K {
         switch self {
@@ -197,10 +216,16 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .chinaUnicom: return .nodeUnicom
         case .chinaTelecom: return .nodeTelecom
         case .cloudflare: return .nodeGlobal
+        case .globalCloudflare: return .nodeGlobalCloudflare
+        case .globalTokyo: return .nodeGlobalTokyo
+        case .globalSeoul: return .nodeGlobalSeoul
+        case .globalSingapore: return .nodeGlobalSingapore
+        case .globalSydney: return .nodeGlobalSydney
+        case .globalLosAngeles: return .nodeGlobalLosAngeles
         }
     }
 
-    // 下载源：国内多镜像并行（华为云 + 清华），更稳更快；全球走 Cloudflare
+    // 下载源：国内多镜像并行（华为云 + 清华）；全球多地区节点并行，避免单节点限速
     var downloadURLs: [String] {
         if isChina {
             return [
@@ -208,7 +233,29 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                 "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
             ]
         }
-        return ["https://speed.cloudflare.com/__down?bytes=25000000"]
+        switch self {
+        case .globalCloudflare:
+            return ["https://speed.cloudflare.com/__down?bytes=25000000"]
+        case .globalTokyo:
+            return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalSeoul:
+            return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalSingapore:
+            return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalSydney:
+            return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin"]
+        case .globalLosAngeles:
+            return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin"]
+        default:   // 全球 · 自动：六个节点并行
+            return [
+                "https://speed.cloudflare.com/__down?bytes=25000000",
+                "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
+                "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
+                "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
+                "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
+                "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
+            ]
+        }
     }
 
     // 上传源：统一走全球 Cloudflare 节点（国内上传节点跑不满）
@@ -220,7 +267,19 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         if isChina {
             return "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
         }
-        return "https://speed.cloudflare.com/__down?bytes=0"
+        switch self {
+        case .globalTokyo: return "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalSeoul: return "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalSingapore: return "https://sgp-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalSydney: return "https://syd-au-ping.vultr.com/vultr.com.100MB.bin"
+        case .globalLosAngeles: return "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin"
+        default: return "https://speed.cloudflare.com/__down?bytes=0"
+        }
+    }
+
+    // 文件型节点延迟测试只发 HEAD，避免把 100MB 文件真的下下来
+    var pingUsesHead: Bool {
+        self != .cloudflare && self != .globalCloudflare
     }
 }
 
@@ -254,10 +313,28 @@ final class ByteCounter: @unchecked Sendable {
 
 final class DownloadDelegate: NSObject, URLSessionDataDelegate {
     let counter: ByteCounter
-    let request: URLRequest
-    init(counter: ByteCounter, request: URLRequest) {
+    let requests: [URLRequest]
+    let shouldContinue: () -> Bool
+    private var currentIndex: Int
+    private var switchingNode = false
+
+    init(counter: ByteCounter, requests: [URLRequest], startIndex: Int,
+         shouldContinue: @escaping () -> Bool) {
         self.counter = counter
-        self.request = request
+        self.requests = requests
+        self.currentIndex = startIndex
+        self.shouldContinue = shouldContinue
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
+                    didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        if let http = response as? HTTPURLResponse, http.statusCode >= 400 {
+            switchingNode = true
+            completionHandler(.cancel)
+        } else {
+            completionHandler(.allow)
+        }
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
@@ -265,8 +342,18 @@ final class DownloadDelegate: NSObject, URLSessionDataDelegate {
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if error == nil && !counter.stopped {
-            session.dataTask(with: request).resume()
+        guard !counter.stopped, shouldContinue() else { return }
+        let failed = error != nil || switchingNode
+        switchingNode = false
+        if failed {
+            // 当前节点失败就切到下一个，避免一条线路断了以后一直少一路速度
+            currentIndex = (currentIndex + 1) % requests.count
+            DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self, !self.counter.stopped, self.shouldContinue() else { return }
+                session.dataTask(with: self.requests[self.currentIndex]).resume()
+            }
+        } else {
+            session.dataTask(with: requests[currentIndex]).resume()
         }
     }
 }
@@ -409,7 +496,7 @@ final class SpeedTestEngine: ObservableObject {
             let sep = node.pingURL.contains("?") ? "&" : "?"
             guard let url = URL(string: "\(node.pingURL)\(sep)r=\(UUID().uuidString)") else { continue }
             var req = URLRequest(url: url)
-            if node.isChina { req.httpMethod = "HEAD" }   // 国内节点只测响应头
+            if node.pingUsesHead { req.httpMethod = "HEAD" }   // 文件型节点只测响应头
             let t0 = CFAbsoluteTimeGetCurrent()
             do {
                 _ = try await session.data(for: req)
@@ -457,14 +544,21 @@ final class SpeedTestEngine: ObservableObject {
                 for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
             }
         } else {
-            for i in 0..<10 {
-                let baseURL = node.downloadURLs[i % node.downloadURLs.count]
+            // 全球 6 个节点 × 2 个 Session × 2 条任务 = 24 路并行；国内保持 20 路
+            let sessionCount = node.isChina ? 10 : 12
+            let requests = node.downloadURLs.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"
-                let req = URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
-                let delegate = DownloadDelegate(counter: counter, request: req)
+                return URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
+            }
+            for i in 0..<sessionCount {
+                let startIndex = i % requests.count
+                let delegate = DownloadDelegate(counter: counter, requests: requests,
+                                                startIndex: startIndex) { [weak self] in
+                    !(self?.stopped ?? true)
+                }
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
                 sessions.append(s); activeSessions.append(s)
-                for _ in 0..<2 { s.dataTask(with: req).resume() }
+                for _ in 0..<2 { s.dataTask(with: requests[startIndex]).resume() }
             }
         }
 
@@ -506,6 +600,7 @@ final class SpeedTestEngine: ObservableObject {
         let endTime = Date()
         counter.stop()
         sessions.forEach { $0.invalidateAndCancel() }
+        activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
         // 结果取预热后样本去头去尾的平均，和仪表盘显示对齐
         if samples.count >= 8 {
