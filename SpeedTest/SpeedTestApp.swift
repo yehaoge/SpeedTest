@@ -767,7 +767,8 @@ struct ContentView: View {
     private func compactSegmented(options: [(String, String)],
                                   selection: Binding<String>) -> some View {
         HStack(spacing: 2) {
-            ForEach(options, id: \.0) { opt in
+            ForEach(options.indices, id: \.self) { i in
+                let opt = options[i]
                 Button {
                     selection.wrappedValue = opt.0
                 } label: {
