@@ -225,12 +225,14 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         }
     }
 
-    // 下载源：国内多镜像并行（华为云 + 清华）；全球多地区节点并行，避免单节点限速
+    // 下载源：国内多镜像并行（华为云 + 清华 + 南大 + 浙大）；全球多地区节点并行，避免单节点限速
     var downloadURLs: [String] {
         if isChina {
             return [
                 "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
                 "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                "https://mirror.nju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                "https://mirrors.zju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
             ]
         }
         switch self {
