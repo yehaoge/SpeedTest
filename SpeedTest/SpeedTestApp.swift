@@ -274,9 +274,22 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         return ["https://speed.cloudflare.com/__up"]
     }
 
+    // 延迟候选：国内用四个镜像站首页（轻量），运行时自动选响应最快的一条线
+    var pingCandidates: [String] {
+        if isChina {
+            return [
+                "https://mirrors.huaweicloud.com/",
+                "https://mirrors.tuna.tsinghua.edu.cn/",
+                "https://mirror.nju.edu.cn/",
+                "https://mirrors.zju.edu.cn/",
+            ]
+        }
+        return [pingURL]
+    }
+
     var pingURL: String {
         if isChina {
-            return "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
+            return "https://mirrors.huaweicloud.com/"
         }
         switch self {
         case .globalTokyo: return "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin"
@@ -500,12 +513,32 @@ final class SpeedTestEngine: ObservableObject {
         let session = URLSession(configuration: config)
         defer { session.finishTasksAndInvalidate() }
 
+        // 先在候选线路里挑响应最快的（国内四镜像选优），再正式采样
+        var chosen = node.pingURL
+        if node.pingCandidates.count > 1 {
+            var best = Double.greatestFiniteMagnitude
+            for cand in node.pingCandidates {
+                guard let url = URL(string: cand) else { continue }
+                var req = URLRequest(url: url)
+                req.httpMethod = "HEAD"
+                req.timeoutInterval = 3
+                let t0 = CFAbsoluteTimeGetCurrent()
+                if (try? await session.data(for: req)) != nil {
+                    let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+                    if ms < best { best = ms; chosen = cand }
+                }
+            }
+        }
+
         var samples: [Double] = []
         var failures = 0
         let total = 51   // 第 1 次用于建立连接，不计入；其余 50 次统计丢包
         for i in 0..<total {
-            let sep = node.pingURL.contains("?") ? "&" : "?"
-            guard let url = URL(string: "\(node.pingURL)\(sep)r=\(UUID().uuidString)") else { continue }
+            // HEAD 请求不带随机参数，避免绕过 CDN 缓存回源拉高延迟
+            let target = node.pingUsesHead
+                ? chosen
+                : "\(chosen)\(chosen.contains("?") ? "&" : "?")r=\(UUID().uuidString)"
+            guard let url = URL(string: target) else { continue }
             var req = URLRequest(url: url)
             if node.pingUsesHead { req.httpMethod = "HEAD" }   // 文件型节点只测响应头
             let t0 = CFAbsoluteTimeGetCurrent()
