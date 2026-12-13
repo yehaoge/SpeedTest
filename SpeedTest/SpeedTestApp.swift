@@ -466,7 +466,7 @@ final class SpeedTestEngine: ObservableObject {
             let dt = now.timeIntervalSince(lastTime)
             if dt > 0 {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
-                smooth = smooth == 0 ? inst : smooth * 0.85 + inst * 0.15
+                smooth = smooth == 0 ? inst : smooth * 0.7 + inst * 0.3
                 liveSpeed = smooth
                 if warmed { samples.append(inst) }
             }
@@ -487,11 +487,12 @@ final class SpeedTestEngine: ObservableObject {
         counter.stop()
         sessions.forEach { $0.invalidateAndCancel() }
 
-        // 结果取预热后样本的上半区平均，贴近稳定跑满的速度，不被起步爬坡拉低
+        // 结果取预热后样本去头去尾的平均，和仪表盘显示对齐
         if samples.count >= 8 {
             let sorted = samples.sorted()
-            let upper = sorted.suffix(sorted.count - sorted.count / 2)
-            return upper.reduce(0, +) / Double(upper.count)
+            let trim = sorted.count / 10
+            let core = sorted.dropFirst(trim).dropLast(trim)
+            return core.reduce(0, +) / Double(core.count)
         }
         if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
             return Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
