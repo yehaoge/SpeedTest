@@ -538,10 +538,28 @@ final class SpeedTestEngine: ObservableObject {
 
     // 延迟与抖动
     private func runPing() async throws {
-        // 国内节点：TCP 握手延迟，在多个国内大站里选最快的一条线
-        if node.isChina {
-            let hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
+        // TCP 握手延迟，在候选线路里选最快的一条
+        // 国内：多个国内大站；全球自动：Cloudflare + 五个城市选最快；单选城市测该城市
+        do {
+            let hosts: [String]
+            if node.isChina {
+                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
                          "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn"]
+            } else {
+                switch node {
+                case .cloudflare:
+                    hosts = ["speed.cloudflare.com", "hnd-jp-ping.vultr.com",
+                             "sel-kor-ping.vultr.com", "sgp-ping.vultr.com",
+                             "syd-au-ping.vultr.com", "lax-ca-us-ping.vultr.com"]
+                case .globalCloudflare: hosts = ["speed.cloudflare.com"]
+                case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com"]
+                case .globalSeoul: hosts = ["sel-kor-ping.vultr.com"]
+                case .globalSingapore: hosts = ["sgp-ping.vultr.com"]
+                case .globalSydney: hosts = ["syd-au-ping.vultr.com"]
+                case .globalLosAngeles: hosts = ["lax-ca-us-ping.vultr.com"]
+                default: hosts = ["speed.cloudflare.com"]
+                }
+            }
             var bestHost = hosts[0]
             var best = Double.greatestFiniteMagnitude
             for host in hosts {
