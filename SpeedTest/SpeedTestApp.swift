@@ -43,7 +43,7 @@ enum K: Hashable {
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
     case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
-    case node, nodeChina, nodeGlobal
+    case node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeGlobal
 }
 
 final class LanguageManager: ObservableObject {
@@ -101,7 +101,10 @@ final class LanguageManager: ObservableObject {
         .stableOk: ("比较稳定", "Fairly stable"),
         .stableBad: ("波动较大", "Unstable"),
         .node: ("测速节点", "Server"),
-        .nodeChina: ("国内节点", "China"),
+        .nodeChinaAuto: ("国内节点 · 自动", "China · Auto"),
+        .nodeMobile: ("国内节点 · 中国移动", "China Mobile"),
+        .nodeUnicom: ("国内节点 · 中国联通", "China Unicom"),
+        .nodeTelecom: ("国内节点 · 中国电信", "China Telecom"),
         .nodeGlobal: ("全球节点", "Global"),
         .connChecking: ("检测中…", "Checking…"),
         .connNone: ("未连接", "Offline"),
@@ -174,45 +177,61 @@ enum SpeedUnit: String, CaseIterable, Identifiable {
 // MARK: - 测速节点（全球 Cloudflare / 国内华为云镜像）
 
 enum SpeedNode: String, CaseIterable, Identifiable {
-    case china
-    case cloudflare
+    case chinaAuto      // 国内 · 自动（三家并行）
+    case chinaMobile    // 国内 · 中国移动
+    case chinaUnicom    // 国内 · 中国联通
+    case chinaTelecom   // 国内 · 中国电信
+    case cloudflare     // 全球节点
 
     var id: String { rawValue }
+    var isChina: Bool { self != .cloudflare }
 
     var labelKey: K {
         switch self {
-        case .china: return .nodeChina
+        case .chinaAuto: return .nodeChinaAuto
+        case .chinaMobile: return .nodeMobile
+        case .chinaUnicom: return .nodeUnicom
+        case .chinaTelecom: return .nodeTelecom
         case .cloudflare: return .nodeGlobal
         }
     }
 
-    // 下载源：国内走华为云镜像大文件（延迟低、能跑满宽带），全球走 Cloudflare
-    var downloadURL: String {
-        switch self {
-        case .china:
-            return "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
-        case .cloudflare:
-            return "https://speed.cloudflare.com/__down?bytes=100000000"
+    // 下载源：国内多镜像并行（华为云 + 清华），更稳更快；全球走 Cloudflare
+    var downloadURLs: [String] {
+        if isChina {
+            return [
+                "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+            ]
         }
+        return ["https://speed.cloudflare.com/__down?bytes=100000000"]
     }
 
-    // 上传源：国内走国内测速节点，全球走 Cloudflare
-    var uploadURL: String {
+    // 上传源：国内按运营商选节点（福州移动 / 福州联通 / 杭州电信），自动则三家并行
+    var uploadURLs: [String] {
         switch self {
-        case .china:
-            return "https://speedtest.dukekunshan.edu.cn:8080/upload"
+        case .chinaAuto:
+            return [
+                "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
+                "https://node-36-250-1-90.speedtest.cn:51090/upload",
+                "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+            ]
+        case .chinaMobile:
+            return ["https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload"]
+        case .chinaUnicom:
+            return ["https://node-36-250-1-90.speedtest.cn:51090/upload"]
+        case .chinaTelecom:
+            return ["https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload"]
         case .cloudflare:
-            return "https://speed.cloudflare.com/__up"
+            return ["https://speed.cloudflare.com/__up"]
         }
     }
 
     var pingURL: String {
-        switch self {
-        case .china:
+        if isChina {
             return "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
-        case .cloudflare:
-            return "https://speed.cloudflare.com/__down?bytes=0"
         }
+        return "https://speed.cloudflare.com/__down?bytes=0"
     }
 }
 
@@ -324,7 +343,7 @@ final class SpeedTestEngine: ObservableObject {
 
     private let historyKey = "speedtest.history.v1"
     private let base = "https://speed.cloudflare.com"
-    private var node: SpeedNode = .china
+    private var node: SpeedNode = .chinaAuto
     private let testDuration: TimeInterval = 10
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
@@ -381,7 +400,7 @@ final class SpeedTestEngine: ObservableObject {
             let sep = node.pingURL.contains("?") ? "&" : "?"
             guard let url = URL(string: "\(node.pingURL)\(sep)r=\(UUID().uuidString)") else { continue }
             var req = URLRequest(url: url)
-            if node == .china { req.httpMethod = "HEAD" }   // 国内节点只测响应头
+            if node.isChina { req.httpMethod = "HEAD" }   // 国内节点只测响应头
             let t0 = CFAbsoluteTimeGetCurrent()
             do {
                 _ = try await session.data(for: req)
@@ -417,19 +436,20 @@ final class SpeedTestEngine: ObservableObject {
         var sessions: [URLSession] = []
         if isUpload {
             let payload = Data(count: 16_000_000)
-            var req = URLRequest(url: URL(string: node.uploadURL)!)
-            req.httpMethod = "POST"
-            req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
-            for _ in 0..<4 {
+            for i in 0..<6 {
+                var req = URLRequest(url: URL(string: node.uploadURLs[i % node.uploadURLs.count])!)
+                req.httpMethod = "POST"
+                req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
                 let delegate = UploadDelegate(counter: counter, request: req, payload: payload)
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
                 sessions.append(s)
                 for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
             }
         } else {
-            let sep = node.downloadURL.contains("?") ? "&" : "?"
-            let req = URLRequest(url: URL(string: "\(node.downloadURL)\(sep)r=\(UUID().uuidString)")!)
-            for _ in 0..<6 {
+            for i in 0..<6 {
+                let baseURL = node.downloadURLs[i % node.downloadURLs.count]
+                let sep = baseURL.contains("?") ? "&" : "?"
+                let req = URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
                 let delegate = DownloadDelegate(counter: counter, request: req)
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
                 sessions.append(s)
@@ -755,11 +775,11 @@ struct ContentView: View {
     @StateObject private var info = NetworkInfo()
     @StateObject private var lang = LanguageManager()
     @AppStorage("speed.unit") private var unitRaw = SpeedUnit.mbps.rawValue
-    @AppStorage("speed.node") private var nodeRaw = SpeedNode.china.rawValue
+    @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
-    private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .china }
+    private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
 
     private func t(_ k: K) -> String { lang.t(k) }
 
