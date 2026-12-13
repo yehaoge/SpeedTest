@@ -43,6 +43,7 @@ enum K: Hashable {
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
     case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
+    case node, nodeChina, nodeGlobal
 }
 
 final class LanguageManager: ObservableObject {
@@ -99,6 +100,9 @@ final class LanguageManager: ObservableObject {
         .stableGood: ("很稳定", "Very stable"),
         .stableOk: ("比较稳定", "Fairly stable"),
         .stableBad: ("波动较大", "Unstable"),
+        .node: ("测速节点", "Server"),
+        .nodeChina: ("国内节点", "China"),
+        .nodeGlobal: ("全球节点", "Global"),
         .connChecking: ("检测中…", "Checking…"),
         .connNone: ("未连接", "Offline"),
         .connWifi: ("Wi-Fi", "Wi-Fi"),
@@ -163,6 +167,41 @@ enum SpeedUnit: String, CaseIterable, Identifiable {
         switch self {
         case .mbps: return mbps
         case .mbs: return mbps / 8
+        }
+    }
+}
+
+// MARK: - 测速节点（全球 Cloudflare / 国内华为云镜像）
+
+enum SpeedNode: String, CaseIterable, Identifiable {
+    case china
+    case cloudflare
+
+    var id: String { rawValue }
+
+    var labelKey: K {
+        switch self {
+        case .china: return .nodeChina
+        case .cloudflare: return .nodeGlobal
+        }
+    }
+
+    // 下载源：国内走华为云镜像大文件（延迟低、能跑满宽带），全球走 Cloudflare
+    var downloadURL: String {
+        switch self {
+        case .china:
+            return "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
+        case .cloudflare:
+            return "https://speed.cloudflare.com/__down?bytes=100000000"
+        }
+    }
+
+    var pingURL: String {
+        switch self {
+        case .china:
+            return "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso"
+        case .cloudflare:
+            return "https://speed.cloudflare.com/__down?bytes=0"
         }
     }
 }
@@ -275,6 +314,7 @@ final class SpeedTestEngine: ObservableObject {
 
     private let historyKey = "speedtest.history.v1"
     private let base = "https://speed.cloudflare.com"
+    private var node: SpeedNode = .china
     private let testDuration: TimeInterval = 10
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
@@ -282,8 +322,9 @@ final class SpeedTestEngine: ObservableObject {
     init() { loadHistory() }
 
     // 完整测试流程
-    func start(ip: String) async {
+    func start(ip: String, node: SpeedNode) async {
         guard !isRunning else { return }
+        self.node = node
         errorDetail = nil
         download = 0; upload = 0; ping = 0; jitter = 0; liveSpeed = 0; progress = 0
 
@@ -325,10 +366,13 @@ final class SpeedTestEngine: ObservableObject {
         var samples: [Double] = []
         let total = 11   // 第 1 次用于建立连接，不计入
         for i in 0..<total {
-            guard let url = URL(string: "\(base)/__down?bytes=0&r=\(UUID().uuidString)") else { continue }
+            let sep = node.pingURL.contains("?") ? "&" : "?"
+            guard let url = URL(string: "\(node.pingURL)\(sep)r=\(UUID().uuidString)") else { continue }
+            var req = URLRequest(url: url)
+            if node == .china { req.httpMethod = "HEAD" }   // 国内节点只测响应头
             let t0 = CFAbsoluteTimeGetCurrent()
             do {
-                _ = try await session.data(from: url)
+                _ = try await session.data(for: req)
             } catch {
                 if i == 0 { throw error }
                 continue
@@ -371,7 +415,8 @@ final class SpeedTestEngine: ObservableObject {
                 for _ in 0..<2 { s.uploadTask(with: req, from: payload).resume() }
             }
         } else {
-            let req = URLRequest(url: URL(string: "\(base)/__down?bytes=100000000&r=\(UUID().uuidString)")!)
+            let sep = node.downloadURL.contains("?") ? "&" : "?"
+            let req = URLRequest(url: URL(string: "\(node.downloadURL)\(sep)r=\(UUID().uuidString)")!)
             for _ in 0..<6 {
                 let delegate = DownloadDelegate(counter: counter, request: req)
                 let s = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
@@ -693,11 +738,38 @@ struct ContentView: View {
     @StateObject private var info = NetworkInfo()
     @StateObject private var lang = LanguageManager()
     @AppStorage("speed.unit") private var unitRaw = SpeedUnit.mbps.rawValue
+    @AppStorage("speed.node") private var nodeRaw = SpeedNode.china.rawValue
     @State private var showAbout = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
+    private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .china }
 
     private func t(_ k: K) -> String { lang.t(k) }
+
+    // 紧凑分段切换（比系统 segmented 小一号）
+    private func compactSegmented(options: [(String, String)],
+                                  selection: Binding<String>) -> some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.0) { opt in
+                Button {
+                    selection.wrappedValue = opt.0
+                } label: {
+                    Text(opt.1)
+                        .font(.footnote.weight(selection.wrappedValue == opt.0 ? .semibold : .regular))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(selection.wrappedValue == opt.0
+                                    ? Color(.systemBackground) : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 7))
+                        .foregroundStyle(.primary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .frame(width: 168)
+        .background(Color(.systemGray5), in: RoundedRectangle(cornerRadius: 9))
+    }
 
     var body: some View {
         NavigationView {
@@ -848,13 +920,34 @@ struct ContentView: View {
                     .tint(engine.phase.color)
                     .padding(.horizontal, 40)
             }
-            Picker(t(.unit), selection: $unitRaw) {
-                ForEach(SpeedUnit.allCases) { u in
-                    Text(u.label).tag(u.rawValue)
+            compactSegmented(options: SpeedUnit.allCases.map { ($0.rawValue, $0.label) },
+                             selection: $unitRaw)
+            Menu {
+                ForEach(SpeedNode.allCases) { n in
+                    Button {
+                        nodeRaw = n.rawValue
+                    } label: {
+                        if node == n {
+                            Label(t(n.labelKey), systemImage: "checkmark")
+                        } else {
+                            Text(t(n.labelKey))
+                        }
+                    }
                 }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "server.rack")
+                    Text(t(node.labelKey))
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color(.systemGray5), in: Capsule())
             }
-            .pickerStyle(.segmented)
-            .frame(width: 200)
+            .disabled(engine.isRunning)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical)
@@ -889,7 +982,7 @@ struct ContentView: View {
     private var startButton: some View {
         Button {
             info.refresh()
-            Task { await engine.start(ip: info.publicIP) }
+            Task { await engine.start(ip: info.publicIP, node: node) }
         } label: {
             Text(engine.isRunning ? t(.running) : (engine.phase == .done ? t(.again) : t(.start)))
                 .font(.headline)
