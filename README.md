@@ -4,7 +4,8 @@
 A clean, good-looking iOS network speed test app, built as a single SwiftUI file, in Chinese and English.
 
 <p align="center">
-  <img src="IMG_0462.jpeg" width="320" alt="网络测速界面预览 / SpeedTest preview">
+  <img src="IMG_0479.jpeg" width="300" alt="网络测速界面预览 / SpeedTest preview">
+  <img src="IMG_0481.png" width="300" alt="网络测速界面预览 / SpeedTest preview">
 </p>
 
 ---
