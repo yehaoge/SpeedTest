@@ -2196,7 +2196,17 @@ extension View {
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: corner))
+            self.glassEffect(.regular.tint(.white.opacity(0.18)).interactive(),
+                             in: RoundedRectangle(cornerRadius: corner))
+                .overlay(
+                    RoundedRectangle(cornerRadius: corner)
+                        .stroke(LinearGradient(colors: [.white.opacity(0.85),
+                                                        .white.opacity(0.15),
+                                                        .white.opacity(0.5)],
+                                               startPoint: .topLeading,
+                                               endPoint: .bottomTrailing),
+                                lineWidth: 1)
+                )
         } else {
             self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
         }
@@ -2264,11 +2274,26 @@ struct ContentView: View {
                 .padding()
             }
             .background(
-                LinearGradient(colors: [Color.purple.opacity(0.10),
-                                        Color.blue.opacity(0.07),
-                                        Color(.systemGroupedBackground)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .ignoresSafeArea()
+                ZStack {
+                    Color(.systemGroupedBackground)
+                    Circle().fill(Color.purple.opacity(0.35))
+                        .frame(width: 320, height: 320)
+                        .blur(radius: 70)
+                        .offset(x: -130, y: -320)
+                    Circle().fill(Color.blue.opacity(0.32))
+                        .frame(width: 340, height: 340)
+                        .blur(radius: 75)
+                        .offset(x: 140, y: -60)
+                    Circle().fill(Color.cyan.opacity(0.28))
+                        .frame(width: 300, height: 300)
+                        .blur(radius: 70)
+                        .offset(x: -120, y: 300)
+                    Circle().fill(Color.pink.opacity(0.22))
+                        .frame(width: 280, height: 280)
+                        .blur(radius: 70)
+                        .offset(x: 150, y: 430)
+                }
+                .ignoresSafeArea()
             )
             .navigationTitle(t(.title))
             .toolbar {
