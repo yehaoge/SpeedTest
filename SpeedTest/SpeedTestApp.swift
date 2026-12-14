@@ -1868,7 +1868,7 @@ struct GaugeView: View {
 
             VStack(spacing: 2) {
                 Text(formatSpeed(value))
-                    .font(.system(size: 54, weight: .bold, design: .rounded))
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text(unit)
                     .font(.headline)
@@ -1878,7 +1878,7 @@ struct GaugeView: View {
                     .foregroundStyle(color)
                     .padding(.top, 4)
             }
-            .offset(y: 56)
+            .offset(y: 74)
         }
         .frame(width: 250, height: 250)
     }
