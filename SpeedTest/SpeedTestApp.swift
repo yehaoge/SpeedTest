@@ -1823,10 +1823,8 @@ struct NeedleShape: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY),
-                       control: CGPoint(x: rect.midX + rect.width * 0.18, y: rect.midY))
-        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
-                       control: CGPoint(x: rect.midX - rect.width * 0.18, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
         p.closeSubpath()
         return p
     }
@@ -1860,8 +1858,7 @@ struct GaugeView: View {
             // 指针
             NeedleShape()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 30, height: 100)
-                .offset(y: -38)
+                .frame(width: 34, height: 200)
                 .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
                 .animation(.easeOut(duration: 0.3), value: fraction)
             Circle()
@@ -2593,8 +2590,8 @@ struct ContentView: View {
                           fraction: min(1, engine.ping / 200),
                           title: t(engine.phase.titleKey), color: engine.phase.color)
             } else {
-                // 对数刻度：0–2500 Mbps（弧度按 Mbps 算，数字按所选单位显示）
-                let frac = min(1, log10(1 + engine.liveSpeed) / log10(2501))
+                // 对数刻度：0–5000 Mbps（弧度按 Mbps 算，数字按所选单位显示）
+                let frac = min(1, log10(1 + engine.liveSpeed) / log10(5001))
                 GaugeView(value: unit.convert(engine.liveSpeed), unit: unit.label,
                           fraction: frac,
                           title: t(engine.phase.titleKey), color: engine.phase.color)
