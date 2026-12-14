@@ -2258,7 +2258,7 @@ extension View {
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.tint(.white.opacity(0.55)),
+            self.glassEffect(.regular.tint(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.55)),
                              in: RoundedRectangle(cornerRadius: corner))
                 .overlay(
                     RoundedRectangle(cornerRadius: corner)
