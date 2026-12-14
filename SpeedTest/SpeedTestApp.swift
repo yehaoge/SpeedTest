@@ -2013,7 +2013,6 @@ struct IPQueryView: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
             .background(
                 LinearGradient(colors: [Color.purple.opacity(0.22),
                                         Color.blue.opacity(0.18),
