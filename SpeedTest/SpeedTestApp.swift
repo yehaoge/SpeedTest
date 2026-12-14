@@ -2416,6 +2416,7 @@ struct ContentView: View {
             }
             compactSegmented(options: SpeedUnit.allCases.map { ($0.rawValue, $0.label) },
                              selection: $unitRaw)
+            // 二级节点菜单：先选国内/全球
             Menu {
                 Menu(lang.lang == .zh ? "国内节点" : "China Nodes") {
                     ForEach(SpeedNode.allCases.filter { $0.isChina }) { n in
