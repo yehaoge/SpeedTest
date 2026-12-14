@@ -2372,7 +2372,11 @@ struct ContentView: View {
                 ZStack {
                     Color.black.opacity(0.16)
                         .ignoresSafeArea()
-                        .onTapGesture { showNodePicker = false }
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
+                                showNodePicker = false
+                            }
+                        }
                     VStack(spacing: 0) {
                         if nodePickerLevel == 0 {
                             Button {
@@ -2451,6 +2455,7 @@ struct ContentView: View {
                     .frame(width: 300)
                     .liquidGlass(corner: 20)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
+                    .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
                 }
             }
         }
@@ -2589,7 +2594,9 @@ struct ContentView: View {
             Button {
                 nodeGroupChina = node.isChina
                 nodePickerLevel = 0
-                showNodePicker = true
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                    showNodePicker = true
+                }
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "server.rack")
@@ -2715,7 +2722,7 @@ struct ContentView: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                    .liquidGlass(corner: 10)
                     .contextMenu {
                         Button(t(.deleteItem), role: .destructive) { engine.deleteResult(r) }
                     }
@@ -2745,7 +2752,7 @@ struct ContentView: View {
             .font(.subheadline)
         }
         .padding(10)
-        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+        .liquidGlass(corner: 10)
     }
 
     private func statRow(_ label: String, _ color: Color, _ values: [Double]) -> some View {
