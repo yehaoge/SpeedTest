@@ -190,8 +190,8 @@ final class LanguageManager: ObservableObject {
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
-            "国内下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行、优先最快路线，上传走三网节点加 Cloudflare 全球线路兜底；全球下载多线路并行、双线路备份、失败自动切换，上传多路并行，延迟用 TCP 握手测最快线路并去掉尖峰，数字又快又稳。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
-            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors plus carrier nodes across regions in parallel, preferring the fastest route; uploads use carrier nodes with a Cloudflare global fallback; Global downloads run over many routes in parallel with dual-route backup and automatic failover; uploads run many streams in parallel; ping uses the fastest TCP-handshake route with spikes trimmed, for fast and stable numbers. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
+            "国内下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行、优先最快路线，上传走三网节点加 Cloudflare 全球线路兜底；全球下载多线路并行、失败自动切换，日本 5 条、韩国 2 条、新加坡 6 条、澳大利亚 7 条、美国 7 条、加拿大 6 条地区线路全部测延迟，下载、上传优先最快路线，上传带 Cloudflare 兜底，延迟用 TCP 握手测最快线路并去掉尖峰，数字又快又稳。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors plus carrier nodes across regions in parallel, preferring the fastest route; uploads use carrier nodes with a Cloudflare global fallback; Global downloads run over many routes in parallel with automatic failover; Japan (5 routes), Korea (2), Singapore (6), Australia (7), USA (7) and Canada (6) probe every regional route and prefer the fastest for download and upload, with a Cloudflare upload fallback; ping uses the fastest TCP-handshake route with spikes trimmed, for fast and stable numbers. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
         ),
     ]
 }
@@ -344,18 +344,36 @@ enum SpeedNode: String, CaseIterable, Identifiable {
             return ["https://speed.cloudflare.com/__down?bytes=25000000"]
         case .globalTokyo:
             return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin"]
+                    "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
+                    "https://ookla.mbspeed.net:8080/download?size=25000000",
+                    "https://ookla2.mbspeed.net:8080/download?size=25000000",
+                    "https://speed.udx.icscoe.jp:8080/download?size=25000000"]
         case .globalSeoul:
-            return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalSingapore:
             return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.sin1.sg.leaseweb.net/100mb.bin"]
+                    "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
+                    "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://m1speedtest1.m1net.com.sg:8080/download?size=25000000",
+                    "https://speedtest.myrepublic.com.sg:8080/download?size=25000000",
+                    "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalSydney:
             return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.syd12.au.leaseweb.net/100mb.bin"]
+                    "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
+                    "https://syd1.speedtest.telstra.net:8080/download?size=25000000",
+                    "https://mel1.speedtest.telstra.net:8080/download?size=25000000",
+                    "https://brs1.speedtest.telstra.net:8080/download?size=25000000",
+                    "https://per1.speedtest.telstra.net:8080/download?size=25000000",
+                    "https://speedtest-sydney.optusnet.com.au:8080/download?size=25000000"]
         case .globalLosAngeles:
             return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.lax12.us.leaseweb.net/100mb.bin"]
+                    "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
+                    "https://seattle.speedtest.centurylink.net:8080/download?size=25000000",
+                    "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
+                    "https://denver.speedtest.centurylink.net:8080/download?size=25000000",
+                    "https://speedtest.iad.fdcservers.net:8080/download?size=25000000",
+                    "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalHongKong:
             return ["http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"]
         case .globalTaiwan:
@@ -365,33 +383,69 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://spt1.seed.net.tw:8080/download?size=25000000"]
         case .globalCanada:
             return ["https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin"]
+                    "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
+                    "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://stottawa.rogers.com:8080/download?size=25000000"]
         case .globalGermany:
             return ["https://fsn1-speed.hetzner.com/100MB.bin",
-                    "http://speedtest.fra1.de.leaseweb.net/100mb.bin"]
+                    "http://speedtest.fra1.de.leaseweb.net/100mb.bin",
+                    "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://hmb-tc.wsqm.telekom-dienste.de:8080/download?size=25000000",
+                    "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalNetherlands:
             return ["https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.ams1.nl.leaseweb.net/100mb.bin"]
+                    "http://speedtest.ams1.nl.leaseweb.net/100mb.bin",
+                    "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest.dfn.nl:8080/download?size=25000000"]
         case .globalSweden:
-            return ["https://sto-se-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://sto-se-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalIndia:
             return ["https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://blr-in-ping.vultr.com/vultr.com.100MB.bin"]
+                    "https://blr-in-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest.worldphone.in:8080/download?size=25000000",
+                    "https://speedtest.tnc.vodafoneidea.com:8080/download?size=25000000"]
         case .globalIsrael:
-            return ["https://tlv-il-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://tlv-il-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://fibertest.bezeq.co.il:8080/download?size=25000000",
+                    "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalFinland:
-            return ["https://hel1-speed.hetzner.com/100MB.bin"]
+            return ["https://hel1-speed.hetzner.com/100MB.bin",
+                    "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalPoland:
-            return ["https://waw-pl-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://waw-pl-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalItaly:
-            return ["https://mxp-it-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://mxp-it-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalTurkey:
-            return ["https://lg.turkvps.cloud/100MB.bin"]
+            return ["https://lg.turkvps.cloud/100MB.bin",
+                    "https://speedtest.turk.net:8080/download?size=25000000",
+                    "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalSpain:
-            return ["https://mad-es-ping.vultr.com/vultr.com.100MB.bin"]
+            return ["https://mad-es-ping.vultr.com/vultr.com.100MB.bin",
+                    "https://testvelocidadmad.orange.es:8080/download?size=25000000",
+                    "https://testvelocidadbar.orange.es:8080/download?size=25000000",
+                    "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         case .globalUK:
             return ["https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.lon1.uk.leaseweb.net/100mb.bin"]
+                    "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
+                    "https://speedman.hyperoptic.com:8080/download?size=25000000",
+                    "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
         default:   // 全球 · 自动：十四条线路并行
             return [
                 "https://speed.cloudflare.com/__down?bytes=25000000",
@@ -459,6 +513,94 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
                     "https://speedtest.dukekunshan.edu.cn:8080/upload",
                     "http://5gtest.shangdu.com:8080/upload"]
+        case .globalUK:
+            return [cf,
+                    "https://speedman.hyperoptic.com:8080/upload",
+                    "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalSpain:
+            return [cf,
+                    "https://testvelocidadmad.orange.es:8080/upload",
+                    "https://testvelocidadbar.orange.es:8080/upload",
+                    "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalTurkey:
+            return [cf,
+                    "https://speedtest.turk.net:8080/upload",
+                    "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalItaly:
+            return [cf,
+                    "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalPoland:
+            return [cf,
+                    "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalFinland:
+            return [cf,
+                    "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalIsrael:
+            return [cf,
+                    "https://fibertest.bezeq.co.il:8080/upload",
+                    "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalIndia:
+            return [cf,
+                    "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.worldphone.in:8080/upload",
+                    "https://speedtest.tnc.vodafoneidea.com:8080/upload"]
+        case .globalSweden:
+            return [cf,
+                    "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalNetherlands:
+            return [cf,
+                    "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.dfn.nl:8080/upload"]
+        case .globalGermany:
+            return [cf,
+                    "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://hmb-tc.wsqm.telekom-dienste.de:8080/upload",
+                    "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalCanada:
+            return [cf,
+                    "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://stottawa.rogers.com:8080/upload"]
+        case .globalLosAngeles:
+            return [cf,
+                    "https://seattle.speedtest.centurylink.net:8080/upload",
+                    "https://speedtest.sjc.sonic.net:8080/upload",
+                    "https://denver.speedtest.centurylink.net:8080/upload",
+                    "https://speedtest.iad.fdcservers.net:8080/upload",
+                    "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalSydney:
+            return [cf,
+                    "https://syd1.speedtest.telstra.net:8080/upload",
+                    "https://mel1.speedtest.telstra.net:8080/upload",
+                    "https://brs1.speedtest.telstra.net:8080/upload",
+                    "https://per1.speedtest.telstra.net:8080/upload",
+                    "https://speedtest-sydney.optusnet.com.au:8080/upload"]
+        case .globalSingapore:
+            return [cf,
+                    "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://m1speedtest1.m1net.com.sg:8080/upload",
+                    "https://speedtest.myrepublic.com.sg:8080/upload",
+                    "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalSeoul:
+            return [cf,
+                    "https://server-67564.prod.hosts.ooklaserver.net:8080/upload"]
+        case .globalTokyo:
+            return [cf,
+                    "https://ookla.mbspeed.net:8080/upload",
+                    "https://ookla2.mbspeed.net:8080/upload",
+                    "https://speed.udx.icscoe.jp:8080/upload"]
         case .globalTaiwan:
             return [cf,
                     "https://tpv3-1.speedtest.idv.tw:8080/upload",
@@ -729,13 +871,24 @@ final class SpeedTestEngine: ObservableObject {
             let port: NWEndpoint.Port
             if host.contains("leaseweb.net") { port = 80 }
             else if host.hasSuffix(".speedtest.cn") { port = 51090 }
-            else if host.hasSuffix(".tw") { port = 8080 }
+            else if host.hasSuffix(".tw")
+                    || host.contains("dfn.nl")
+                    || host.contains("worldphone.in")
+                    || host.contains("vodafoneidea.com")
+                    || host.contains("bezeq.co.il")
+                    || host.contains("turk.net")
+                    || host.contains("orange.es")
+                    || host.contains("hyperoptic.com") { port = 8080 }
             else if host.contains("ooklaserver.net") || host.contains("unicomtest.com")
                     || host.contains("zjtelecom.com.cn") || host.contains("jsqiuying.com")
                     || host.contains("139play.com") || host.contains("chinamobile.com")
                     || host.contains("wuhan.net.cn") || host.contains("online.sh.cn")
                     || host.contains("jsinfo.net") || host.contains("shangdu.com")
-                    || host.contains("dukekunshan.edu.cn") { port = 8080 }
+                    || host.contains("dukekunshan.edu.cn") || host.contains("mbspeed.net")
+                    || host.contains("icscoe.jp") || host.contains("m1net.com.sg")
+                    || host.contains("myrepublic.com.sg") || host.contains("telstra.net")
+                    || host.contains("optusnet.com.au") || host.contains("centurylink.net")
+                    || host.contains("sonic.net") || host.contains("fdcservers.net") || host.contains("rogers.com") || host.contains("telekom-dienste.de") { port = 8080 }
             else { port = 443 }
             let conn = NWConnection(host: NWEndpoint.Host(host),
                                     port: port, using: .tcp)
@@ -842,31 +995,103 @@ final class SpeedTestEngine: ObservableObject {
                              "speedtest.sin1.sg.leaseweb.net",
                              "speedtest.syd12.au.leaseweb.net",
                              "speedtest.lax12.us.leaseweb.net",
-                             "speedtest.mtl2.ca.leaseweb.net"]
+                             "speedtest.mtl2.ca.leaseweb.net",
+                             "ookla.mbspeed.net",
+                             "speed.udx.icscoe.jp",
+                             "server-67564.prod.hosts.ooklaserver.net",
+                             "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net",
+                             "m1speedtest1.m1net.com.sg",
+                             "tpv3-1.speedtest.idv.tw",
+                             "tp1.chtm.hinet.net",
+                             "spt1.seed.net.tw",
+                             "syd1.speedtest.telstra.net",
+                             "seattle.speedtest.centurylink.net",
+                             "speedtest.sjc.sonic.net",
+                             "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net",
+                             "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net"]
                 case .globalCloudflare: hosts = ["speed.cloudflare.com"]
-                case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com"]
-                case .globalSeoul: hosts = ["sel-kor-ping.vultr.com"]
-                case .globalSingapore: hosts = ["sgp-ping.vultr.com"]
-                case .globalSydney: hosts = ["syd-au-ping.vultr.com"]
-                case .globalLosAngeles: hosts = ["lax-ca-us-ping.vultr.com"]
+                case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com",
+                                              "speedtest.tyo11.jp.leaseweb.net",
+                                              "ookla.mbspeed.net",
+                                              "ookla2.mbspeed.net",
+                                              "speed.udx.icscoe.jp"]
+                case .globalSeoul: hosts = ["sel-kor-ping.vultr.com",
+                                              "server-67564.prod.hosts.ooklaserver.net"]
+                case .globalSingapore: hosts = ["sgp-ping.vultr.com",
+                                              "speedtest.sin1.sg.leaseweb.net",
+                                              "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net",
+                                              "m1speedtest1.m1net.com.sg",
+                                              "speedtest.myrepublic.com.sg",
+                                              "speedtest10.vqbn.com.prod.hosts.ooklaserver.net"]
+                case .globalSydney: hosts = ["syd-au-ping.vultr.com",
+                                              "speedtest.syd12.au.leaseweb.net",
+                                              "syd1.speedtest.telstra.net",
+                                              "mel1.speedtest.telstra.net",
+                                              "brs1.speedtest.telstra.net",
+                                              "per1.speedtest.telstra.net",
+                                              "speedtest-sydney.optusnet.com.au"]
+                case .globalLosAngeles: hosts = ["lax-ca-us-ping.vultr.com",
+                                              "speedtest.lax12.us.leaseweb.net",
+                                              "seattle.speedtest.centurylink.net",
+                                              "speedtest.sjc.sonic.net",
+                                              "denver.speedtest.centurylink.net",
+                                              "speedtest.iad.fdcservers.net",
+                                              "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net"]
                 case .globalHongKong: hosts = ["speedtest.hkg12.hk.leaseweb.net"]
                 case .globalTaiwan: hosts = ["lg.tw.psychz.net",
                                               "tpv3-1.speedtest.idv.tw",
                                               "tp1.chtm.hinet.net",
                                               "spt1.seed.net.tw"]
                 case .globalCanada: hosts = ["tor-ca-ping.vultr.com",
-                                              "speedtest.mtl2.ca.leaseweb.net"]
-                case .globalGermany: hosts = ["fsn1-speed.hetzner.com", "speedtest.fra1.de.leaseweb.net"]
-                case .globalNetherlands: hosts = ["ams-nl-ping.vultr.com", "speedtest.ams1.nl.leaseweb.net"]
-                case .globalSweden: hosts = ["sto-se-ping.vultr.com"]
-                case .globalIndia: hosts = ["bom-in-ping.vultr.com", "blr-in-ping.vultr.com"]
-                case .globalIsrael: hosts = ["tlv-il-ping.vultr.com"]
-                case .globalFinland: hosts = ["hel1-speed.hetzner.com"]
-                case .globalPoland: hosts = ["waw-pl-ping.vultr.com"]
-                case .globalItaly: hosts = ["mxp-it-ping.vultr.com"]
-                case .globalTurkey: hosts = ["lg.turkvps.cloud"]
-                case .globalSpain: hosts = ["mad-es-ping.vultr.com"]
-                case .globalUK: hosts = ["lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net"]
+                                              "speedtest.mtl2.ca.leaseweb.net",
+                                              "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net",
+                                              "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net",
+                                              "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net",
+                                              "stottawa.rogers.com"]
+                case .globalGermany: hosts = ["fsn1-speed.hetzner.com",
+                                              "speedtest.fra1.de.leaseweb.net",
+                                              "speedtest.internetx.com.prod.hosts.ooklaserver.net",
+                                              "hmb-tc.wsqm.telekom-dienste.de",
+                                              "speedtest.58243.as.prod.hosts.ooklaserver.net"]
+                case .globalNetherlands: hosts = ["ams-nl-ping.vultr.com", "speedtest.ams1.nl.leaseweb.net",
+                                              "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net",
+                                              "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net",
+                                              "speedtest.dfn.nl"]
+                case .globalSweden: hosts = ["sto-se-ping.vultr.com",
+                                              "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net",
+                                              "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net",
+                                              "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net"]
+                case .globalIndia: hosts = ["bom-in-ping.vultr.com", "blr-in-ping.vultr.com",
+                                              "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net",
+                                              "speedtest.worldphone.in",
+                                              "speedtest.tnc.vodafoneidea.com"]
+                case .globalIsrael: hosts = ["tlv-il-ping.vultr.com",
+                                              "fibertest.bezeq.co.il",
+                                              "speed1.live-mobile.net.prod.hosts.ooklaserver.net",
+                                              "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net"]
+                case .globalFinland: hosts = ["hel1-speed.hetzner.com",
+                                              "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net",
+                                              "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net",
+                                              "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net"]
+                case .globalPoland: hosts = ["waw-pl-ping.vultr.com",
+                                              "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net",
+                                              "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net",
+                                              "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net"]
+                case .globalItaly: hosts = ["mxp-it-ping.vultr.com",
+                                              "speedtest.unidata.it.prod.hosts.ooklaserver.net",
+                                              "speedtest1.top-ix.org.prod.hosts.ooklaserver.net"]
+                case .globalTurkey: hosts = ["lg.turkvps.cloud",
+                                              "speedtest.turk.net",
+                                              "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net",
+                                              "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net"]
+                case .globalSpain: hosts = ["mad-es-ping.vultr.com",
+                                              "testvelocidadmad.orange.es",
+                                              "testvelocidadbar.orange.es",
+                                              "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net"]
+                case .globalUK: hosts = ["lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net",
+                                              "speedman.hyperoptic.com",
+                                              "ookla.nwip.io.prod.hosts.ooklaserver.net",
+                                              "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net"]
                 default: hosts = ["speed.cloudflare.com"]
                 }
             }
@@ -894,7 +1119,7 @@ final class SpeedTestEngine: ObservableObject {
                 best = ms
                 bestHost = host
             }
-            // 全球自动：下载只用延迟最快的四条线，远线路不拖后腿
+            // 全球自动：近处多国线路一起探测，下载用最快六条，上传用最快本地线加 Cloudflare
             if node == .cloudflare {
                 let routeURL: [String: String] = [
                     "speed.cloudflare.com": "https://speed.cloudflare.com/__down?bytes=25000000",
@@ -911,12 +1136,188 @@ final class SpeedTestEngine: ObservableObject {
                     "speedtest.syd12.au.leaseweb.net": "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
                     "speedtest.lax12.us.leaseweb.net": "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
                     "speedtest.mtl2.ca.leaseweb.net": "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
+                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/download?size=25000000",
+                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=25000000",
+                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/download?size=25000000",
+                    "tpv3-1.speedtest.idv.tw": "https://tpv3-1.speedtest.idv.tw:8080/download?size=25000000",
+                    "tp1.chtm.hinet.net": "https://tp1.chtm.hinet.net:8080/download?size=25000000",
+                    "spt1.seed.net.tw": "https://spt1.seed.net.tw:8080/download?size=25000000",
+                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/download?size=25000000",
+                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/download?size=25000000",
+                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
+                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
                 ]
-                autoDownloadURLs = probed
+                let routeUpload: [String: String] = [
+                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/upload",
+                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/upload",
+                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/upload",
+                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/upload",
+                    "tpv3-1.speedtest.idv.tw": "https://tpv3-1.speedtest.idv.tw:8080/upload",
+                    "tp1.chtm.hinet.net": "https://tp1.chtm.hinet.net:8080/upload",
+                    "spt1.seed.net.tw": "https://spt1.seed.net.tw:8080/upload",
+                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/upload",
+                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/upload",
+                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/upload",
+                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                ]
+                let ranked = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
                     .sorted { $0.1 < $1.1 }
-                    .prefix(4)
-                    .compactMap { routeURL[$0.0] }
+                autoDownloadURLs = ranked.prefix(6).compactMap { routeURL[$0.0] }
+                let cfUp = "https://speed.cloudflare.com/__up"
+                autoUploadURLs = [cfUp, cfUp] + ranked.prefix(8).compactMap { routeUpload[$0.0] }
+            }
+            // 日本节点：下载、上传都按延迟从快到慢排，最快的分到更多连接
+            if node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK {
+                let jpDownload: [String: String] = [
+                    "lon-gb-ping.vultr.com": "https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.lon1.uk.leaseweb.net": "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
+                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=25000000",
+                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "mad-es-ping.vultr.com": "https://mad-es-ping.vultr.com/vultr.com.100MB.bin",
+                    "testvelocidadmad.orange.es": "https://testvelocidadmad.orange.es:8080/download?size=25000000",
+                    "testvelocidadbar.orange.es": "https://testvelocidadbar.orange.es:8080/download?size=25000000",
+                    "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net": "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "lg.turkvps.cloud": "https://lg.turkvps.cloud/100MB.bin",
+                    "speedtest.turk.net": "https://speedtest.turk.net:8080/download?size=25000000",
+                    "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "mxp-it-ping.vultr.com": "https://mxp-it-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.unidata.it.prod.hosts.ooklaserver.net": "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest1.top-ix.org.prod.hosts.ooklaserver.net": "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "waw-pl-ping.vultr.com": "https://waw-pl-ping.vultr.com/vultr.com.100MB.bin",
+                    "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "hel1-speed.hetzner.com": "https://hel1-speed.hetzner.com/100MB.bin",
+                    "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net": "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net": "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "tlv-il-ping.vultr.com": "https://tlv-il-ping.vultr.com/vultr.com.100MB.bin",
+                    "fibertest.bezeq.co.il": "https://fibertest.bezeq.co.il:8080/download?size=25000000",
+                    "speed1.live-mobile.net.prod.hosts.ooklaserver.net": "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net": "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "bom-in-ping.vultr.com": "https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
+                    "blr-in-ping.vultr.com": "https://blr-in-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net": "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.worldphone.in": "https://speedtest.worldphone.in:8080/download?size=25000000",
+                    "speedtest.tnc.vodafoneidea.com": "https://speedtest.tnc.vodafoneidea.com:8080/download?size=25000000",
+                    "sto-se-ping.vultr.com": "https://sto-se-ping.vultr.com/vultr.com.100MB.bin",
+                    "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "ams-nl-ping.vultr.com": "https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.ams1.nl.leaseweb.net": "http://speedtest.ams1.nl.leaseweb.net/100mb.bin",
+                    "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net": "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.dfn.nl": "https://speedtest.dfn.nl:8080/download?size=25000000",
+                    "fsn1-speed.hetzner.com": "https://fsn1-speed.hetzner.com/100MB.bin",
+                    "speedtest.fra1.de.leaseweb.net": "http://speedtest.fra1.de.leaseweb.net/100mb.bin",
+                    "speedtest.internetx.com.prod.hosts.ooklaserver.net": "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "hmb-tc.wsqm.telekom-dienste.de": "https://hmb-tc.wsqm.telekom-dienste.de:8080/download?size=25000000",
+                    "speedtest.58243.as.prod.hosts.ooklaserver.net": "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "tor-ca-ping.vultr.com": "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.mtl2.ca.leaseweb.net": "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
+                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "stottawa.rogers.com": "https://stottawa.rogers.com:8080/download?size=25000000",
+                    "lax-ca-us-ping.vultr.com": "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.lax12.us.leaseweb.net": "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
+                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/download?size=25000000",
+                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
+                    "denver.speedtest.centurylink.net": "https://denver.speedtest.centurylink.net:8080/download?size=25000000",
+                    "speedtest.iad.fdcservers.net": "https://speedtest.iad.fdcservers.net:8080/download?size=25000000",
+                    "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net": "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "syd-au-ping.vultr.com": "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.syd12.au.leaseweb.net": "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
+                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/download?size=25000000",
+                    "mel1.speedtest.telstra.net": "https://mel1.speedtest.telstra.net:8080/download?size=25000000",
+                    "brs1.speedtest.telstra.net": "https://brs1.speedtest.telstra.net:8080/download?size=25000000",
+                    "per1.speedtest.telstra.net": "https://per1.speedtest.telstra.net:8080/download?size=25000000",
+                    "speedtest-sydney.optusnet.com.au": "https://speedtest-sydney.optusnet.com.au:8080/download?size=25000000",
+                    "sgp-ping.vultr.com": "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.sin1.sg.leaseweb.net": "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
+                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/download?size=25000000",
+                    "speedtest.myrepublic.com.sg": "https://speedtest.myrepublic.com.sg:8080/download?size=25000000",
+                    "speedtest10.vqbn.com.prod.hosts.ooklaserver.net": "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "sel-kor-ping.vultr.com": "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
+                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "hnd-jp-ping.vultr.com": "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.tyo11.jp.leaseweb.net": "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
+                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/download?size=25000000",
+                    "ookla2.mbspeed.net": "https://ookla2.mbspeed.net:8080/download?size=25000000",
+                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=25000000",
+                ]
+                let jpUpload: [String: String] = [
+                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/upload",
+                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "testvelocidadmad.orange.es": "https://testvelocidadmad.orange.es:8080/upload",
+                    "testvelocidadbar.orange.es": "https://testvelocidadbar.orange.es:8080/upload",
+                    "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net": "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.turk.net": "https://speedtest.turk.net:8080/upload",
+                    "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.unidata.it.prod.hosts.ooklaserver.net": "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest1.top-ix.org.prod.hosts.ooklaserver.net": "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/upload",
+                    "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/upload",
+                    "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/upload",
+                    "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/upload",
+                    "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net": "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net": "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/upload",
+                    "fibertest.bezeq.co.il": "https://fibertest.bezeq.co.il:8080/upload",
+                    "speed1.live-mobile.net.prod.hosts.ooklaserver.net": "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net": "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net": "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.worldphone.in": "https://speedtest.worldphone.in:8080/upload",
+                    "speedtest.tnc.vodafoneidea.com": "https://speedtest.tnc.vodafoneidea.com:8080/upload",
+                    "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net": "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.dfn.nl": "https://speedtest.dfn.nl:8080/upload",
+                    "speedtest.internetx.com.prod.hosts.ooklaserver.net": "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "hmb-tc.wsqm.telekom-dienste.de": "https://hmb-tc.wsqm.telekom-dienste.de:8080/upload",
+                    "speedtest.58243.as.prod.hosts.ooklaserver.net": "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/upload",
+                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "stottawa.rogers.com": "https://stottawa.rogers.com:8080/upload",
+                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/upload",
+                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/upload",
+                    "denver.speedtest.centurylink.net": "https://denver.speedtest.centurylink.net:8080/upload",
+                    "speedtest.iad.fdcservers.net": "https://speedtest.iad.fdcservers.net:8080/upload",
+                    "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net": "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/upload",
+                    "mel1.speedtest.telstra.net": "https://mel1.speedtest.telstra.net:8080/upload",
+                    "brs1.speedtest.telstra.net": "https://brs1.speedtest.telstra.net:8080/upload",
+                    "per1.speedtest.telstra.net": "https://per1.speedtest.telstra.net:8080/upload",
+                    "speedtest-sydney.optusnet.com.au": "https://speedtest-sydney.optusnet.com.au:8080/upload",
+                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/upload",
+                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/upload",
+                    "speedtest.myrepublic.com.sg": "https://speedtest.myrepublic.com.sg:8080/upload",
+                    "speedtest10.vqbn.com.prod.hosts.ooklaserver.net": "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/upload",
+                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/upload",
+                    "ookla2.mbspeed.net": "https://ookla2.mbspeed.net:8080/upload",
+                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/upload",
+                ]
+                let sorted = probed
+                    .filter { $0.1 < .greatestFiniteMagnitude }
+                    .sorted { $0.1 < $1.1 }
+                autoDownloadURLs = sorted.compactMap { jpDownload[$0.0] }
+                autoUploadURLs = ["https://speed.cloudflare.com/__up"]
+                    + sorted.compactMap { jpUpload[$0.0] }
             }
             // 国内模式：下载、上传都按延迟从快到慢排，最快的分到更多连接
             if node.isChina {
@@ -1108,7 +1509,7 @@ final class SpeedTestEngine: ObservableObject {
         var sessions: [URLSession] = []
         if isUpload {
             let payload = Data(count: 25_000_000)
-            let upURLs = (node.isChina && !autoUploadURLs.isEmpty)
+            let upURLs = ((node.isChina || node == .cloudflare || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoUploadURLs.isEmpty)
                 ? autoUploadURLs : node.uploadURLs
             for i in 0..<max(15, upURLs.count * 2) {
                 var req = URLRequest(url: URL(string: upURLs[i % upURLs.count])!)
@@ -1122,7 +1523,7 @@ final class SpeedTestEngine: ObservableObject {
         } else {
             // 全球十四条线路并行 36 路；国内保持 20 路
             let sessionCount = node.isChina ? 12 : 18
-            let urls = ((node == .cloudflare || node.isChina) && !autoDownloadURLs.isEmpty)
+            let urls = ((node == .cloudflare || node.isChina || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoDownloadURLs.isEmpty)
                 ? autoDownloadURLs : node.downloadURLs
             let requests = urls.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"

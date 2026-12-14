@@ -23,7 +23,7 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
 - **节点选择**（下拉菜单）：
   - 国内节点 · 自动 / 中国移动 / 中国联通 / 中国电信：先测全部线路延迟，下载、上传、延迟都优先最快路线；下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行，上传走三网节点加 Cloudflare 兜底，国内自动另带全球线路兜底，国外 IP 也能测
   - 全球节点 · 自动：先测十四条线路延迟，下载用最快的四条并行，延迟显示最快线路
-  - 全球节点也可单独选：Cloudflare、香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国，延迟测对应节点，多为双线路备份
+  - 全球节点也可单独选：Cloudflare、香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国；其中日本 5 条、韩国 2 条、新加坡 6 条、澳大利亚 7 条、美国 7 条、加拿大 6 条地区线路，延迟全部探测，下载、上传优先最快路线，上传带 Cloudflare 兜底
 - **网络信息**：连接方式（Wi-Fi / 蜂窝 / 有线）、蜂窝制式（5G / LTE）、局域网 IP、子网掩码、公网 IPv4 / IPv6、出口地区与节点
 - **IP 和手机号码归属地**：自动显示 IP 归属地（国家 · 省 · 市）与运营商；点归属地一行可打开查询页，输入任意 IP 查询归属地、运营商与 ASN，也可查询手机号码归属地与运营商，国际号码带 + 区号可识别国家
 - **历史记录**：每次结果自动保存（含丢包率），带趋势折线图与最高 / 最低 / 平均速度、稳定性评级，可清空，也可长按删除单条
@@ -34,7 +34,7 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
 
 ### 使用说明
 
-国内节点下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行并优先最快路线，上传走三网节点加 Cloudflare 全球线路兜底；全球下载多线路并行、双线路备份、失败自动切换，上传 20 路并行。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。
+国内节点下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行并优先最快路线，上传走三网节点加 Cloudflare 全球线路兜底；全球下载多线路并行、失败自动切换，日本、韩国、新加坡、澳大利亚、美国、加拿大按延迟优先最快路线，上传多路并行并带 Cloudflare 兜底。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。
 
 ### 编译方法
 
@@ -70,7 +70,7 @@ open SpeedTest.xcodeproj
 - **Server selection** (dropdown):
   - China · Auto / China Mobile / China Unicom / China Telecom: all routes are latency-probed first and download, upload and ping all prefer the fastest route; downloads run over the Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors plus carrier nodes across regions in parallel, uploads run over carrier nodes with a Cloudflare fallback, and China · Auto also carries a global fallback so it works from a non-China IP
   - Global · Auto: probes fourteen routes first, downloads over the four fastest in parallel, and shows the fastest route's latency
-  - Or pick a single global node — Cloudflare, Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain or United Kingdom — with latency measured against that node, mostly with dual-route backup
+  - Or pick a single global node — Cloudflare, Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain or United Kingdom; Japan (5 routes), Korea (2), Singapore (6), Australia (7), USA (7) and Canada (6) probe every regional route and prefer the fastest for download and upload, with a Cloudflare upload fallback
 - **Network info**: connection type (Wi-Fi / cellular / ethernet), cellular type (5G / LTE), local IP, subnet mask, public IPv4 / IPv6, exit region and node
 - **IP & phone lookup**: your IP location (country · region · city) and ISP shown automatically; tap the location row to look up any IP's location, ISP and ASN, or a phone number's location and carrier, with + country codes recognized
 - **History**: every result is saved automatically (including packet loss) with a trend chart, max / min / average speed and a stability rating; clear all or long-press to delete a single entry
@@ -81,7 +81,7 @@ open SpeedTest.xcodeproj
 
 ### Notes
 
-China servers download from four domestic mirrors (Huawei Cloud, Tsinghua, Nanjing University, Zhejiang University) plus carrier nodes across regions in parallel, preferring the fastest route, and upload via carrier nodes with a Cloudflare global fallback; Global downloads run over many routes in parallel with dual-route backup and automatic failover, and uploads run 20 streams in parallel. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended.
+China servers download from four domestic mirrors (Huawei Cloud, Tsinghua, Nanjing University, Zhejiang University) plus carrier nodes across regions in parallel, preferring the fastest route, and upload via carrier nodes with a Cloudflare global fallback; Global downloads run over many routes in parallel with automatic failover; Japan, Korea, Singapore, Australia, USA and Canada prefer their fastest route by latency, and uploads run many streams in parallel with a Cloudflare fallback. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended.
 
 ### Building
 
