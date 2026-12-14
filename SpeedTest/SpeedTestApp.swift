@@ -2264,8 +2264,8 @@ struct ContentView: View {
                 .padding()
             }
             .background(
-                LinearGradient(colors: [Color.purple.opacity(0.18),
-                                        Color.blue.opacity(0.14),
+                LinearGradient(colors: [Color.purple.opacity(0.10),
+                                        Color.blue.opacity(0.07),
                                         Color(.systemGroupedBackground)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                     .ignoresSafeArea()
@@ -2314,7 +2314,7 @@ struct ContentView: View {
         .overlay {
             if showNodePicker {
                 ZStack {
-                    Color.black.opacity(0.35)
+                    Color.black.opacity(0.16)
                         .ignoresSafeArea()
                         .onTapGesture { showNodePicker = false }
                     VStack(spacing: 0) {
