@@ -2486,7 +2486,7 @@ struct ContentView: View {
             infoRow("antenna.radiowaves.left.and.right", t(.isp), info.isp)
         }
         .padding()
-        .liquidGlass(corner: 16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
