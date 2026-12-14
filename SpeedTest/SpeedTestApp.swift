@@ -1817,6 +1817,7 @@ final class NetworkInfo: ObservableObject {
 }
 
 // MARK: - 仪表盘
+// rebuild 2.0.1
 
 struct NeedleShape: Shape {
     func path(in rect: CGRect) -> Path {
