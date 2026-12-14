@@ -2330,21 +2330,22 @@ struct ContentView: View {
                                 .padding(.vertical, 16)
                             }
                         } else {
-                            HStack {
-                                Button {
-                                    nodePickerLevel = 0
-                                } label: {
-                                    Image(systemName: "chevron.left")
-                                        .foregroundStyle(.blue)
+                            Button {
+                                nodePickerLevel = 0
+                            } label: {
+                                HStack {
+                                    Text(nodeGroupChina
+                                         ? (lang.lang == .zh ? "国内节点" : "China Nodes")
+                                         : (lang.lang == .zh ? "全球节点" : "Global Nodes"))
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.down")
+                                        .foregroundStyle(.secondary)
                                 }
-                                Text(nodeGroupChina
-                                     ? (lang.lang == .zh ? "国内节点" : "China Nodes")
-                                     : (lang.lang == .zh ? "全球节点" : "Global Nodes"))
-                                    .font(.subheadline.weight(.semibold))
-                                Spacer()
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 14)
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
                             Divider()
                             ScrollView {
                                 VStack(spacing: 0) {
