@@ -44,6 +44,9 @@ targets:
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:leaseweb.net dict" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:leaseweb.net:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:leaseweb.net:NSIncludesSubdomains bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
           ls "$APP" | grep AppIcon
     settings:
       base:

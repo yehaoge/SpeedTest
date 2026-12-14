@@ -124,10 +124,10 @@ final class LanguageManager: ObservableObject {
         .nodeGlobal: ("全球节点 · 自动", "Global · Auto"),
         .nodeGlobalCloudflare: ("全球节点 · Cloudflare", "Global · Cloudflare"),
         .nodeGlobalTokyo: ("全球节点 · 东京", "Global · Tokyo"),
-        .nodeGlobalSeoul: ("全球节点 · 首尔", "Global · Seoul"),
+        .nodeGlobalSeoul: ("全球节点 · 韩国", "Global · Korea"),
         .nodeGlobalSingapore: ("全球节点 · 新加坡", "Global · Singapore"),
-        .nodeGlobalSydney: ("全球节点 · 悉尼", "Global · Sydney"),
-        .nodeGlobalLosAngeles: ("全球节点 · 洛杉矶", "Global · Los Angeles"),
+        .nodeGlobalSydney: ("全球节点 · 澳大利亚", "Global · Australia"),
+        .nodeGlobalLosAngeles: ("全球节点 · 美国", "Global · USA"),
         .nodeGlobalHongKong: ("全球节点 · 香港", "Global · Hong Kong"),
         .nodeGlobalTaiwan: ("全球节点 · 台湾", "Global · Taiwan"),
         .nodeGlobalCanada: ("全球节点 · 加拿大", "Global · Canada"),
@@ -176,8 +176,8 @@ final class LanguageManager: ObservableObject {
         .done: ("完成", "Done"),
         .versionLabel: ("版本", "Version"),
         .aboutFeatures: (
-            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、东京、首尔、新加坡、悉尼、洛杉矶、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
-            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Tokyo, Seoul, Singapore, Sydney, Los Angeles, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
+            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、东京、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
+            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Tokyo, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
@@ -308,7 +308,10 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .globalHongKong:
             return ["http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"]
         case .globalTaiwan:
-            return ["https://lg.tw.psychz.net/200MB.test"]
+            return ["https://lg.tw.psychz.net/200MB.test",
+                    "https://tpv3-1.speedtest.idv.tw:8080/download?size=25000000",
+                    "https://tp1.chtm.hinet.net:8080/download?size=25000000",
+                    "https://spt1.seed.net.tw:8080/download?size=25000000"]
         case .globalCanada:
             return ["https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin"]
@@ -360,7 +363,45 @@ enum SpeedNode: String, CaseIterable, Identifiable {
 
     // 上传源：统一走全球 Cloudflare 节点（国内上传节点跑不满）
     var uploadURLs: [String] {
-        return ["https://speed.cloudflare.com/__up"]
+        let cf = "https://speed.cloudflare.com/__up"
+        // 国内上传：Cloudflare 兜底 + 三网国内节点并行，国内快就帮上忙
+        switch self {
+        case .chinaMobile:
+            return [cf, cf, cf,
+                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.jsqiuying.com:8080/upload",
+                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://node-112-45-112-83.speedtest.cn:51090/upload",
+                    "https://speedtest1.sc.chinamobile.com:8080/upload"]
+        case .chinaUnicom:
+            return [cf, cf, cf,
+                    "https://node-36-250-1-90.speedtest.cn:51090/upload",
+                    "https://node-124-160-78-98.speedtest.cn:51090/upload",
+                    "https://beijing.unicomtest.com:8080/upload",
+                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/upload",
+                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload"]
+        case .chinaTelecom:
+            return [cf, cf, cf,
+                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest1.online.sh.cn:8080/upload",
+                    "https://vipspeedtest8.wuhan.net.cn:8080/upload",
+                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload"]
+        case .chinaAuto:
+            return [cf, cf, cf,
+                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://node-36-250-1-90.speedtest.cn:51090/upload",
+                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "https://speedtest.dukekunshan.edu.cn:8080/upload",
+                    "http://5gtest.shangdu.com:8080/upload"]
+        case .globalTaiwan:
+            return [cf,
+                    "https://tpv3-1.speedtest.idv.tw:8080/upload",
+                    "https://tp1.chtm.hinet.net:8080/upload",
+                    "https://spt1.seed.net.tw:8080/upload"]
+        default:
+            return [cf]
+        }
     }
 
     // 延迟候选：国内用四个镜像站首页（轻量），运行时自动选响应最快的一条线
@@ -552,7 +593,8 @@ final class SpeedTestEngine: ObservableObject {
     private var node: SpeedNode = .chinaAuto
     private var stopped = false
     private var runGeneration = 0   // 每次开始/停止递增，旧任务靠它自检退出
-    private var autoDownloadURLs: [String] = []   // 全球自动选出的最快线路
+    private var autoDownloadURLs: [String] = []   // 自动模式选出的最快下载线路
+    private var autoUploadURLs: [String] = []     // 国内自动选出的最快上传线路
     private var activeSessions: [URLSession] = []
 
     func stop() {
@@ -581,6 +623,7 @@ final class SpeedTestEngine: ObservableObject {
         download = 0; upload = 0; ping = 0; jitter = 0; loss = 0
         liveSpeed = 0; progress = 0; speedHistory = []
         autoDownloadURLs = []
+        autoUploadURLs = []
 
         do {
             phase = .ping
@@ -617,8 +660,18 @@ final class SpeedTestEngine: ObservableObject {
     // TCP 连接延迟（只测握手往返，不含服务器处理时间）
     private func tcpPing(host: String) async -> Double? {
         await withCheckedContinuation { cont in
-            // Leaseweb 节点只有 HTTP，延迟测 80 端口；其余测 443
-            let port: NWEndpoint.Port = host.contains("leaseweb.net") ? 80 : 443
+            // Leaseweb 只有 HTTP 测 80；国内运营商节点在 8080/51090；其余测 443
+            let port: NWEndpoint.Port
+            if host.contains("leaseweb.net") { port = 80 }
+            else if host.hasSuffix(".speedtest.cn") { port = 51090 }
+            else if host.hasSuffix(".tw") { port = 8080 }
+            else if host.contains("ooklaserver.net") || host.contains("unicomtest.com")
+                    || host.contains("zjtelecom.com.cn") || host.contains("jsqiuying.com")
+                    || host.contains("139play.com") || host.contains("chinamobile.com")
+                    || host.contains("wuhan.net.cn") || host.contains("online.sh.cn")
+                    || host.contains("jsinfo.net") || host.contains("shangdu.com")
+                    || host.contains("dukekunshan.edu.cn") { port = 8080 }
+            else { port = 443 }
             let conn = NWConnection(host: NWEndpoint.Host(host),
                                     port: port, using: .tcp)
             let queue = DispatchQueue(label: "tcp.ping")
@@ -653,7 +706,22 @@ final class SpeedTestEngine: ObservableObject {
         // 国内：多个国内大站；全球自动：Cloudflare + 五个城市选最快；单选城市测该城市
         do {
             let hosts: [String]
-            if node.isChina {
+            if node == .chinaAuto {
+                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
+                         "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn",
+                         "mirror.nju.edu.cn", "mirrors.zju.edu.cn",
+                         "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net",
+                         "speedtest.jsqiuying.com",
+                         "speedtest.139play.com.prod.hosts.ooklaserver.net",
+                         "node-36-250-1-90.speedtest.cn",
+                         "node-124-160-78-98.speedtest.cn",
+                         "beijing.unicomtest.com",
+                         "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
+                         "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
+                         "speedtest1.online.sh.cn",
+                         "speedtest.dukekunshan.edu.cn",
+                         "5gtest.shangdu.com"]
+            } else if node.isChina {
                 hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
                          "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn"]
             } else {
@@ -676,7 +744,10 @@ final class SpeedTestEngine: ObservableObject {
                 case .globalSydney: hosts = ["syd-au-ping.vultr.com"]
                 case .globalLosAngeles: hosts = ["lax-ca-us-ping.vultr.com"]
                 case .globalHongKong: hosts = ["speedtest.hkg12.hk.leaseweb.net"]
-                case .globalTaiwan: hosts = ["lg.tw.psychz.net"]
+                case .globalTaiwan: hosts = ["lg.tw.psychz.net",
+                                              "tpv3-1.speedtest.idv.tw",
+                                              "tp1.chtm.hinet.net",
+                                              "spt1.seed.net.tw"]
                 case .globalCanada: hosts = ["tor-ca-ping.vultr.com",
                                               "speedtest.mtl2.ca.leaseweb.net"]
                 case .globalGermany: hosts = ["fsn1-speed.hetzner.com", "speedtest.fra1.de.leaseweb.net"]
@@ -740,6 +811,34 @@ final class SpeedTestEngine: ObservableObject {
                     .sorted { $0.1 < $1.1 }
                     .prefix(4)
                     .compactMap { routeURL[$0.0] }
+            }
+            // 国内自动：下载镜像、上传节点都按延迟从快到慢排，最快的分到更多连接
+            if node == .chinaAuto {
+                let mirrorURL: [String: String] = [
+                    "mirrors.huaweicloud.com": "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                    "mirrors.tuna.tsinghua.edu.cn": "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                    "mirror.nju.edu.cn": "https://mirror.nju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                    "mirrors.zju.edu.cn": "https://mirrors.zju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+                ]
+                let uploadURL: [String: String] = [
+                    "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net": "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest.jsqiuying.com": "https://speedtest.jsqiuying.com:8080/upload",
+                    "speedtest.139play.com.prod.hosts.ooklaserver.net": "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "node-36-250-1-90.speedtest.cn": "https://node-36-250-1-90.speedtest.cn:51090/upload",
+                    "node-124-160-78-98.speedtest.cn": "https://node-124-160-78-98.speedtest.cn:51090/upload",
+                    "beijing.unicomtest.com": "https://beijing.unicomtest.com:8080/upload",
+                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/upload",
+                    "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/upload",
+                    "5gtest.shangdu.com": "http://5gtest.shangdu.com:8080/upload",
+                ]
+                let sorted = probed
+                    .filter { $0.1 < .greatestFiniteMagnitude }
+                    .sorted { $0.1 < $1.1 }
+                autoDownloadURLs = sorted.compactMap { mirrorURL[$0.0] }
+                let cf = "https://speed.cloudflare.com/__up"
+                autoUploadURLs = [cf, cf, cf] + sorted.prefix(8).compactMap { uploadURL[$0.0] }
             }
             guard best < .greatestFiniteMagnitude else {
                 throw URLError(.cannotConnectToHost)
@@ -849,8 +948,10 @@ final class SpeedTestEngine: ObservableObject {
         var sessions: [URLSession] = []
         if isUpload {
             let payload = Data(count: 25_000_000)
-            for i in 0..<10 {
-                var req = URLRequest(url: URL(string: node.uploadURLs[i % node.uploadURLs.count])!)
+            let upURLs = (node == .chinaAuto && !autoUploadURLs.isEmpty)
+                ? autoUploadURLs : node.uploadURLs
+            for i in 0..<max(15, upURLs.count * 2) {
+                var req = URLRequest(url: URL(string: upURLs[i % upURLs.count])!)
                 req.httpMethod = "POST"
                 req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
                 let delegate = UploadDelegate(counter: counter, request: req, payload: payload)
@@ -860,8 +961,8 @@ final class SpeedTestEngine: ObservableObject {
             }
         } else {
             // 全球十四条线路并行 36 路；国内保持 20 路
-            let sessionCount = node.isChina ? 10 : 18
-            let urls = (node == .cloudflare && !autoDownloadURLs.isEmpty)
+            let sessionCount = node.isChina ? 12 : 18
+            let urls = ((node == .cloudflare || node == .chinaAuto) && !autoDownloadURLs.isEmpty)
                 ? autoDownloadURLs : node.downloadURLs
             let requests = urls.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"
@@ -1041,27 +1142,42 @@ final class NetworkInfo: ObservableObject {
         }
     }
 
-    // 公网 IP（Cloudflare trace）
+    // 带超时的请求，避免某个接口卡住导致刷新按钮一直灰着
+    static func fetchData(_ urlString: String, timeout: TimeInterval = 8) async -> Data? {
+        guard let url = URL(string: urlString) else { return nil }
+        var req = URLRequest(url: url)
+        req.timeoutInterval = timeout
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        return try? await URLSession.shared.data(for: req).0
+    }
+
+    // 公网 IP：Cloudflare trace、ipwho.is、ipify 三路并行，谁先回来用谁
     func fetchPublicInfo() {
         Task {
             let start = Date()
+            async let traceData = Self.fetchData("https://www.cloudflare.com/cdn-cgi/trace")
+            async let whoData = Self.fetchData("https://ipwho.is/?lang=zh-CN")
+            async let v6Data = Self.fetchData("https://api6.ipify.org?format=json", timeout: 6)
+            async let v4Data = Self.fetchData("https://api.ipify.org?format=json", timeout: 6)
+
             var dict: [String: String] = [:]
-            if let url = URL(string: "https://www.cloudflare.com/cdn-cgi/trace"),
-               let (data, _) = try? await URLSession.shared.data(from: url),
+            if let data = await traceData,
                let text = String(data: data, encoding: .utf8) {
                 for line in text.split(separator: "\n") {
                     let kv = line.split(separator: "=", maxSplits: 1)
                     if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
                 }
             }
-            // IP 归属地（国家 / 省 / 市 + 运营商）
+            // ipwho.is 不带 IP 时查的是本机出口，同时给归属地和运营商
             var loc = "—"
             var ispName = "—"
-            if let ip = dict["ip"],
-               let url = URL(string: "https://ipwho.is/\(ip)?lang=zh-CN"),
-               let (data, _) = try? await URLSession.shared.data(from: url),
+            var whoIP: String? = nil
+            var whoCountry: String? = nil
+            if let data = await whoData,
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                (obj["success"] as? Bool) == true {
+                if let ip = obj["ip"] as? String, ip.contains(".") { whoIP = ip }
+                whoCountry = obj["country_code"] as? String
                 let parts = [obj["country"], obj["region"], obj["city"]]
                     .compactMap { $0 as? String }
                     .filter { !$0.isEmpty }
@@ -1070,10 +1186,13 @@ final class NetworkInfo: ObservableObject {
                     ispName = (conn["isp"] as? String) ?? (conn["org"] as? String) ?? "—"
                 }
             }
-            // IPv6 地址（无 IPv6 网络时显示 —）
+            var v4Fallback: String? = nil
+            if let data = await v4Data,
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String] {
+                v4Fallback = obj["ip"]
+            }
             var v6 = "—"
-            if let url = URL(string: "https://api6.ipify.org?format=json"),
-               let (data, _) = try? await URLSession.shared.data(from: url),
+            if let data = await v6Data,
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String],
                let ip = obj["ip"], ip.contains(":") {
                 v6 = ip
@@ -1084,11 +1203,9 @@ final class NetworkInfo: ObservableObject {
                 try? await Task.sleep(nanoseconds: UInt64((0.8 - elapsed) * 1_000_000_000))
             }
             await MainActor.run {
-                if !dict.isEmpty {
-                    self.publicIP = dict["ip"] ?? "—"
-                    self.region = dict["loc"] ?? "—"
-                    self.node = dict["colo"] ?? "—"
-                }
+                self.publicIP = dict["ip"] ?? whoIP ?? v4Fallback ?? "—"
+                self.region = dict["loc"] ?? whoCountry ?? "—"
+                self.node = dict["colo"] ?? "—"
                 self.ipv6 = v6
                 self.location = loc
                 self.isp = ispName
@@ -1409,7 +1526,6 @@ struct ContentView: View {
                                            : .default,
                                            value: info.isRefreshing)
                         }
-                        .disabled(info.isRefreshing)
                         Button {
                             showAbout = true
                         } label: {
