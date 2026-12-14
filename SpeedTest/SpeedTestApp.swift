@@ -35,8 +35,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
 enum K: Hashable {
     case title, connection, localIP, subnetMask, publicIP, publicIPv6, regionNode, cellularTech
-    case ipLocation, ipQueryTitle, ipInputHint, query, querying, queryFailed, isp, asn
-    case phoneQueryTitle, phoneInputHint, phoneLocation, phoneFailed, phoneNumber
+    case ipLocation, ipPhoneQuery, ipQueryTitle, ipInputHint, query, querying, queryFailed, isp, asn
+    case phoneQueryTitle, phoneInputHint, phoneLocation, phoneFailed, phoneNumber, ipSectionTitle
     case connChecking, connNone, connWifi, connCellular, connWired, connOther
     case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
     case download, upload, latency, jitter
@@ -101,12 +101,14 @@ final class LanguageManager: ObservableObject {
         .publicIPv6: ("公网 IPv6", "Public IPv6"),
         .regionNode: ("出口地区 / 节点", "Region / Server"),
         .ipLocation: ("IP 归属地", "IP Location"),
+        .ipPhoneQuery: ("IP 和手机号归属地查询", "IP & Phone Lookup"),
         .ipQueryTitle: ("IP 和手机号码归属地查询", "IP & Phone Lookup"),
-        .phoneQueryTitle: ("手机归属地查询", "Phone Lookup"),
+        .phoneQueryTitle: ("手机号码归属地查询", "Phone Number Lookup"),
         .phoneInputHint: ("输入手机号码", "Enter a phone number"),
         .phoneLocation: ("手机归属地", "Phone Location"),
         .phoneFailed: ("查询失败，检查号码是否正确", "Lookup failed, check the number"),
         .phoneNumber: ("手机号码", "Phone Number"),
+        .ipSectionTitle: ("IP 地址归属地查询", "IP Address Lookup"),
         .ipInputHint: ("输入 IP 地址", "Enter an IP address"),
         .query: ("查询", "Look Up"),
         .querying: ("查询中…", "Looking up…"),
@@ -183,8 +185,8 @@ final class LanguageManager: ObservableObject {
         .done: ("完成", "Done"),
         .versionLabel: ("版本", "Version"),
         .aboutFeatures: (
-            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、子网掩码、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
-            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
+            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、子网掩码、公网 IPv4 / IPv6、出口地区\n• IP 和手机号码归属地：自动显示 IP 归属地与运营商，点一下可查询任意 IP 和手机号码，国际号码带 + 区号可识别国家\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
+            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit region\n• IP & phone lookup: your IP location and ISP shown automatically; tap to look up any IP or phone number, with + country codes recognized\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
@@ -1548,7 +1550,7 @@ struct IPQueryView: View {
     var body: some View {
         NavigationView {
             Form {
-                Section {
+                Section(header: Text(t(.ipSectionTitle))) {
                     HStack {
                         TextField(t(.ipInputHint), text: $input)
                             .keyboardType(.numbersAndPunctuation)
@@ -1661,8 +1663,18 @@ struct IPQueryView: View {
     // 手机归属地查询
     private func lookupPhone() async {
         let number = phoneInput.trimmingCharacters(in: .whitespaces)
+        // 去掉空格、连字符等分隔符；+86 / 0086 的国内号码走国内查询，能显示省市和运营商
+        let cleaned = number.filter { $0.isNumber || $0 == "+" }
+        var domesticNumber: String? = nil
+        if cleaned.hasPrefix("+86") {
+            domesticNumber = String(cleaned.dropFirst(3))
+        } else if cleaned.hasPrefix("0086") {
+            domesticNumber = String(cleaned.dropFirst(4))
+        } else if !cleaned.hasPrefix("+") && !cleaned.hasPrefix("00") {
+            domesticNumber = cleaned
+        }
         // 国际号码：带 + 区号时识别国家
-        if number.hasPrefix("+") || number.hasPrefix("00") {
+        if domesticNumber == nil && (cleaned.hasPrefix("+") || cleaned.hasPrefix("00")) {
             let digits = number.filter { $0.isNumber }
             let body = number.hasPrefix("00") ? String(digits.dropFirst(2)) : digits
             let codes: [(String, String, String)] = [
@@ -1693,8 +1705,9 @@ struct IPQueryView: View {
             phoneResult = []
             return
         }
-        guard number.count >= 7,
-              let url = URL(string: "https://cx.shouji.360.cn/phonearea.php?number=\(number)") else {
+        guard let domesticNumber, domesticNumber.count >= 7,
+              domesticNumber.allSatisfy({ $0.isNumber }),
+              let url = URL(string: "https://cx.shouji.360.cn/phonearea.php?number=\(domesticNumber)") else {
             phoneFailed = true
             phoneResult = []
             return
@@ -1702,21 +1715,23 @@ struct IPQueryView: View {
         phoneQuerying = true
         phoneFailed = false
         defer { phoneQuerying = false }
-        guard let (data, _) = try? await URLSession.shared.data(from: url),
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              (obj["code"] as? Int) == 0,
-              let d = obj["data"] as? [String: Any] else {
-            phoneFailed = true
-            phoneResult = []
-            return
-        }
         var rows: [(String, String)] = [(t(.phoneNumber), number)]
-        let parts = [d["province"], d["city"]]
-            .compactMap { $0 as? String }
-            .filter { !$0.isEmpty }
-        if !parts.isEmpty { rows.append((t(.phoneLocation), parts.joined(separator: " · "))) }
-        if let sp = d["sp"] as? String, !sp.isEmpty {
-            rows.append((t(.isp), sp))
+        if let (data, _) = try? await URLSession.shared.data(from: url),
+           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           (obj["code"] as? Int) == 0,
+           let d = obj["data"] as? [String: Any] {
+            let parts = [d["province"], d["city"]]
+                .compactMap { $0 as? String }
+                .filter { !$0.isEmpty }
+            if !parts.isEmpty { rows.append((t(.phoneLocation), parts.joined(separator: " · "))) }
+            if let sp = d["sp"] as? String, !sp.isEmpty {
+                rows.append((t(.isp), sp))
+            }
+        }
+        // 国外网络下国内接口可能查不到，改用离线号段库（全球 CDN，国外也能下）
+        if rows.count == 1, let hit = await Self.offlinePhoneLookup(domesticNumber) {
+            rows.append((t(.phoneLocation), hit.0))
+            if !hit.1.isEmpty { rows.append((t(.isp), hit.1)) }
         }
         if rows.count == 1 {
             phoneFailed = true
@@ -1724,6 +1739,53 @@ struct IPQueryView: View {
             return
         }
         phoneResult = rows
+    }
+
+    // 离线号段库：phone.dat（省|市|邮编|区号 + 号段索引），下载一次缓存在内存
+    private static var phoneDataCache: Data?
+
+    private static func offlinePhoneLookup(_ number: String) async -> (String, String)? {
+        guard number.count >= 7, let prefix = Int(number.prefix(7)) else { return nil }
+        if phoneDataCache == nil {
+            guard let url = URL(string: "https://cdn.jsdelivr.net/gh/xluohome/phonedata@master/phone.dat"),
+                  let (data, _) = try? await URLSession.shared.data(from: url),
+                  data.count > 100000 else { return nil }
+            phoneDataCache = data
+        }
+        guard let data = phoneDataCache, data.count > 8 else { return nil }
+        func u32(_ offset: Int) -> Int {
+            Int(data[offset]) | Int(data[offset + 1]) << 8
+                | Int(data[offset + 2]) << 16 | Int(data[offset + 3]) << 24
+        }
+        let indexOffset = u32(4)
+        let count = (data.count - indexOffset) / 9
+        var lo = 0
+        var hi = count - 1
+        while lo <= hi {
+            let mid = (lo + hi) / 2
+            let base = indexOffset + mid * 9
+            let p = u32(base)
+            if p == prefix {
+                let recordOffset = u32(base + 4)
+                let type = data[base + 8]
+                var end = recordOffset
+                while end < data.count && data[end] != 0 { end += 1 }
+                let text = String(decoding: data[recordOffset..<end], as: UTF8.self)
+                let fields = text.split(separator: "|").map(String.init)
+                let place = fields.prefix(2).filter { !$0.isEmpty }.joined(separator: " · ")
+                let carrier: String
+                switch type {
+                case 1, 6: carrier = "移动"
+                case 2, 5: carrier = "联通"
+                case 3, 4: carrier = "电信"
+                case 7: carrier = "广电"
+                default: carrier = ""
+                }
+                return (place, carrier)
+            }
+            if p < prefix { lo = mid + 1 } else { hi = mid - 1 }
+        }
+        return nil
     }
 }
 
@@ -1904,7 +1966,7 @@ struct ContentView: View {
                 showIPQuery = true
             } label: {
                 HStack(spacing: 4) {
-                    infoRow("location", t(.ipLocation), info.location)
+                    infoRow("location", t(.ipPhoneQuery), info.location)
                     Image(systemName: "chevron.right")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)

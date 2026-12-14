@@ -25,7 +25,7 @@ A clean, good-looking iOS network speed test app, built as a single SwiftUI file
   - 全球节点 · 自动：先测十四条线路延迟，下载用最快的四条并行，延迟显示最快线路
   - 全球节点也可单独选：Cloudflare、香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国，延迟测对应节点，多为双线路备份
 - **网络信息**：连接方式（Wi-Fi / 蜂窝 / 有线）、蜂窝制式（5G / LTE）、局域网 IP、子网掩码、公网 IPv4 / IPv6、出口地区与节点
-- **IP 归属地**：自动显示归属地（国家 · 省 · 市）与运营商；点归属地一行可打开查询页，输入任意 IP 查询归属地、运营商与 ASN
+- **IP 和手机号码归属地**：自动显示 IP 归属地（国家 · 省 · 市）与运营商；点归属地一行可打开查询页，输入任意 IP 查询归属地、运营商与 ASN，也可查询手机号码归属地与运营商，国际号码带 + 区号可识别国家
 - **历史记录**：每次结果自动保存（含丢包率），带趋势折线图与最高 / 最低 / 平均速度、稳定性评级，可清空，也可长按删除单条
 - **中英文界面**：跟随系统 / 中文 / English，右上角地球图标切换
 - **刷新按钮**：重新获取 IP 与归属地信息，点击后转圈提示
@@ -72,7 +72,7 @@ open SpeedTest.xcodeproj
   - Global · Auto: probes fourteen routes first, downloads over the four fastest in parallel, and shows the fastest route's latency
   - Or pick a single global node — Cloudflare, Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain or United Kingdom — with latency measured against that node, mostly with dual-route backup
 - **Network info**: connection type (Wi-Fi / cellular / ethernet), cellular type (5G / LTE), local IP, subnet mask, public IPv4 / IPv6, exit region and node
-- **IP location**: your location (country · region · city) and ISP shown automatically; tap the location row to look up any IP's location, ISP and ASN
+- **IP & phone lookup**: your IP location (country · region · city) and ISP shown automatically; tap the location row to look up any IP's location, ISP and ASN, or a phone number's location and carrier, with + country codes recognized
 - **History**: every result is saved automatically (including packet loss) with a trend chart, max / min / average speed and a stability rating; clear all or long-press to delete a single entry
 - **Bilingual UI**: System / 中文 / English, switchable via the globe icon
 - **Refresh button**: re-checks your IP and location info with a spinning indicator
