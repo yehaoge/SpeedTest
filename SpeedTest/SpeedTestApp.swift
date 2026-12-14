@@ -2192,11 +2192,27 @@ struct IPQueryView: View {
 
 
 // 液体玻璃：iOS 26 用系统 glassEffect，低版本用毛玻璃代替
+// 按下去轻微缩小 + 变亮的交互效果
+struct PressEffect: ViewModifier {
+    @State private var pressed = false
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pressed ? 0.96 : 1)
+            .brightness(pressed ? 0.06 : 0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: pressed)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in pressed = true }
+                    .onEnded { _ in pressed = false }
+            )
+    }
+}
+
 extension View {
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.tint(.white.opacity(0.18)).interactive(),
+            self.glassEffect(.regular.tint(.white.opacity(0.12)),
                              in: RoundedRectangle(cornerRadius: corner))
                 .overlay(
                     RoundedRectangle(cornerRadius: corner)
@@ -2599,6 +2615,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .liquidGlass(corner: 14)
+        .modifier(PressEffect())
     }
 
     // 开始按钮
