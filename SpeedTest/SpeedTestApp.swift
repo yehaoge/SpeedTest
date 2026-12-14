@@ -2536,10 +2536,11 @@ struct ContentView: View {
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption2)
                 }
-                .font(.caption.weight(.semibold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
+                .frame(minWidth: 220)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 9)
                 .liquidGlass(corner: 999)
             }
             .disabled(engine.isRunning)
