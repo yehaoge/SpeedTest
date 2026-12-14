@@ -2198,6 +2198,9 @@ struct ContentView: View {
     @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
     @State private var showIPQuery = false
+    @State private var showNodePicker = false
+    @State private var nodeGroupChina = true
+    @State private var nodePickerLevel = 0
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
@@ -2289,6 +2292,92 @@ struct ContentView: View {
         .navigationViewStyle(.stack)
         .environment(\.locale, lang.locale)
         .onAppear { info.refresh() }
+        .overlay {
+            if showNodePicker {
+                ZStack {
+                    Color.black.opacity(0.35)
+                        .ignoresSafeArea()
+                        .onTapGesture { showNodePicker = false }
+                    VStack(spacing: 0) {
+                        if nodePickerLevel == 0 {
+                            Button {
+                                nodeGroupChina = true
+                                nodePickerLevel = 1
+                            } label: {
+                                HStack {
+                                    Text(lang.lang == .zh ? "国内节点" : "China Nodes")
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 16)
+                            }
+                            Divider().padding(.leading, 16)
+                            Button {
+                                nodeGroupChina = false
+                                nodePickerLevel = 1
+                            } label: {
+                                HStack {
+                                    Text(lang.lang == .zh ? "全球节点" : "Global Nodes")
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 16)
+                            }
+                        } else {
+                            HStack {
+                                Button {
+                                    nodePickerLevel = 0
+                                } label: {
+                                    Image(systemName: "chevron.left")
+                                        .foregroundStyle(.blue)
+                                }
+                                Text(nodeGroupChina
+                                     ? (lang.lang == .zh ? "国内节点" : "China Nodes")
+                                     : (lang.lang == .zh ? "全球节点" : "Global Nodes"))
+                                    .font(.subheadline.weight(.semibold))
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            Divider()
+                            ScrollView {
+                                VStack(spacing: 0) {
+                                    ForEach(SpeedNode.allCases.filter { $0.isChina == nodeGroupChina }) { n in
+                                        Button {
+                                            nodeRaw = n.rawValue
+                                            showNodePicker = false
+                                        } label: {
+                                            HStack {
+                                                Text(t(n.labelKey))
+                                                    .foregroundStyle(.primary)
+                                                Spacer()
+                                                if node == n {
+                                                    Image(systemName: "checkmark")
+                                                        .foregroundStyle(.blue)
+                                                }
+                                            }
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 12)
+                                        }
+                                        Divider().padding(.leading, 16)
+                                    }
+                                }
+                            }
+                            .frame(height: 340)
+                        }
+                    }
+                    .frame(width: 300)
+                    .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 20))
+                    .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
+                }
+            }
+        }
     }
 
     // 关于页面（右上角 ⓘ 按钮）
@@ -2416,34 +2505,10 @@ struct ContentView: View {
             }
             compactSegmented(options: SpeedUnit.allCases.map { ($0.rawValue, $0.label) },
                              selection: $unitRaw)
-            // 二级节点菜单：先选国内/全球
-            Menu {
-                Menu(lang.lang == .zh ? "国内节点" : "China Nodes") {
-                    ForEach(SpeedNode.allCases.filter { $0.isChina }) { n in
-                        Button {
-                            nodeRaw = n.rawValue
-                        } label: {
-                            if node == n {
-                                Label(t(n.labelKey), systemImage: "checkmark")
-                            } else {
-                                Text(t(n.labelKey))
-                            }
-                        }
-                    }
-                }
-                Menu(lang.lang == .zh ? "全球节点" : "Global Nodes") {
-                    ForEach(SpeedNode.allCases.filter { !$0.isChina }) { n in
-                        Button {
-                            nodeRaw = n.rawValue
-                        } label: {
-                            if node == n {
-                                Label(t(n.labelKey), systemImage: "checkmark")
-                            } else {
-                                Text(t(n.labelKey))
-                            }
-                        }
-                    }
-                }
+            Button {
+                nodeGroupChina = node.isChina
+                nodePickerLevel = 0
+                showNodePicker = true
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "server.rack")
