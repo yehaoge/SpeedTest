@@ -1855,15 +1855,25 @@ struct GaugeView: View {
                 .rotationEffect(.degrees(135))
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
+            // 刻度数字
+            ForEach([0, 5, 20, 100, 200, 500, 1000, 2000, 5000], id: \.self) { tick in
+                let frac = log10(1 + Double(tick)) / log10(5001)
+                let angle = (-135 + 270 * frac) * Double.pi / 180
+                Text("\(tick)")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .offset(x: 92 * sin(angle), y: -92 * cos(angle))
+            }
+
             // 指针
             NeedleShape()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 34, height: 200)
+                .frame(width: 40, height: 216)
                 .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
                 .animation(.easeOut(duration: 0.3), value: fraction)
             Circle()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 30, height: 30)
+                .frame(width: 38, height: 38)
 
             VStack(spacing: 2) {
                 Text(formatSpeed(value))
