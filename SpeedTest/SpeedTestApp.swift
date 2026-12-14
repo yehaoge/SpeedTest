@@ -774,9 +774,9 @@ final class SpeedTestEngine: ObservableObject {
 
         var color: Color {
             switch self {
-            case .idle: return .gray
+            case .idle: return .purple
             case .ping: return .orange
-            case .download: return .blue
+            case .download: return .purple
             case .upload: return .green
             case .done: return .purple
             }
@@ -2220,7 +2220,7 @@ extension View {
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.clear.tint(.white.opacity(0.08)),
+            self.glassEffect(.regular.tint(.white.opacity(0.35)),
                              in: RoundedRectangle(cornerRadius: corner))
                 .overlay(
                     RoundedRectangle(cornerRadius: corner)
@@ -2301,19 +2301,19 @@ struct ContentView: View {
             .background(
                 ZStack {
                     Color(.systemGroupedBackground)
-                    Circle().fill(Color.blue.opacity(0.28))
+                    Circle().fill(Color.purple.opacity(0.30))
                         .frame(width: 320, height: 320)
                         .blur(radius: 70)
                         .offset(x: animateBG ? -70 : -130, y: animateBG ? -260 : -320)
-                    Circle().fill(Color.cyan.opacity(0.26))
+                    Circle().fill(Color.indigo.opacity(0.24))
                         .frame(width: 340, height: 340)
                         .blur(radius: 75)
                         .offset(x: animateBG ? 80 : 140, y: animateBG ? 10 : -60)
-                    Circle().fill(Color.blue.opacity(0.20))
+                    Circle().fill(Color.purple.opacity(0.20))
                         .frame(width: 300, height: 300)
                         .blur(radius: 70)
                         .offset(x: animateBG ? -60 : -120, y: animateBG ? 240 : 300)
-                    Circle().fill(Color.cyan.opacity(0.18))
+                    Circle().fill(Color.pink.opacity(0.18))
                         .frame(width: 280, height: 280)
                         .blur(radius: 70)
                         .offset(x: animateBG ? 90 : 150, y: animateBG ? 370 : 430)
@@ -2452,6 +2452,8 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
+                    .background(Color.white.opacity(0.92),
+                                in: RoundedRectangle(cornerRadius: 20))
                     .liquidGlass(corner: 20)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
@@ -2556,7 +2558,7 @@ struct ContentView: View {
 
     private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
         HStack {
-            Image(systemName: icon).frame(width: 24).foregroundStyle(.blue)
+            Image(systemName: icon).frame(width: 24).foregroundStyle(.purple)
             Text(label).foregroundStyle(.secondary)
             Spacer()
             Text(value)
@@ -2660,7 +2662,7 @@ struct ContentView: View {
                 .padding(.vertical, 9)
         }
         .buttonStyle(.borderedProminent)
-        .tint(engine.isRunning ? .red : .blue)
+        .tint(engine.isRunning ? .red : .purple)
         .controlSize(.regular)
     }
 
