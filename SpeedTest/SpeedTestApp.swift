@@ -774,11 +774,11 @@ final class SpeedTestEngine: ObservableObject {
 
         var color: Color {
             switch self {
-            case .idle: return .purple
+            case .idle: return .blue
             case .ping: return .orange
-            case .download: return .purple
+            case .download: return .blue
             case .upload: return .green
-            case .done: return .purple
+            case .done: return .blue
             }
         }
     }
@@ -2299,28 +2299,7 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .background(
-                ZStack {
-                    Color(.systemGroupedBackground)
-                    Circle().fill(Color.purple.opacity(0.30))
-                        .frame(width: 320, height: 320)
-                        .blur(radius: 70)
-                        .offset(x: animateBG ? -70 : -130, y: animateBG ? -260 : -320)
-                    Circle().fill(Color.indigo.opacity(0.24))
-                        .frame(width: 340, height: 340)
-                        .blur(radius: 75)
-                        .offset(x: animateBG ? 80 : 140, y: animateBG ? 10 : -60)
-                    Circle().fill(Color.purple.opacity(0.20))
-                        .frame(width: 300, height: 300)
-                        .blur(radius: 70)
-                        .offset(x: animateBG ? -60 : -120, y: animateBG ? 240 : 300)
-                    Circle().fill(Color.pink.opacity(0.18))
-                        .frame(width: 280, height: 280)
-                        .blur(radius: 70)
-                        .offset(x: animateBG ? 90 : 150, y: animateBG ? 370 : 430)
-                }
-                .ignoresSafeArea()
-            )
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle(t(.title))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -2478,7 +2457,7 @@ struct ContentView: View {
                     } else {
                         Image(systemName: "speedometer")
                             .font(.system(size: 64))
-                            .foregroundStyle(.purple)
+                            .foregroundStyle(.blue)
                             .padding(.top, 8)
                     }
                     Text(t(.title))
@@ -2514,11 +2493,7 @@ struct ContentView: View {
                 }
                 .padding()
             .background(
-                LinearGradient(colors: [Color.purple.opacity(0.22),
-                                        Color.blue.opacity(0.18),
-                                        Color.cyan.opacity(0.16)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .ignoresSafeArea()
+                Color.white.ignoresSafeArea()
             )
             .navigationTitle(t(.about))
             .navigationBarTitleDisplayMode(.inline)
@@ -2560,7 +2535,7 @@ struct ContentView: View {
 
     private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
         HStack {
-            Image(systemName: icon).frame(width: 24).foregroundStyle(.purple)
+            Image(systemName: icon).frame(width: 24).foregroundStyle(.blue)
             Text(label).foregroundStyle(.secondary)
             Spacer()
             Text(value)
@@ -2664,7 +2639,7 @@ struct ContentView: View {
                 .padding(.vertical, 9)
         }
         .buttonStyle(.borderedProminent)
-        .tint(engine.isRunning ? .red : .purple)
+        .tint(engine.isRunning ? .red : .blue)
         .controlSize(.regular)
     }
 
