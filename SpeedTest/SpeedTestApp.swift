@@ -298,21 +298,6 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",
                 ]
             }
-            if self == .chinaTelecom {
-                urls += [
-                    "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
-                    "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
-                    "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
-                    "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
-                    "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.online.sh.cn:8080/download?size=25000000",
-                    "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
-                ]
-            }
             if self == .chinaUnicom {
                 urls += [
                     "https://node-36-250-1-90.speedtest.cn:51090/download?size=25000000",
@@ -326,6 +311,21 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-218-25-6-190.speedtest.cn:51090/download?size=25000000",
                     "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=25000000",
                     "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                ]
+            }
+            if self == .chinaTelecom {
+                urls += [
+                    "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
+                    "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
+                    "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
+                    "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
+                    "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
+                    "https://speedtest1.online.sh.cn:8080/download?size=25000000",
+                    "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
                 ]
             }
             return urls
@@ -406,7 +406,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
     // 上传源：统一走全球 Cloudflare 节点（国内上传节点跑不满）
     var uploadURLs: [String] {
         let cf = "https://speed.cloudflare.com/__up"
-        // 国内上传：Cloudflare 兜底 + 三网国内节点并行，国内快就帮上忙
+        // 国内上传：Cloudflare 兜底 + 三网国内节点并行
         switch self {
         case .chinaMobile:
             return [cf, cf, cf,
@@ -430,177 +430,6 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-218-25-6-190.speedtest.cn:51090/upload",
                     "https://server-24447.prod.hosts.ooklaserver.net:8080/upload",
                     "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/upload"]
-        case .chinaTelecom: return .nodeTelecom
-        case .cloudflare: return .nodeGlobal
-        case .globalCloudflare: return .nodeGlobalCloudflare
-        case .globalTokyo: return .nodeGlobalTokyo
-        case .globalSeoul: return .nodeGlobalSeoul
-        case .globalSingapore: return .nodeGlobalSingapore
-        case .globalSydney: return .nodeGlobalSydney
-        case .globalLosAngeles: return .nodeGlobalLosAngeles
-        case .globalHongKong: return .nodeGlobalHongKong
-        case .globalTaiwan: return .nodeGlobalTaiwan
-        case .globalCanada: return .nodeGlobalCanada
-        case .globalGermany: return .nodeGlobalGermany
-        case .globalNetherlands: return .nodeGlobalNetherlands
-        case .globalSweden: return .nodeGlobalSweden
-        case .globalIndia: return .nodeGlobalIndia
-        case .globalIsrael: return .nodeGlobalIsrael
-        case .globalFinland: return .nodeGlobalFinland
-        case .globalPoland: return .nodeGlobalPoland
-        case .globalItaly: return .nodeGlobalItaly
-        case .globalTurkey: return .nodeGlobalTurkey
-        case .globalSpain: return .nodeGlobalSpain
-        case .globalUK: return .nodeGlobalUK
-        }
-    }
-
-    // 下载源：国内多镜像并行（华为云 + 清华 + 南大 + 浙大）；全球多地区节点并行，避免单节点限速
-    var downloadURLs: [String] {
-        if isChina {
-            var urls = [
-                "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                "https://mirror.nju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                "https://mirrors.zju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-            ]
-            if self == .chinaMobile {
-                urls += [
-                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest.jsqiuying.com:8080/download?size=25000000",
-                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-112-45-112-83.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.sc.chinamobile.com:8080/download?size=25000000",
-                    "https://node-183-213-92-194.speedtest.cn:51090/download?size=25000000",
-                    "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",
-                ]
-            }
-            if self == .chinaTelecom {
-                urls += [
-                    "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
-                    "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
-                    "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
-                    "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
-                    "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.online.sh.cn:8080/download?size=25000000",
-                    "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
-                ]
-            }
-            if self == .chinaUnicom {
-                urls += [
-                    "https://node-36-250-1-90.speedtest.cn:51090/download?size=25000000",
-                    "https://node-124-160-78-98.speedtest.cn:51090/download?size=25000000",
-                    "https://node-124-93-198-18.speedtest.cn:51090/download?size=25000000",
-                    "https://node-218-26-162-114.speedtest.cn:51090/download?size=25000000",
-                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-221-10-136-162.speedtest.cn:51090/download?size=25000000",
-                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/download?size=25000000",
-                    "https://beijing.unicomtest.com:8080/download?size=25000000",
-                    "https://node-218-25-6-190.speedtest.cn:51090/download?size=25000000",
-                    "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                ]
-            }
-            return urls
-        }
-        switch self {
-        case .globalCloudflare:
-            return ["https://speed.cloudflare.com/__down?bytes=25000000"]
-        case .globalTokyo:
-            return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin"]
-        case .globalSeoul:
-            return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalSingapore:
-            return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.sin1.sg.leaseweb.net/100mb.bin"]
-        case .globalSydney:
-            return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.syd12.au.leaseweb.net/100mb.bin"]
-        case .globalLosAngeles:
-            return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.lax12.us.leaseweb.net/100mb.bin"]
-        case .globalHongKong:
-            return ["http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"]
-        case .globalTaiwan:
-            return ["https://lg.tw.psychz.net/200MB.test",
-                    "https://tpv3-1.speedtest.idv.tw:8080/download?size=25000000",
-                    "https://tp1.chtm.hinet.net:8080/download?size=25000000",
-                    "https://spt1.seed.net.tw:8080/download?size=25000000"]
-        case .globalCanada:
-            return ["https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin"]
-        case .globalGermany:
-            return ["https://fsn1-speed.hetzner.com/100MB.bin",
-                    "http://speedtest.fra1.de.leaseweb.net/100mb.bin"]
-        case .globalNetherlands:
-            return ["https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.ams1.nl.leaseweb.net/100mb.bin"]
-        case .globalSweden:
-            return ["https://sto-se-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalIndia:
-            return ["https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://blr-in-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalIsrael:
-            return ["https://tlv-il-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalFinland:
-            return ["https://hel1-speed.hetzner.com/100MB.bin"]
-        case .globalPoland:
-            return ["https://waw-pl-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalItaly:
-            return ["https://mxp-it-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalTurkey:
-            return ["https://lg.turkvps.cloud/100MB.bin"]
-        case .globalSpain:
-            return ["https://mad-es-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalUK:
-            return ["https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.lon1.uk.leaseweb.net/100mb.bin"]
-        default:   // 全球 · 自动：十四条线路并行
-            return [
-                "https://speed.cloudflare.com/__down?bytes=25000000",
-                "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
-                "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
-                "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
-                "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
-                "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
-                "http://speedtest.hkg12.hk.leaseweb.net/100mb.bin",
-                "https://lg.tw.psychz.net/200MB.test",
-                "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
-                "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
-                "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
-                "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
-                "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
-                "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
-            ]
-        }
-    }
-
-    // 上传源：统一走全球 Cloudflare 节点（国内上传节点跑不满）
-    var uploadURLs: [String] {
-        let cf = "https://speed.cloudflare.com/__up"
-        // 国内上传：Cloudflare 兜底 + 三网国内节点并行，国内快就帮上忙
-        switch self {
-        case .chinaMobile:
-            return [cf, cf, cf,
-                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://speedtest.jsqiuying.com:8080/upload",
-                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://node-112-45-112-83.speedtest.cn:51090/upload",
-                    "https://speedtest1.sc.chinamobile.com:8080/upload",
-                    "https://node-183-213-92-194.speedtest.cn:51090/upload",
-                    "https://node-183-213-92-198.speedtest.cn:51090/upload"]
-        case .chinaUnicom:
-            return [cf, cf, cf,
-                    "https://node-36-250-1-90.speedtest.cn:51090/upload",
-                    "https://node-124-160-78-98.speedtest.cn:51090/upload",
-                    "https://beijing.unicomtest.com:8080/upload",
-                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/upload",
-                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload"]
         case .chinaTelecom:
             return [cf, cf, cf,
                     "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload",
@@ -614,187 +443,6 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-58-49-35-34.speedtest.cn:51090/upload",
                     "https://speedtest1.online.sh.cn:8080/upload",
                     "https://node-117-91-186-195.speedtest.cn:51090/upload"]
-        case .chinaAuto: return .nodeChinaAuto
-        case .chinaMobile: return .nodeMobile
-        case .chinaUnicom: return .nodeUnicom
-        case .chinaTelecom: return .nodeTelecom
-        case .cloudflare: return .nodeGlobal
-        case .globalCloudflare: return .nodeGlobalCloudflare
-        case .globalTokyo: return .nodeGlobalTokyo
-        case .globalSeoul: return .nodeGlobalSeoul
-        case .globalSingapore: return .nodeGlobalSingapore
-        case .globalSydney: return .nodeGlobalSydney
-        case .globalLosAngeles: return .nodeGlobalLosAngeles
-        case .globalHongKong: return .nodeGlobalHongKong
-        case .globalTaiwan: return .nodeGlobalTaiwan
-        case .globalCanada: return .nodeGlobalCanada
-        case .globalGermany: return .nodeGlobalGermany
-        case .globalNetherlands: return .nodeGlobalNetherlands
-        case .globalSweden: return .nodeGlobalSweden
-        case .globalIndia: return .nodeGlobalIndia
-        case .globalIsrael: return .nodeGlobalIsrael
-        case .globalFinland: return .nodeGlobalFinland
-        case .globalPoland: return .nodeGlobalPoland
-        case .globalItaly: return .nodeGlobalItaly
-        case .globalTurkey: return .nodeGlobalTurkey
-        case .globalSpain: return .nodeGlobalSpain
-        case .globalUK: return .nodeGlobalUK
-        }
-    }
-
-    // 下载源：国内多镜像并行（华为云 + 清华 + 南大 + 浙大）；全球多地区节点并行，避免单节点限速
-    var downloadURLs: [String] {
-        if isChina {
-            var urls = [
-                "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                "https://mirror.nju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                "https://mirrors.zju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-            ]
-            if self == .chinaMobile {
-                urls += [
-                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest.jsqiuying.com:8080/download?size=25000000",
-                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-112-45-112-83.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.sc.chinamobile.com:8080/download?size=25000000",
-                    "https://node-183-213-92-194.speedtest.cn:51090/download?size=25000000",
-                    "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",
-                ]
-            }
-            if self == .chinaTelecom {
-                urls += [
-                    "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
-                    "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
-                    "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
-                    "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
-                    "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.online.sh.cn:8080/download?size=25000000",
-                    "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
-                ]
-            }
-            if self == .chinaUnicom {
-                urls += [
-                    "https://node-36-250-1-90.speedtest.cn:51090/download?size=25000000",
-                    "https://node-124-160-78-98.speedtest.cn:51090/download?size=25000000",
-                    "https://node-124-93-198-18.speedtest.cn:51090/download?size=25000000",
-                    "https://node-218-26-162-114.speedtest.cn:51090/download?size=25000000",
-                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-221-10-136-162.speedtest.cn:51090/download?size=25000000",
-                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/download?size=25000000",
-                    "https://beijing.unicomtest.com:8080/download?size=25000000",
-                    "https://node-218-25-6-190.speedtest.cn:51090/download?size=25000000",
-                    "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                ]
-            }
-            return urls
-        }
-        switch self {
-        case .globalCloudflare:
-            return ["https://speed.cloudflare.com/__down?bytes=25000000"]
-        case .globalTokyo:
-            return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin"]
-        case .globalSeoul:
-            return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalSingapore:
-            return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.sin1.sg.leaseweb.net/100mb.bin"]
-        case .globalSydney:
-            return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.syd12.au.leaseweb.net/100mb.bin"]
-        case .globalLosAngeles:
-            return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.lax12.us.leaseweb.net/100mb.bin"]
-        case .globalHongKong:
-            return ["http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"]
-        case .globalTaiwan:
-            return ["https://lg.tw.psychz.net/200MB.test",
-                    "https://tpv3-1.speedtest.idv.tw:8080/download?size=25000000",
-                    "https://tp1.chtm.hinet.net:8080/download?size=25000000",
-                    "https://spt1.seed.net.tw:8080/download?size=25000000"]
-        case .globalCanada:
-            return ["https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin"]
-        case .globalGermany:
-            return ["https://fsn1-speed.hetzner.com/100MB.bin",
-                    "http://speedtest.fra1.de.leaseweb.net/100mb.bin"]
-        case .globalNetherlands:
-            return ["https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.ams1.nl.leaseweb.net/100mb.bin"]
-        case .globalSweden:
-            return ["https://sto-se-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalIndia:
-            return ["https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://blr-in-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalIsrael:
-            return ["https://tlv-il-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalFinland:
-            return ["https://hel1-speed.hetzner.com/100MB.bin"]
-        case .globalPoland:
-            return ["https://waw-pl-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalItaly:
-            return ["https://mxp-it-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalTurkey:
-            return ["https://lg.turkvps.cloud/100MB.bin"]
-        case .globalSpain:
-            return ["https://mad-es-ping.vultr.com/vultr.com.100MB.bin"]
-        case .globalUK:
-            return ["https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
-                    "http://speedtest.lon1.uk.leaseweb.net/100mb.bin"]
-        default:   // 全球 · 自动：十四条线路并行
-            return [
-                "https://speed.cloudflare.com/__down?bytes=25000000",
-                "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
-                "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
-                "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
-                "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
-                "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
-                "http://speedtest.hkg12.hk.leaseweb.net/100mb.bin",
-                "https://lg.tw.psychz.net/200MB.test",
-                "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
-                "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
-                "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
-                "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
-                "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
-                "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
-            ]
-        }
-    }
-
-    // 上传源：统一走全球 Cloudflare 节点（国内上传节点跑不满）
-    var uploadURLs: [String] {
-        let cf = "https://speed.cloudflare.com/__up"
-        // 国内上传：Cloudflare 兜底 + 三网国内节点并行，国内快就帮上忙
-        switch self {
-        case .chinaMobile:
-            return [cf, cf, cf,
-                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://speedtest.jsqiuying.com:8080/upload",
-                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://node-112-45-112-83.speedtest.cn:51090/upload",
-                    "https://speedtest1.sc.chinamobile.com:8080/upload",
-                    "https://node-183-213-92-194.speedtest.cn:51090/upload",
-                    "https://node-183-213-92-198.speedtest.cn:51090/upload"]
-        case .chinaUnicom:
-            return [cf, cf, cf,
-                    "https://node-36-250-1-90.speedtest.cn:51090/upload",
-                    "https://node-124-160-78-98.speedtest.cn:51090/upload",
-                    "https://beijing.unicomtest.com:8080/upload",
-                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/upload",
-                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload"]
-        case .chinaTelecom:
-            return [cf, cf, cf,
-                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://speedtest1.online.sh.cn:8080/upload",
-                    "https://vipspeedtest8.wuhan.net.cn:8080/upload",
-                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload"]
         case .chinaAuto:
             return [cf, cf, cf,
                     "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -1116,6 +764,8 @@ final class SpeedTestEngine: ObservableObject {
             let hosts: [String]
             if node == .chinaAuto {
                 // 三网全部节点 + 四镜像一起测延迟，选最快的下载、上传和延迟
+                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com"]
+            } else if node == .chinaMobile {
                 hosts = ["www.baidu.com",
                          "www.qq.com",
                          "dns.alidns.com",
@@ -1129,61 +779,15 @@ final class SpeedTestEngine: ObservableObject {
                          "node-112-45-112-83.speedtest.cn",
                          "speedtest1.sc.chinamobile.com",
                          "node-183-213-92-194.speedtest.cn",
-                         "node-183-213-92-198.speedtest.cn",
-                         "node-36-250-1-90.speedtest.cn",
-                         "node-124-160-78-98.speedtest.cn",
-                         "node-124-93-198-18.speedtest.cn",
-                         "node-218-26-162-114.speedtest.cn",
-                         "cuscspeed.169ol.com.prod.hosts.ooklaserver.net",
-                         "node-221-10-136-162.speedtest.cn",
-                         "5g.shunicomtest.com.prod.hosts.ooklaserver.net",
-                         "beijing.unicomtest.com",
-                         "node-218-25-6-190.speedtest.cn",
-                         "server-24447.prod.hosts.ooklaserver.net",
-                         "mobile.shunicomtest.com.prod.hosts.ooklaserver.net",
-                         "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net",
-                         "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net",
-                         "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
-                         "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
-                         "node-59-175-206-86.speedtest.cn",
-                         "vipspeedtest8.wuhan.net.cn",
-                         "node-219-150-218-123.speedtest.cn",
-                         "node-125-76-88-10.speedtest.cn",
-                         "node-58-49-35-34.speedtest.cn",
-                         "speedtest1.online.sh.cn",
-                         "node-117-91-186-195.speedtest.cn",
-                         "speedtest.dukekunshan.edu.cn",
-                         "5gtest.shangdu.com"]
-            } else if node == .chinaMobile {
-                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
-                         "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn",
-                         "mirror.nju.edu.cn", "mirrors.zju.edu.cn",
-                         "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net",
-                         "speedtest.jsqiuying.com",
-                         "speedtest.139play.com.prod.hosts.ooklaserver.net",
-                         "node-112-45-112-83.speedtest.cn",
-                         "speedtest1.sc.chinamobile.com",
-                         "node-183-213-92-194.speedtest.cn",
                          "node-183-213-92-198.speedtest.cn"]
-            } else if node == .chinaTelecom {
-                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
-                         "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn",
-                         "mirror.nju.edu.cn", "mirrors.zju.edu.cn",
-                         "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net",
-                         "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net",
-                         "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
-                         "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
-                         "node-59-175-206-86.speedtest.cn",
-                         "vipspeedtest8.wuhan.net.cn",
-                         "node-219-150-218-123.speedtest.cn",
-                         "node-125-76-88-10.speedtest.cn",
-                         "node-58-49-35-34.speedtest.cn",
-                         "speedtest1.online.sh.cn",
-                         "node-117-91-186-195.speedtest.cn"]
             } else if node == .chinaUnicom {
-                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
-                         "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn",
-                         "mirror.nju.edu.cn", "mirrors.zju.edu.cn",
+                hosts = ["www.baidu.com",
+                         "www.qq.com",
+                         "dns.alidns.com",
+                         "mirrors.huaweicloud.com",
+                         "mirrors.tuna.tsinghua.edu.cn",
+                         "mirror.nju.edu.cn",
+                         "mirrors.zju.edu.cn",
                          "node-36-250-1-90.speedtest.cn",
                          "node-124-160-78-98.speedtest.cn",
                          "node-124-93-198-18.speedtest.cn",
@@ -1195,6 +799,25 @@ final class SpeedTestEngine: ObservableObject {
                          "node-218-25-6-190.speedtest.cn",
                          "server-24447.prod.hosts.ooklaserver.net",
                          "mobile.shunicomtest.com.prod.hosts.ooklaserver.net"]
+            } else if node == .chinaTelecom {
+                hosts = ["www.baidu.com",
+                         "www.qq.com",
+                         "dns.alidns.com",
+                         "mirrors.huaweicloud.com",
+                         "mirrors.tuna.tsinghua.edu.cn",
+                         "mirror.nju.edu.cn",
+                         "mirrors.zju.edu.cn",
+                         "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net",
+                         "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net",
+                         "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
+                         "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net",
+                         "node-59-175-206-86.speedtest.cn",
+                         "vipspeedtest8.wuhan.net.cn",
+                         "node-219-150-218-123.speedtest.cn",
+                         "node-125-76-88-10.speedtest.cn",
+                         "node-58-49-35-34.speedtest.cn",
+                         "speedtest1.online.sh.cn",
+                         "node-117-91-186-195.speedtest.cn"]
             } else if node.isChina {
                 hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
                          "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn"]
@@ -1286,7 +909,7 @@ final class SpeedTestEngine: ObservableObject {
                     .prefix(4)
                     .compactMap { routeURL[$0.0] }
             }
-            // 国内自动 / 中国移动：下载、上传都按延迟从快到慢排，最快的分到更多连接
+            // 国内模式：下载、上传都按延迟从快到慢排，最快的分到更多连接
             if node.isChina {
                 let mirrorURL: [String: String] = [
                     "mirrors.huaweicloud.com": "https://mirrors.huaweicloud.com/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
@@ -1299,18 +922,7 @@ final class SpeedTestEngine: ObservableObject {
                     "node-112-45-112-83.speedtest.cn": "https://node-112-45-112-83.speedtest.cn:51090/download?size=25000000",
                     "speedtest1.sc.chinamobile.com": "https://speedtest1.sc.chinamobile.com:8080/download?size=25000000",
                     "node-183-213-92-194.speedtest.cn": "https://node-183-213-92-194.speedtest.cn:51090/download?size=25000000",
-                    "node-183-213-92-198.speedtest.cn": "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",,
-                    "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "node-59-175-206-86.speedtest.cn": "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
-                    "vipspeedtest8.wuhan.net.cn": "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
-                    "node-219-150-218-123.speedtest.cn": "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
-                    "node-125-76-88-10.speedtest.cn": "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
-                    "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
-                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/download?size=25000000",
-                    "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",,
+                    "node-183-213-92-198.speedtest.cn": "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",
                     "node-36-250-1-90.speedtest.cn": "https://node-36-250-1-90.speedtest.cn:51090/download?size=25000000",
                     "node-124-160-78-98.speedtest.cn": "https://node-124-160-78-98.speedtest.cn:51090/download?size=25000000",
                     "node-124-93-198-18.speedtest.cn": "https://node-124-93-198-18.speedtest.cn:51090/download?size=25000000",
@@ -1322,46 +934,57 @@ final class SpeedTestEngine: ObservableObject {
                     "node-218-25-6-190.speedtest.cn": "https://node-218-25-6-190.speedtest.cn:51090/download?size=25000000",
                     "server-24447.prod.hosts.ooklaserver.net": "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=25000000",
                     "mobile.shunicomtest.com.prod.hosts.ooklaserver.net": "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "node-59-175-206-86.speedtest.cn": "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
+                    "vipspeedtest8.wuhan.net.cn": "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
+                    "node-219-150-218-123.speedtest.cn": "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
+                    "node-125-76-88-10.speedtest.cn": "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
+                    "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
+                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/download?size=25000000",
+                    "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
                 ]
                 let uploadURL: [String: String] = [
                     "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net": "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
                     "speedtest.jsqiuying.com": "https://speedtest.jsqiuying.com:8080/upload",
                     "speedtest.139play.com.prod.hosts.ooklaserver.net": "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "node-36-250-1-90.speedtest.cn": "https://node-36-250-1-90.speedtest.cn:51090/upload",
-                    "node-124-160-78-98.speedtest.cn": "https://node-124-160-78-98.speedtest.cn:51090/upload",
-                    "beijing.unicomtest.com": "https://beijing.unicomtest.com:8080/upload",
-                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
-                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
-                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/upload",
-                    "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/upload",
-                    "5gtest.shangdu.com": "http://5gtest.shangdu.com:8080/upload",
                     "node-112-45-112-83.speedtest.cn": "https://node-112-45-112-83.speedtest.cn:51090/upload",
                     "speedtest1.sc.chinamobile.com": "https://speedtest1.sc.chinamobile.com:8080/upload",
                     "node-183-213-92-194.speedtest.cn": "https://node-183-213-92-194.speedtest.cn:51090/upload",
-                    "node-183-213-92-198.speedtest.cn": "https://node-183-213-92-198.speedtest.cn:51090/upload",,
-                    "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload",
-                    "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload",
-                    "node-59-175-206-86.speedtest.cn": "https://node-59-175-206-86.speedtest.cn:51090/upload",
-                    "vipspeedtest8.wuhan.net.cn": "https://vipspeedtest8.wuhan.net.cn:8080/upload",
-                    "node-219-150-218-123.speedtest.cn": "https://node-219-150-218-123.speedtest.cn:51090/upload",
-                    "node-125-76-88-10.speedtest.cn": "https://node-125-76-88-10.speedtest.cn:51090/upload",
-                    "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/upload",
-                    "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/upload",,
+                    "node-183-213-92-198.speedtest.cn": "https://node-183-213-92-198.speedtest.cn:51090/upload",
+                    "node-36-250-1-90.speedtest.cn": "https://node-36-250-1-90.speedtest.cn:51090/upload",
+                    "node-124-160-78-98.speedtest.cn": "https://node-124-160-78-98.speedtest.cn:51090/upload",
                     "node-124-93-198-18.speedtest.cn": "https://node-124-93-198-18.speedtest.cn:51090/upload",
                     "node-218-26-162-114.speedtest.cn": "https://node-218-26-162-114.speedtest.cn:51090/upload",
                     "cuscspeed.169ol.com.prod.hosts.ooklaserver.net": "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload",
                     "node-221-10-136-162.speedtest.cn": "https://node-221-10-136-162.speedtest.cn:51090/upload",
                     "5g.shunicomtest.com.prod.hosts.ooklaserver.net": "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/upload",
+                    "beijing.unicomtest.com": "https://beijing.unicomtest.com:8080/upload",
                     "node-218-25-6-190.speedtest.cn": "https://node-218-25-6-190.speedtest.cn:51090/upload",
                     "server-24447.prod.hosts.ooklaserver.net": "https://server-24447.prod.hosts.ooklaserver.net:8080/upload",
                     "mobile.shunicomtest.com.prod.hosts.ooklaserver.net": "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "node-59-175-206-86.speedtest.cn": "https://node-59-175-206-86.speedtest.cn:51090/upload",
+                    "vipspeedtest8.wuhan.net.cn": "https://vipspeedtest8.wuhan.net.cn:8080/upload",
+                    "node-219-150-218-123.speedtest.cn": "https://node-219-150-218-123.speedtest.cn:51090/upload",
+                    "node-125-76-88-10.speedtest.cn": "https://node-125-76-88-10.speedtest.cn:51090/upload",
+                    "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/upload",
+                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/upload",
+                    "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/upload",
+                    "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/upload",
+                    "5gtest.shangdu.com": "http://5gtest.shangdu.com:8080/upload",
                 ]
                 let sorted = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
                     .sorted { $0.1 < $1.1 }
                 autoDownloadURLs = sorted.compactMap { mirrorURL[$0.0] }
                 let cf = "https://speed.cloudflare.com/__up"
-                autoUploadURLs = [cf, cf, cf] + sorted.prefix(8).compactMap { uploadURL[$0.0] }
+                autoUploadURLs = [cf, cf, cf] + sorted.prefix(10).compactMap { uploadURL[$0.0] }
             }
             guard best < .greatestFiniteMagnitude else {
                 throw URLError(.cannotConnectToHost)
