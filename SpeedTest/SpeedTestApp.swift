@@ -1582,7 +1582,7 @@ struct IPQueryView: View {
                 Section(header: Text(t(.phoneQueryTitle))) {
                     HStack {
                         TextField(t(.phoneInputHint), text: $phoneInput)
-                            .keyboardType(.numberPad)
+                            .keyboardType(.phonePad)
                             .autocorrectionDisabled()
                             .font(.system(.body, design: .monospaced))
                         Button(phoneQuerying ? t(.querying) : t(.query)) {
@@ -1661,6 +1661,38 @@ struct IPQueryView: View {
     // 手机归属地查询
     private func lookupPhone() async {
         let number = phoneInput.trimmingCharacters(in: .whitespaces)
+        // 国际号码：带 + 区号时识别国家
+        if number.hasPrefix("+") || number.hasPrefix("00") {
+            let digits = number.filter { $0.isNumber }
+            let body = number.hasPrefix("00") ? String(digits.dropFirst(2)) : digits
+            let codes: [(String, String, String)] = [
+                ("852", "中国香港", "Hong Kong"), ("853", "中国澳门", "Macau"),
+                ("886", "中国台湾", "Taiwan"), ("86", "中国", "China"),
+                ("1", "美国 / 加拿大", "USA / Canada"), ("44", "英国", "United Kingdom"),
+                ("81", "日本", "Japan"), ("82", "韩国", "South Korea"),
+                ("65", "新加坡", "Singapore"), ("60", "马来西亚", "Malaysia"),
+                ("66", "泰国", "Thailand"), ("84", "越南", "Vietnam"),
+                ("63", "菲律宾", "Philippines"), ("62", "印度尼西亚", "Indonesia"),
+                ("91", "印度", "India"), ("61", "澳大利亚", "Australia"),
+                ("64", "新西兰", "New Zealand"), ("49", "德国", "Germany"),
+                ("33", "法国", "France"), ("39", "意大利", "Italy"),
+                ("34", "西班牙", "Spain"), ("31", "荷兰", "Netherlands"),
+                ("41", "瑞士", "Switzerland"), ("46", "瑞典", "Sweden"),
+                ("7", "俄罗斯", "Russia"), ("971", "阿联酋", "UAE"),
+                ("966", "沙特阿拉伯", "Saudi Arabia"), ("90", "土耳其", "Turkey"),
+                ("55", "巴西", "Brazil"), ("52", "墨西哥", "Mexico"),
+            ]
+            if let hit = codes.sorted(by: { $0.0.count > $1.0.count })
+                .first(where: { body.hasPrefix($0.0) }) {
+                phoneFailed = false
+                phoneResult = [(t(.phoneNumber), number),
+                               (t(.phoneLocation), lang.lang == .zh ? hit.1 : hit.2)]
+                return
+            }
+            phoneFailed = true
+            phoneResult = []
+            return
+        }
         guard number.count >= 7,
               let url = URL(string: "https://cx.shouji.360.cn/phonearea.php?number=\(number)") else {
             phoneFailed = true
