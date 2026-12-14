@@ -2190,6 +2190,19 @@ struct IPQueryView: View {
     }
 }
 
+
+// 液体玻璃：iOS 26 用系统 glassEffect，低版本用毛玻璃代替
+extension View {
+    @ViewBuilder
+    func liquidGlass(corner: CGFloat = 16) -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: corner))
+        } else {
+            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
+        }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
     @StateObject private var info = NetworkInfo()
@@ -2250,7 +2263,13 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(
+                LinearGradient(colors: [Color.purple.opacity(0.18),
+                                        Color.blue.opacity(0.14),
+                                        Color(.systemGroupedBackground)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .ignoresSafeArea()
+            )
             .navigationTitle(t(.title))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -2374,7 +2393,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 20))
+                    .liquidGlass(corner: 20)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                 }
             }
@@ -2467,7 +2486,7 @@ struct ContentView: View {
             infoRow("antenna.radiowaves.left.and.right", t(.isp), info.isp)
         }
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .liquidGlass(corner: 16)
     }
 
     private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
@@ -2521,13 +2540,13 @@ struct ContentView: View {
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(Color(.systemGray5), in: Capsule())
+                .liquidGlass(corner: 999)
             }
             .disabled(engine.isRunning)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .liquidGlass(corner: 16)
     }
 
     // 四项指标
@@ -2553,7 +2572,7 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .liquidGlass(corner: 14)
     }
 
     // 开始按钮
@@ -2641,7 +2660,7 @@ struct ContentView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .liquidGlass(corner: 16)
     }
 
     // 历史对比：最高 / 最低 / 平均 + 稳定性
