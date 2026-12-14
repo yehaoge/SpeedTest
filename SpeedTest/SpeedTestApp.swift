@@ -2369,7 +2369,8 @@ struct ContentView: View {
         .overlay {
             if showNodePicker {
                 ZStack {
-                    Color.black.opacity(0.16)
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
                         .ignoresSafeArea()
                         .onTapGesture {
                             withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
