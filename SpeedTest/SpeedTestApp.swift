@@ -1823,8 +1823,8 @@ struct NeedleShape: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         p.closeSubpath()
         return p
     }
@@ -1858,18 +1858,17 @@ struct GaugeView: View {
             // 指针
             NeedleShape()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 24, height: 164)
-                .offset(y: -28)
+                .frame(width: 26, height: 92)
+                .offset(y: -34)
                 .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
                 .animation(.easeOut(duration: 0.3), value: fraction)
             Circle()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 28, height: 28)
-                .offset(y: -28)
+                .frame(width: 30, height: 30)
 
             VStack(spacing: 2) {
                 Text(formatSpeed(value))
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text(unit)
                     .font(.headline)
@@ -1879,7 +1878,7 @@ struct GaugeView: View {
                     .foregroundStyle(color)
                     .padding(.top, 4)
             }
-            .offset(y: 74)
+            .offset(y: 88)
         }
         .frame(width: 250, height: 250)
     }
@@ -2044,7 +2043,7 @@ struct IPQueryView: View {
                 .padding()
             }
             .background(
-                Color.white.ignoresSafeArea()
+                Rectangle().fill(.ultraThinMaterial).overlay(Color.white.opacity(0.35)).ignoresSafeArea()
             )
             .navigationTitle(t(.ipQueryTitle))
             .navigationBarTitleDisplayMode(.inline)
