@@ -1818,6 +1818,17 @@ final class NetworkInfo: ObservableObject {
 
 // MARK: - 仪表盘
 
+struct NeedleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
 struct GaugeView: View {
     let value: Double
     let unit: String
@@ -1843,6 +1854,17 @@ struct GaugeView: View {
                 .rotationEffect(.degrees(135))
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
+            // 指针
+            NeedleShape()
+                .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
+                .frame(width: 26, height: 92)
+                .offset(y: -34)
+                .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
+                .animation(.easeOut(duration: 0.3), value: fraction)
+            Circle()
+                .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
+                .frame(width: 30, height: 30)
+
             VStack(spacing: 2) {
                 Text(formatSpeed(value))
                     .font(.system(size: 54, weight: .bold, design: .rounded))
@@ -1855,6 +1877,7 @@ struct GaugeView: View {
                     .foregroundStyle(color)
                     .padding(.top, 4)
             }
+            .offset(y: 56)
         }
         .frame(width: 250, height: 250)
     }
