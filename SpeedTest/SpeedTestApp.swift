@@ -1955,7 +1955,7 @@ struct TrendChart: View {
 struct FrostedSheetBackground: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 16.4, *) {
-            content.presentationBackground(.ultraThinMaterial)
+            content.presentationBackground(Color.clear)
         } else {
             content
         }
@@ -2052,7 +2052,7 @@ struct IPQueryView: View {
                 .padding()
             }
             .background(
-                Rectangle().fill(.ultraThinMaterial).overlay(Color.white.opacity(0.35)).ignoresSafeArea()
+                Color.clear.ignoresSafeArea()
             )
             .modifier(FrostedSheetBackground())
             .navigationTitle(t(.ipQueryTitle))
@@ -2467,7 +2467,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(Color.white.opacity(0.92),
+                    .background(Color.white.opacity(0.25),
                                 in: RoundedRectangle(cornerRadius: 20))
                     .liquidGlass(corner: 20)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
