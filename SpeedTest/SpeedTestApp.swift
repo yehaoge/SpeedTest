@@ -1823,8 +1823,8 @@ struct NeedleShape: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
         p.closeSubpath()
         return p
     }
@@ -1858,13 +1858,14 @@ struct GaugeView: View {
             // 指针
             NeedleShape()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 26, height: 92)
-                .offset(y: -34)
+                .frame(width: 24, height: 164)
+                .offset(y: -28)
                 .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
                 .animation(.easeOut(duration: 0.3), value: fraction)
             Circle()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 30, height: 30)
+                .frame(width: 28, height: 28)
+                .offset(y: -28)
 
             VStack(spacing: 2) {
                 Text(formatSpeed(value))
@@ -2245,7 +2246,7 @@ extension View {
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.tint(.white.opacity(0.35)),
+            self.glassEffect(.regular.tint(.white.opacity(0.55)),
                              in: RoundedRectangle(cornerRadius: corner))
                 .overlay(
                     RoundedRectangle(cornerRadius: corner)
