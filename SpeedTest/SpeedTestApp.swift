@@ -1950,8 +1950,9 @@ struct IPQueryView: View {
 
     var body: some View {
         NavigationView {
-            Form {
-                Section(header: Text(t(.ipSectionTitle))) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(t(.ipSectionTitle)).font(.subheadline).foregroundStyle(.secondary)
                     HStack {
                         TextField(t(.ipInputHint), text: $input)
                             .keyboardType(.numbersAndPunctuation)
@@ -1963,26 +1964,27 @@ struct IPQueryView: View {
                         }
                         .disabled(querying || input.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                }
-                if failed {
-                    Section {
+                    .padding()
+                    .liquidGlass(corner: 16)
+                    if failed {
                         Text(t(.queryFailed)).foregroundStyle(.red)
                     }
-                }
-                if !result.isEmpty {
-                    Section {
-                        ForEach(result.indices, id: \.self) { i in
-                            HStack {
-                                Text(result[i].0).foregroundStyle(.secondary)
-                                Spacer()
-                                Text(result[i].1)
-                                    .multilineTextAlignment(.trailing)
-                                    .textSelection(.enabled)
+                    if !result.isEmpty {
+                        VStack(spacing: 12) {
+                            ForEach(result.indices, id: \.self) { i in
+                                HStack {
+                                    Text(result[i].0).foregroundStyle(.secondary)
+                                    Spacer()
+                                    Text(result[i].1)
+                                        .multilineTextAlignment(.trailing)
+                                        .textSelection(.enabled)
+                                }
                             }
                         }
+                        .padding()
+                        .liquidGlass(corner: 16)
                     }
-                }
-                Section(header: Text(t(.phoneQueryTitle))) {
+                    Text(t(.phoneQueryTitle)).font(.subheadline).foregroundStyle(.secondary)
                     HStack {
                         TextField(t(.phoneInputHint), text: $phoneInput)
                             .keyboardType(.phonePad)
@@ -1993,32 +1995,31 @@ struct IPQueryView: View {
                         }
                         .disabled(phoneQuerying || phoneInput.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                }
-                if phoneFailed {
-                    Section {
+                    .padding()
+                    .liquidGlass(corner: 16)
+                    if phoneFailed {
                         Text(t(.phoneFailed)).foregroundStyle(.red)
                     }
-                }
-                if !phoneResult.isEmpty {
-                    Section {
-                        ForEach(phoneResult.indices, id: \.self) { i in
-                            HStack {
-                                Text(phoneResult[i].0).foregroundStyle(.secondary)
-                                Spacer()
-                                Text(phoneResult[i].1)
-                                    .multilineTextAlignment(.trailing)
-                                    .textSelection(.enabled)
+                    if !phoneResult.isEmpty {
+                        VStack(spacing: 12) {
+                            ForEach(phoneResult.indices, id: \.self) { i in
+                                HStack {
+                                    Text(phoneResult[i].0).foregroundStyle(.secondary)
+                                    Spacer()
+                                    Text(phoneResult[i].1)
+                                        .multilineTextAlignment(.trailing)
+                                        .textSelection(.enabled)
+                                }
                             }
                         }
+                        .padding()
+                        .liquidGlass(corner: 16)
                     }
                 }
+                .padding()
             }
             .background(
-                LinearGradient(colors: [Color.purple.opacity(0.22),
-                                        Color.blue.opacity(0.18),
-                                        Color.cyan.opacity(0.16)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .ignoresSafeArea()
+                Color.white.ignoresSafeArea()
             )
             .navigationTitle(t(.ipQueryTitle))
             .navigationBarTitleDisplayMode(.inline)
