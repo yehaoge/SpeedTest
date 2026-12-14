@@ -34,8 +34,9 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 }
 
 enum K: Hashable {
-    case title, connection, localIP, publicIP, publicIPv6, regionNode, cellularTech
+    case title, connection, localIP, subnetMask, publicIP, publicIPv6, regionNode, cellularTech
     case ipLocation, ipQueryTitle, ipInputHint, query, querying, queryFailed, isp, asn
+    case phoneQueryTitle, phoneInputHint, phoneLocation, phoneFailed, phoneNumber
     case connChecking, connNone, connWifi, connCellular, connWired, connOther
     case phaseIdle, phasePing, phaseDownload, phaseUpload, phaseDone
     case download, upload, latency, jitter
@@ -95,11 +96,17 @@ final class LanguageManager: ObservableObject {
         .title: ("网络测速", "Speed Test"),
         .connection: ("连接方式", "Connection"),
         .localIP: ("局域网 IP", "Local IP"),
+        .subnetMask: ("子网掩码", "Subnet Mask"),
         .publicIP: ("公网 IPv4", "Public IPv4"),
         .publicIPv6: ("公网 IPv6", "Public IPv6"),
         .regionNode: ("出口地区 / 节点", "Region / Server"),
         .ipLocation: ("IP 归属地", "IP Location"),
-        .ipQueryTitle: ("IP 归属地查询", "IP Lookup"),
+        .ipQueryTitle: ("IP 和手机号码归属地查询", "IP & Phone Lookup"),
+        .phoneQueryTitle: ("手机归属地查询", "Phone Lookup"),
+        .phoneInputHint: ("输入手机号码", "Enter a phone number"),
+        .phoneLocation: ("手机归属地", "Phone Location"),
+        .phoneFailed: ("查询失败，检查号码是否正确", "Lookup failed, check the number"),
+        .phoneNumber: ("手机号码", "Phone Number"),
         .ipInputHint: ("输入 IP 地址", "Enter an IP address"),
         .query: ("查询", "Look Up"),
         .querying: ("查询中…", "Looking up…"),
@@ -123,7 +130,7 @@ final class LanguageManager: ObservableObject {
         .nodeTelecom: ("国内节点 · 中国电信", "China Telecom"),
         .nodeGlobal: ("全球节点 · 自动", "Global · Auto"),
         .nodeGlobalCloudflare: ("全球节点 · Cloudflare", "Global · Cloudflare"),
-        .nodeGlobalTokyo: ("全球节点 · 东京", "Global · Tokyo"),
+        .nodeGlobalTokyo: ("全球节点 · 日本", "Global · Japan"),
         .nodeGlobalSeoul: ("全球节点 · 韩国", "Global · Korea"),
         .nodeGlobalSingapore: ("全球节点 · 新加坡", "Global · Singapore"),
         .nodeGlobalSydney: ("全球节点 · 澳大利亚", "Global · Australia"),
@@ -176,13 +183,13 @@ final class LanguageManager: ObservableObject {
         .done: ("完成", "Done"),
         .versionLabel: ("版本", "Version"),
         .aboutFeatures: (
-            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、东京、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
-            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Tokyo, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
+            "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、子网掩码、公网 IPv4 / IPv6、出口地区\n• IP 归属地：自动显示归属地与运营商，点一下可查询任意 IP\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
+            "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit region\n• IP location: your location and ISP shown automatically; tap to look up any IP\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
         ),
         .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
         .aboutNote: (
-            "国内下载走华为云、清华、南大、浙大四镜像并行，上传走全球节点；全球下载多线路并行、双线路备份、失败自动切换，上传多路并行，延迟用 TCP 握手测最快线路并去掉尖峰，数字又快又稳。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
-            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors in parallel, uploads use the global server; Global downloads run over many routes in parallel with dual-route backup and automatic failover; uploads run many streams in parallel; ping uses the fastest TCP-handshake route with spikes trimmed, for fast and stable numbers. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
+            "国内下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行、优先最快路线，上传走三网节点加 Cloudflare 全球线路兜底；全球下载多线路并行、双线路备份、失败自动切换，上传多路并行，延迟用 TCP 握手测最快线路并去掉尖峰，数字又快又稳。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
+            "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors plus carrier nodes across regions in parallel, preferring the fastest route; uploads use carrier nodes with a Cloudflare global fallback; Global downloads run over many routes in parallel with dual-route backup and automatic failover; uploads run many streams in parallel; ping uses the fastest TCP-handshake route with spikes trimmed, for fast and stable numbers. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
         ),
     ]
 }
@@ -982,7 +989,12 @@ final class SpeedTestEngine: ObservableObject {
                 let sorted = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
                     .sorted { $0.1 < $1.1 }
-                autoDownloadURLs = sorted.compactMap { mirrorURL[$0.0] }
+                autoDownloadURLs = Array(sorted.compactMap { mirrorURL[$0.0] }.prefix(10))
+                // 出口是国外 IP（开代理）时国内节点可能连不上，加 Cloudflare 兜底
+                if node == .chinaAuto {
+                    autoDownloadURLs += ["https://speed.cloudflare.com/__down?bytes=25000000",
+                                         "https://speed.cloudflare.com/__down?bytes=25000000"]
+                }
                 let cf = "https://speed.cloudflare.com/__up"
                 autoUploadURLs = [cf, cf, cf] + sorted.prefix(10).compactMap { uploadURL[$0.0] }
             }
@@ -1224,6 +1236,7 @@ enum ConnectionType {
 final class NetworkInfo: ObservableObject {
     @Published var connection: ConnectionType = .checking
     @Published var localIP = "—"
+    @Published var subnetMask = "—"
     @Published var publicIP = "—"
     @Published var ipv6 = "—"
     @Published var region = "—"
@@ -1251,6 +1264,7 @@ final class NetworkInfo: ObservableObject {
                     self.connection = .other
                 }
                 self.localIP = Self.wifiIPAddress() ?? "—"
+                self.subnetMask = Self.wifiSubnetMask() ?? "—"
                 self.cellularTech = Self.currentCellularTech()
             }
         }
@@ -1261,6 +1275,7 @@ final class NetworkInfo: ObservableObject {
         guard !isRefreshing else { return }
         isRefreshing = true
         localIP = Self.wifiIPAddress() ?? "—"
+        subnetMask = Self.wifiSubnetMask() ?? "—"
         cellularTech = Self.currentCellularTech()
         fetchPublicInfo()
     }
@@ -1372,6 +1387,25 @@ final class NetworkInfo: ObservableObject {
                   String(cString: ptr.pointee.ifa_name) == "en0" else { continue }
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
             getnameinfo(addr, socklen_t(addr.pointee.sa_len), &host, socklen_t(host.count),
+                        nil, 0, NI_NUMERICHOST)
+            return String(cString: host)
+        }
+        return nil
+    }
+
+    // 子网掩码（en0 = Wi-Fi）
+    static func wifiSubnetMask() -> String? {
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
+        defer { freeifaddrs(ifaddr) }
+
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            guard let addr = ptr.pointee.ifa_addr,
+                  addr.pointee.sa_family == UInt8(AF_INET),
+                  String(cString: ptr.pointee.ifa_name) == "en0",
+                  let mask = ptr.pointee.ifa_netmask else { continue }
+            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            getnameinfo(mask, socklen_t(mask.pointee.sa_len), &host, socklen_t(host.count),
                         nil, 0, NI_NUMERICHOST)
             return String(cString: host)
         }
@@ -1499,6 +1533,10 @@ struct IPQueryView: View {
     @State private var querying = false
     @State private var failed = false
     @State private var result: [(String, String)] = []
+    @State private var phoneInput = ""
+    @State private var phoneQuerying = false
+    @State private var phoneFailed = false
+    @State private var phoneResult: [(String, String)] = []
 
     init(lang: LanguageManager, initialIP: String) {
         self.lang = lang
@@ -1535,6 +1573,36 @@ struct IPQueryView: View {
                                 Text(result[i].0).foregroundStyle(.secondary)
                                 Spacer()
                                 Text(result[i].1)
+                                    .multilineTextAlignment(.trailing)
+                                    .textSelection(.enabled)
+                            }
+                        }
+                    }
+                }
+                Section(header: Text(t(.phoneQueryTitle))) {
+                    HStack {
+                        TextField(t(.phoneInputHint), text: $phoneInput)
+                            .keyboardType(.numberPad)
+                            .autocorrectionDisabled()
+                            .font(.system(.body, design: .monospaced))
+                        Button(phoneQuerying ? t(.querying) : t(.query)) {
+                            Task { await lookupPhone() }
+                        }
+                        .disabled(phoneQuerying || phoneInput.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                if phoneFailed {
+                    Section {
+                        Text(t(.phoneFailed)).foregroundStyle(.red)
+                    }
+                }
+                if !phoneResult.isEmpty {
+                    Section {
+                        ForEach(phoneResult.indices, id: \.self) { i in
+                            HStack {
+                                Text(phoneResult[i].0).foregroundStyle(.secondary)
+                                Spacer()
+                                Text(phoneResult[i].1)
                                     .multilineTextAlignment(.trailing)
                                     .textSelection(.enabled)
                             }
@@ -1588,6 +1656,42 @@ struct IPQueryView: View {
             }
         }
         result = rows
+    }
+
+    // 手机归属地查询
+    private func lookupPhone() async {
+        let number = phoneInput.trimmingCharacters(in: .whitespaces)
+        guard number.count >= 7,
+              let url = URL(string: "https://cx.shouji.360.cn/phonearea.php?number=\(number)") else {
+            phoneFailed = true
+            phoneResult = []
+            return
+        }
+        phoneQuerying = true
+        phoneFailed = false
+        defer { phoneQuerying = false }
+        guard let (data, _) = try? await URLSession.shared.data(from: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              (obj["code"] as? Int) == 0,
+              let d = obj["data"] as? [String: Any] else {
+            phoneFailed = true
+            phoneResult = []
+            return
+        }
+        var rows: [(String, String)] = [(t(.phoneNumber), number)]
+        let parts = [d["province"], d["city"]]
+            .compactMap { $0 as? String }
+            .filter { !$0.isEmpty }
+        if !parts.isEmpty { rows.append((t(.phoneLocation), parts.joined(separator: " · "))) }
+        if let sp = d["sp"] as? String, !sp.isEmpty {
+            rows.append((t(.isp), sp))
+        }
+        if rows.count == 1 {
+            phoneFailed = true
+            phoneResult = []
+            return
+        }
+        phoneResult = rows
     }
 }
 
@@ -1760,6 +1864,7 @@ struct ContentView: View {
             infoRow("wifi", t(.connection), t(info.connection.key))
             infoRow("network", t(.cellularTech), info.cellularTech)
             infoRow("house", t(.localIP), info.localIP)
+            infoRow("network", t(.subnetMask), info.subnetMask)
             infoRow("globe", t(.publicIP), info.publicIP)
             infoRow("network", t(.publicIPv6), info.ipv6)
             infoRow("mappin.and.ellipse", t(.regionNode), "\(info.region) / \(info.node)")
