@@ -1823,8 +1823,10 @@ struct NeedleShape: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY),
+                       control: CGPoint(x: rect.midX + rect.width * 0.18, y: rect.midY))
+        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
+                       control: CGPoint(x: rect.midX - rect.width * 0.18, y: rect.midY))
         p.closeSubpath()
         return p
     }
@@ -1858,8 +1860,8 @@ struct GaugeView: View {
             // 指针
             NeedleShape()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 26, height: 92)
-                .offset(y: -34)
+                .frame(width: 30, height: 100)
+                .offset(y: -38)
                 .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
                 .animation(.easeOut(duration: 0.3), value: fraction)
             Circle()
@@ -1953,6 +1955,16 @@ struct TrendChart: View {
 
 // MARK: - IP 归属地查询
 
+struct FrostedSheetBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) {
+            content.presentationBackground(.ultraThinMaterial)
+        } else {
+            content
+        }
+    }
+}
+
 struct IPQueryView: View {
     @ObservedObject var lang: LanguageManager
     @Environment(\.dismiss) private var dismiss
@@ -2045,6 +2057,7 @@ struct IPQueryView: View {
             .background(
                 Rectangle().fill(.ultraThinMaterial).overlay(Color.white.opacity(0.35)).ignoresSafeArea()
             )
+            .modifier(FrostedSheetBackground())
             .navigationTitle(t(.ipQueryTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
