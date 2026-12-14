@@ -2249,9 +2249,9 @@ extension View {
                              in: RoundedRectangle(cornerRadius: corner))
                 .overlay(
                     RoundedRectangle(cornerRadius: corner)
-                        .stroke(LinearGradient(colors: [.white.opacity(0.85),
-                                                        .white.opacity(0.15),
-                                                        .white.opacity(0.5)],
+                        .stroke(LinearGradient(colors: [Color(red: 0.82, green: 0.88, blue: 0.95).opacity(0.9),
+                                                        Color(red: 0.78, green: 0.85, blue: 0.93).opacity(0.35),
+                                                        Color(red: 0.85, green: 0.90, blue: 0.96).opacity(0.7)],
                                                startPoint: .topLeading,
                                                endPoint: .bottomTrailing),
                                 lineWidth: 1)
@@ -2323,7 +2323,7 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .background(Rectangle().fill(.ultraThinMaterial).overlay(Color.white.opacity(0.55)).ignoresSafeArea())
             .navigationTitle(t(.title))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
