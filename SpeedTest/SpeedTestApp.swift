@@ -2200,7 +2200,7 @@ struct PressEffect: ViewModifier {
             .scaleEffect(pressed ? 0.96 : 1)
             .brightness(pressed ? 0.06 : 0)
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: pressed)
-            .gesture(
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in pressed = true }
                     .onEnded { _ in pressed = false }
@@ -2212,7 +2212,7 @@ extension View {
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.tint(.white.opacity(0.12)),
+            self.glassEffect(.clear.tint(.white.opacity(0.08)),
                              in: RoundedRectangle(cornerRadius: corner))
                 .overlay(
                     RoundedRectangle(cornerRadius: corner)
@@ -2292,19 +2292,19 @@ struct ContentView: View {
             .background(
                 ZStack {
                     Color(.systemGroupedBackground)
-                    Circle().fill(Color.purple.opacity(0.35))
+                    Circle().fill(Color.purple.opacity(0.50))
                         .frame(width: 320, height: 320)
                         .blur(radius: 70)
                         .offset(x: -130, y: -320)
-                    Circle().fill(Color.blue.opacity(0.32))
+                    Circle().fill(Color.blue.opacity(0.46))
                         .frame(width: 340, height: 340)
                         .blur(radius: 75)
                         .offset(x: 140, y: -60)
-                    Circle().fill(Color.cyan.opacity(0.28))
+                    Circle().fill(Color.cyan.opacity(0.42))
                         .frame(width: 300, height: 300)
                         .blur(radius: 70)
                         .offset(x: -120, y: 300)
-                    Circle().fill(Color.pink.opacity(0.22))
+                    Circle().fill(Color.pink.opacity(0.36))
                         .frame(width: 280, height: 280)
                         .blur(radius: 70)
                         .offset(x: 150, y: 430)
