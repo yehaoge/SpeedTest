@@ -2013,6 +2013,14 @@ struct IPQueryView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(
+                LinearGradient(colors: [Color.purple.opacity(0.22),
+                                        Color.blue.opacity(0.18),
+                                        Color.cyan.opacity(0.16)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .ignoresSafeArea()
+            )
             .navigationTitle(t(.ipQueryTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -2200,11 +2208,12 @@ struct PressEffect: ViewModifier {
             .scaleEffect(pressed ? 0.96 : 1)
             .brightness(pressed ? 0.06 : 0)
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: pressed)
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in pressed = true }
-                    .onEnded { _ in pressed = false }
-            )
+            .onTapGesture {
+                pressed = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                    pressed = false
+                }
+            }
     }
 }
 
@@ -2261,7 +2270,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
                         .background(selection.wrappedValue == opt.0
-                                    ? Color(.systemBackground) : Color.clear,
+                                    ? Color.white.opacity(0.75) : Color.clear,
                                     in: RoundedRectangle(cornerRadius: 7))
                         .foregroundStyle(.primary)
                 }
@@ -2270,7 +2279,7 @@ struct ContentView: View {
         }
         .padding(2)
         .frame(width: 132)
-        .background(Color(.systemGray5), in: RoundedRectangle(cornerRadius: 9))
+        .liquidGlass(corner: 9)
     }
 
     var body: some View {
@@ -2493,11 +2502,16 @@ struct ContentView: View {
                         .padding()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(.secondarySystemGroupedBackground),
-                                in: RoundedRectangle(cornerRadius: 16))
+                    .liquidGlass(corner: 16)
                 }
                 .padding()
-            .background(Color(.systemGroupedBackground))
+            .background(
+                LinearGradient(colors: [Color.purple.opacity(0.22),
+                                        Color.blue.opacity(0.18),
+                                        Color.cyan.opacity(0.16)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .ignoresSafeArea()
+            )
             .navigationTitle(t(.about))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
