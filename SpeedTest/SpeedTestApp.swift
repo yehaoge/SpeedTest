@@ -2238,6 +2238,7 @@ struct ContentView: View {
     @State private var showAbout = false
     @State private var showIPQuery = false
     @State private var showNodePicker = false
+    @State private var animateBG = false
     @State private var nodeGroupChina = true
     @State private var nodePickerLevel = 0
 
@@ -2295,19 +2296,19 @@ struct ContentView: View {
                     Circle().fill(Color.purple.opacity(0.50))
                         .frame(width: 320, height: 320)
                         .blur(radius: 70)
-                        .offset(x: -130, y: -320)
+                        .offset(x: animateBG ? -70 : -130, y: animateBG ? -260 : -320)
                     Circle().fill(Color.blue.opacity(0.46))
                         .frame(width: 340, height: 340)
                         .blur(radius: 75)
-                        .offset(x: 140, y: -60)
+                        .offset(x: animateBG ? 80 : 140, y: animateBG ? 10 : -60)
                     Circle().fill(Color.cyan.opacity(0.42))
                         .frame(width: 300, height: 300)
                         .blur(radius: 70)
-                        .offset(x: -120, y: 300)
+                        .offset(x: animateBG ? -60 : -120, y: animateBG ? 240 : 300)
                     Circle().fill(Color.pink.opacity(0.36))
                         .frame(width: 280, height: 280)
                         .blur(radius: 70)
-                        .offset(x: 150, y: 430)
+                        .offset(x: animateBG ? 90 : 150, y: animateBG ? 370 : 430)
                 }
                 .ignoresSafeArea()
             )
@@ -2351,7 +2352,12 @@ struct ContentView: View {
         }
         .navigationViewStyle(.stack)
         .environment(\.locale, lang.locale)
-        .onAppear { info.refresh() }
+        .onAppear {
+            info.refresh()
+            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) {
+                animateBG = true
+            }
+        }
         .overlay {
             if showNodePicker {
                 ZStack {
