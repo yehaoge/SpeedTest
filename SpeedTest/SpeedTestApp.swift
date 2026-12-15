@@ -2166,6 +2166,14 @@ struct IPQueryView: View {
             rows.append((t(.ipLocation), parts.joined(separator: " · ")))
             if let isp = d["isp"] as? String, !isp.isEmpty, isp != "0" {
                 rows.append((t(.isp), isp))
+            } else if let (wData, _) = try? await URLSession.shared.data(from: url),
+                      let wObj = try? JSONSerialization.jsonObject(with: wData) as? [String: Any],
+                      let conn = wObj["connection"] as? [String: Any],
+                      let isp = (conn["isp"] as? String) ?? (conn["org"] as? String) {
+                rows.append((t(.isp), isp))
+                if let asn = conn["asn"] as? Int {
+                    rows.append((t(.asn), "AS\(asn)"))
+                }
             }
             result = rows
             return
