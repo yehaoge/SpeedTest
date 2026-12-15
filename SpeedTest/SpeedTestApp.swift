@@ -701,6 +701,9 @@ final class ByteCounter: @unchecked Sendable {
     private let lock = NSLock()
     private var _bytes: Int64 = 0
     private var _stopped = false
+    private var _packetSize = 1_000_000   // 包大小动态调节 1MB~25MB
+    var packetSize: Int { lock.lock(); defer { lock.unlock() }; return _packetSize }
+    func setPacketSize(_ n: Int) { lock.lock(); _packetSize = min(25_000_000, max(1_000_000, n)); lock.unlock() }
 
     func add(_ n: Int64) { lock.lock(); _bytes += n; lock.unlock() }
     var total: Int64 { lock.lock(); defer { lock.unlock() }; return _bytes }
@@ -736,6 +739,25 @@ final class DownloadDelegate: NSObject, URLSessionDataDelegate {
         }
     }
 
+    // 按当前包大小改请求：size/bytes 参数或 Range
+    func dynamicRequest(_ base: URLRequest) -> URLRequest {
+        var req = base
+        let size = counter.packetSize
+        if var url = req.url?.absoluteString {
+            for old in ["size=8000000", "size=1000000"] {
+                url = url.replacingOccurrences(of: old, with: "size=\(size)")
+            }
+            for old in ["bytes=8000000", "bytes=1000000"] {
+                url = url.replacingOccurrences(of: old, with: "bytes=\(size)")
+            }
+            req.url = URL(string: url)
+        }
+        if req.value(forHTTPHeaderField: "Range") != nil {
+            req.setValue("bytes=0-\(size - 1)", forHTTPHeaderField: "Range")
+        }
+        return req
+    }
+
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         counter.add(Int64(data.count))
     }
@@ -749,10 +771,10 @@ final class DownloadDelegate: NSObject, URLSessionDataDelegate {
             currentIndex = (currentIndex + 1) % requests.count
             DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 guard let self, !self.counter.stopped, self.shouldContinue() else { return }
-                session.dataTask(with: self.requests[self.currentIndex]).resume()
+                session.dataTask(with: self.dynamicRequest(self.requests[self.currentIndex])).resume()
             }
         } else {
-            session.dataTask(with: requests[currentIndex]).resume()
+            session.dataTask(with: dynamicRequest(requests[currentIndex])).resume()
         }
     }
 }
@@ -761,10 +783,18 @@ final class UploadDelegate: NSObject, URLSessionTaskDelegate {
     let counter: ByteCounter
     let request: URLRequest
     let payload: Data
+    private var payloadCache: [Int: Data] = [:]
     init(counter: ByteCounter, request: URLRequest, payload: Data) {
         self.counter = counter
         self.request = request
         self.payload = payload
+    }
+    func currentPayload() -> Data {
+        let size = counter.packetSize
+        if let cached = payloadCache[size] { return cached }
+        let data = Data(count: size)
+        payloadCache = [size: data]
+        return data
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
@@ -774,7 +804,7 @@ final class UploadDelegate: NSObject, URLSessionTaskDelegate {
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if error == nil && !counter.stopped {
-            session.uploadTask(with: request, from: payload).resume()
+            session.uploadTask(with: request, from: currentPayload()).resume()
         }
     }
 }
@@ -1134,17 +1164,20 @@ final class SpeedTestEngine: ObservableObject {
             }
             var bestHost = hosts[0]
             var best = Double.greatestFiniteMagnitude
-            // 所有候选线路并行探测，每条探两次取最快
+            // 所有候选线路并行探测，每条探三次取平均，失败加罚，选最快最稳的
             let probed = await withTaskGroup(of: (String, Double).self) { group in
                 for host in hosts {
                     group.addTask {
-                        var hostBest = Double.greatestFiniteMagnitude
-                        for _ in 0..<2 {
+                        var total = 0.0
+                        var ok = 0
+                        for _ in 0..<3 {
                             if let ms = await self.tcpPing(host: host) {
-                                hostBest = min(hostBest, ms)
+                                total += ms
+                                ok += 1
                             }
                         }
-                        return (host, hostBest)
+                        if ok == 0 { return (host, Double.greatestFiniteMagnitude) }
+                        return (host, total / Double(ok) + Double(3 - ok) * 100)
                     }
                 }
                 var results: [(String, Double)] = []
@@ -1220,8 +1253,13 @@ final class SpeedTestEngine: ObservableObject {
                 autoUploadURLs = [cfUp, cfUp] + ranked.prefix(8).compactMap { routeUpload[$0.0] }
             }
             // 日本节点：下载、上传都按延迟从快到慢排，最快的分到更多连接
-            if node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK {
+            if node == .globalHongKong || node == .globalTaiwan || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK {
                 let jpDownload: [String: String] = [
+                    "speedtest.hkg12.hk.leaseweb.net": "http://speedtest.hkg12.hk.leaseweb.net/100mb.bin",
+                    "lg.tw.psychz.net": "https://lg.tw.psychz.net/200MB.test",
+                    "tpv3-1.speedtest.idv.tw": "https://tpv3-1.speedtest.idv.tw:8080/download?size=8000000",
+                    "tp1.chtm.hinet.net": "https://tp1.chtm.hinet.net:8080/download?size=8000000",
+                    "spt1.seed.net.tw": "https://spt1.seed.net.tw:8080/download?size=8000000",
                     "lon-gb-ping.vultr.com": "https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.lon1.uk.leaseweb.net": "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
                     "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=8000000",
@@ -1304,6 +1342,9 @@ final class SpeedTestEngine: ObservableObject {
                     "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=8000000",
                 ]
                 let jpUpload: [String: String] = [
+                    "tpv3-1.speedtest.idv.tw": "https://tpv3-1.speedtest.idv.tw:8080/upload",
+                    "tp1.chtm.hinet.net": "https://tp1.chtm.hinet.net:8080/upload",
+                    "spt1.seed.net.tw": "https://spt1.seed.net.tw:8080/upload",
                     "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/upload",
                     "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/upload",
                     "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/upload",
@@ -1561,8 +1602,8 @@ final class SpeedTestEngine: ObservableObject {
         // 多个独立 Session = 多条 TCP 连接，避免 HTTP/2 单连接在高延迟下跑不满
         var sessions: [URLSession] = []
         if isUpload {
-            let payload = Data(count: 8_000_000)
-            let upURLs = ((node.isChina || node == .cloudflare || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoUploadURLs.isEmpty)
+            let payload = Data(count: 1_000_000)
+            let upURLs = ((node.isChina || node == .cloudflare || node == .globalHongKong || node == .globalTaiwan || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoUploadURLs.isEmpty)
                 ? autoUploadURLs : node.uploadURLs
             for i in 0..<max(15, upURLs.count * 2) {
                 var req = URLRequest(url: URL(string: upURLs[i % upURLs.count])!)
@@ -1576,15 +1617,16 @@ final class SpeedTestEngine: ObservableObject {
         } else {
             // 全球十四条线路并行 36 路；国内保持 20 路
             let sessionCount = node.isChina ? 12 : 18
-            let urls = ((node == .cloudflare || node.isChina || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoDownloadURLs.isEmpty)
+            let urls = ((node == .cloudflare || node.isChina || node == .globalHongKong || node == .globalTaiwan || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoDownloadURLs.isEmpty)
                 ? autoDownloadURLs : node.downloadURLs
             let requests = urls.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"
-                var req = URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
-                // 固定 8 MB/请求：Ookla/Cloudflare 已用 size/bytes=8000000，
-                // 100MB 静态文件和国内镜像 ISO 用 Range 只取前 8 MB，完了自动续下一包
+                // 包大小动态调节 1MB~25MB：先从 1MB 开始，随速度变大
+                let startURL = baseURL.replacingOccurrences(of: "size=8000000", with: "size=1000000")
+                    .replacingOccurrences(of: "bytes=8000000", with: "bytes=1000000")
+                var req = URLRequest(url: URL(string: "\(startURL)\(sep)r=\(UUID().uuidString)")!)
                 if !baseURL.contains("size=8000000") && !baseURL.contains("bytes=8000000") {
-                    req.setValue("bytes=0-7999999", forHTTPHeaderField: "Range")
+                    req.setValue("bytes=0-999999", forHTTPHeaderField: "Range")
                 }
                 return req
             }
@@ -1619,6 +1661,8 @@ final class SpeedTestEngine: ObservableObject {
             if dt > 0 {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
                 smooth = smooth * 0.85 + inst * 0.15
+                // 包大小随速度动态调节：慢时 1MB，快时最高 25MB
+                counter.setPacketSize(Int(min(25.0, max(1.0, smooth / 40.0)) * 1_000_000))
                 liveSpeed = smooth
                 speedHistory.append(smooth)
                 if warmed { samples.append(inst) }
@@ -2579,7 +2623,7 @@ struct ContentView: View {
             if showNodePicker {
                 ZStack {
                     Rectangle()
-                        .fill(Color.white.opacity(0.9))
+                        .fill(Color.white.opacity(0.001))
                         .ignoresSafeArea()
                         .onTapGesture {
                             withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
@@ -2662,8 +2706,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.25)))
-                    .liquidGlass(corner: 20)
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
                 }
