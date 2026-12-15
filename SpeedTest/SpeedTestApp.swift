@@ -1892,7 +1892,7 @@ struct GaugeView: View {
                 let tick = tickLabels[idx]
                 let frac = Double(idx) / Double(tickLabels.count - 1)
                 let angle = (-135 + 270 * frac) * Double.pi / 180
-                Text("\(tick)")
+                Text(String(tick))
                     .font(.system(size: 11, weight: .medium, design: .rounded))
                     .foregroundColor(Color.secondary)
                     .offset(x: 92 * sin(angle), y: -92 * cos(angle))
@@ -2278,12 +2278,12 @@ struct IPQueryView: View {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-                    self.background(Color(red: 0.95, green: 0.95, blue: 0.97), in: RoundedRectangle(cornerRadius: corner))
+                    self.background(RoundedRectangle(cornerRadius: corner).fill(Color(red: 0.95, green: 0.95, blue: 0.97)))
     }
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
-                    self.background(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.85), in: RoundedRectangle(cornerRadius: corner))
+                    self.background(RoundedRectangle(cornerRadius: corner).fill(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.85)))
     }
 }
 
@@ -2296,7 +2296,6 @@ struct ContentView: View {
     @State private var showAbout = false
     @State private var showIPQuery = false
     @State private var showNodePicker = false
-    @State private var animateBG = false
     @State private var nodeGroupChina = true
     @State private var nodePickerLevel = 0
 
@@ -2318,9 +2317,8 @@ struct ContentView: View {
                         .font(.caption.weight(selection.wrappedValue == opt.0 ? .semibold : .regular))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
-                        .background(selection.wrappedValue == opt.0
-                                    ? Color.white.opacity(0.75) : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 7))
+                        .background(RoundedRectangle(cornerRadius: 7).fill(selection.wrappedValue == opt.0
+                                    ? Color.white.opacity(0.75) : Color.clear))
                         .foregroundColor(Color.primary)
                 }
                 .buttonStyle(.plain)
@@ -2391,9 +2389,6 @@ struct ContentView: View {
         .environment(\.locale, lang.locale)
         .onAppear {
             info.refresh()
-            withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) {
-                animateBG = true
-            }
         }
         .overlay {
             if showNodePicker {
@@ -2482,8 +2477,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(Color.white.opacity(0.25),
-                                in: RoundedRectangle(cornerRadius: 20))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.25)))
                     .liquidGlass(corner: 20)
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
