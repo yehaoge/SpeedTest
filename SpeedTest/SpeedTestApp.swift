@@ -2297,33 +2297,12 @@ struct PressEffect: ViewModifier {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-        if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.tint(.white.opacity(0.55)),
-                             in: RoundedRectangle(cornerRadius: corner))
-                .overlay(RoundedRectangle(cornerRadius: corner)
-                    .stroke(Color.gray.opacity(0.25), lineWidth: 1))
-        } else {
-            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
-        }
+                    self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
     }
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
-        if #available(iOS 26.0, *) {
-            self.glassEffect(.regular.tint(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.55)),
-                             in: RoundedRectangle(cornerRadius: corner))
-                .overlay(
-                    RoundedRectangle(cornerRadius: corner)
-                        .stroke(LinearGradient(colors: [Color(red: 0.82, green: 0.88, blue: 0.95).opacity(0.9),
-                                                        Color(red: 0.78, green: 0.85, blue: 0.93).opacity(0.35),
-                                                        Color(red: 0.85, green: 0.90, blue: 0.96).opacity(0.7)],
-                                               startPoint: .topLeading,
-                                               endPoint: .bottomTrailing),
-                                lineWidth: 1)
-                )
-        } else {
-            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
-        }
+                    self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
     }
 }
 
