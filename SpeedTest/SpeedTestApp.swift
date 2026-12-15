@@ -1776,91 +1776,119 @@ final class NetworkInfo: ObservableObject {
         return try? await URLSession.shared.data(for: req).0
     }
 
-    // 公网 IP：Cloudflare trace、ipwho.is、ipify 三路并行，谁先回来用谁
+    // 公网 IP：多路并行，谁先回来先显示，不等最慢的
     func fetchPublicInfo() {
+        // 先显示上次缓存，进软件立刻有数
+        let d = UserDefaults.standard
+        if publicIP == "—", let v = d.string(forKey: "cache.ip") { publicIP = v }
+        if location == "—", let v = d.string(forKey: "cache.loc") { location = v }
+        if isp == "—", let v = d.string(forKey: "cache.isp") { isp = v }
+        if region == "—", let v = d.string(forKey: "cache.region") { region = v }
+        if node == "—", let v = d.string(forKey: "cache.node") { node = v }
+        if ipv6 == "—", let v = d.string(forKey: "cache.ipv6") { ipv6 = v }
         Task {
-            let start = Date()
-            async let traceData = Self.fetchData("https://www.cloudflare.com/cdn-cgi/trace")
-            async let whoData = Self.fetchData("https://ipwho.is/?lang=zh-CN")
-            async let whoEnData = Self.fetchData("https://ipwho.is/")
-            async let v6Data = Self.fetchData("https://api6.ipify.org?format=json", timeout: 6)
-            async let v4Data = Self.fetchData("https://api.ipify.org?format=json", timeout: 6)
-
-            var dict: [String: String] = [:]
-            if let data = await traceData,
+            if let data = await Self.fetchData("https://www.cloudflare.com/cdn-cgi/trace", timeout: 4),
                let text = String(data: data, encoding: .utf8) {
+                var dict: [String: String] = [:]
                 for line in text.split(separator: "\n") {
                     let kv = line.split(separator: "=", maxSplits: 1)
                     if kv.count == 2 { dict[String(kv[0])] = String(kv[1]) }
                 }
-            }
-            // ipwho.is 不带 IP 时查的是本机出口，同时给归属地和运营商
-            var loc = "—"
-            var ispName = "—"
-            var locEn = "—"
-            var ispEnName = "—"
-            var whoIP: String? = nil
-            var whoCountry: String? = nil
-            if let data = await whoData,
-               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               (obj["success"] as? Bool) == true {
-                if let ip = obj["ip"] as? String, ip.contains(".") { whoIP = ip }
-                whoCountry = obj["country_code"] as? String
-                let parts = [obj["country"], obj["region"], obj["city"]]
-                    .compactMap { $0 as? String }
-                    .filter { !$0.isEmpty }
-                if !parts.isEmpty { loc = parts.joined(separator: " · ") }
-                if let conn = obj["connection"] as? [String: Any] {
-                    ispName = (conn["isp"] as? String) ?? (conn["org"] as? String) ?? "—"
+                await MainActor.run {
+                    if let ip = dict["ip"] { self.publicIP = ip; d.set(ip, forKey: "cache.ip") }
+                    if let loc = dict["loc"] { self.region = loc; self.countryCode = loc; d.set(loc, forKey: "cache.region") }
+                    if let colo = dict["colo"] { self.node = colo; d.set(colo, forKey: "cache.node") }
+                    self.isRefreshing = false
                 }
-                locEn = loc
-                ispEnName = ispName
+                if let ip = dict["ip"] { await self.fetchChinaLocation(ip) }
             }
-            if let data = await whoEnData,
+        }
+        Task {
+            if let data = await Self.fetchData("https://ipwho.is/?lang=zh-CN", timeout: 4),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                (obj["success"] as? Bool) == true {
                 let parts = [obj["country"], obj["region"], obj["city"]]
                     .compactMap { $0 as? String }.filter { !$0.isEmpty }
-                if !parts.isEmpty { locEn = parts.joined(separator: " · ") }
+                var ispName: String? = nil
                 if let conn = obj["connection"] as? [String: Any] {
-                    ispEnName = (conn["isp"] as? String) ?? (conn["org"] as? String) ?? ispEnName
+                    ispName = (conn["isp"] as? String) ?? (conn["org"] as? String)
+                }
+                await MainActor.run {
+                    if self.publicIP == "—", let ip = obj["ip"] as? String, ip.contains(".") {
+                        self.publicIP = ip; d.set(ip, forKey: "cache.ip")
+                    }
+                    if self.countryCode.isEmpty, let cc = obj["country_code"] as? String {
+                        self.countryCode = cc; self.region = cc
+                    }
+                    if !parts.isEmpty {
+                        self.location = parts.joined(separator: " · ")
+                        d.set(self.location, forKey: "cache.loc")
+                    }
+                    if let ispName { self.isp = ispName; d.set(ispName, forKey: "cache.isp") }
+                    self.isRefreshing = false
+                }
+                if let ip = obj["ip"] as? String, ip.contains(".") {
+                    await self.fetchChinaLocation(ip)
                 }
             }
-            var v4Fallback: String? = nil
-            if let data = await v4Data,
-               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String] {
-                v4Fallback = obj["ip"]
+        }
+        Task {
+            if let data = await Self.fetchData("https://ipwho.is/", timeout: 4),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               (obj["success"] as? Bool) == true {
+                let parts = [obj["country"], obj["region"], obj["city"]]
+                    .compactMap { $0 as? String }.filter { !$0.isEmpty }
+                var ispName: String? = nil
+                if let conn = obj["connection"] as? [String: Any] {
+                    ispName = (conn["isp"] as? String) ?? (conn["org"] as? String)
+                }
+                await MainActor.run {
+                    if !parts.isEmpty { self.locationEn = parts.joined(separator: " · ") }
+                    if let ispName { self.ispEn = ispName }
+                }
             }
-            var v6 = "—"
-            if let data = await v6Data,
+        }
+        Task {
+            if let data = await Self.fetchData("https://api.ipify.org?format=json", timeout: 4),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+               let ip = obj["ip"] {
+                await MainActor.run {
+                    if self.publicIP == "—" { self.publicIP = ip; d.set(ip, forKey: "cache.ip") }
+                    self.isRefreshing = false
+                }
+            }
+        }
+        Task {
+            if let data = await Self.fetchData("https://api6.ipify.org?format=json", timeout: 4),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String],
                let ip = obj["ip"], ip.contains(":") {
-                v6 = ip
+                await MainActor.run { self.ipv6 = ip; d.set(ip, forKey: "cache.ipv6") }
             }
-            // 主界面归属地也用中国 ip2region 库
-            let finalIP = dict["ip"] ?? whoIP ?? v4Fallback
-            if let finalIP,
-               let cnData = await Self.fetchData("https://ip.eycit.com/api?ip=\(finalIP)"),
-               let cnObj = try? JSONSerialization.jsonObject(with: cnData) as? [String: Any],
-               let d = cnObj["data"] as? [String: Any],
-               let country = d["country"] as? String, country == "中国" {
-                let parts = [d["country"], d["province"], d["city"]]
-                    .compactMap { $0 as? String }
-                    .filter { !$0.isEmpty && $0 != "0" }
-                if !parts.isEmpty { loc = parts.joined(separator: " · ") }
-                if let isp = d["isp"] as? String, !isp.isEmpty, isp != "0" { ispName = isp }
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            await MainActor.run { self.isRefreshing = false }
+        }
+    }
+
+    // 主界面归属地用中国 ip2region 库（只覆盖中国 IP）
+    func fetchChinaLocation(_ ip: String) async {
+        guard let data = await Self.fetchData("https://ip.eycit.com/api?ip=\(ip)", timeout: 4),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let dd = obj["data"] as? [String: Any],
+              let country = dd["country"] as? String, country == "中国" else { return }
+        let parts = [dd["country"], dd["province"], dd["city"]]
+            .compactMap { $0 as? String }
+            .filter { !$0.isEmpty && $0 != "0" }
+        let ispName = dd["isp"] as? String
+        await MainActor.run {
+            if !parts.isEmpty {
+                self.location = parts.joined(separator: " · ")
+                UserDefaults.standard.set(self.location, forKey: "cache.loc")
             }
-            await MainActor.run {
-                self.publicIP = dict["ip"] ?? whoIP ?? v4Fallback ?? "—"
-                self.region = dict["loc"] ?? whoCountry ?? "—"
-                self.node = dict["colo"] ?? "—"
-                self.ipv6 = v6
-                self.location = loc
-                self.countryCode = dict["loc"] ?? whoCountry ?? ""
+            if let ispName, !ispName.isEmpty, ispName != "0" {
                 self.isp = ispName
-                self.locationEn = locEn
-                self.ispEn = ispEnName
-                self.isRefreshing = false
+                UserDefaults.standard.set(ispName, forKey: "cache.isp")
             }
         }
     }
@@ -2189,6 +2217,7 @@ struct IPQueryView: View {
                 }
             }
             .onAppear {
+                Task { await Self.loadPhoneData() }
                 if !input.isEmpty && result.isEmpty {
                     Task { await lookup() }
                 }
@@ -2364,17 +2393,27 @@ struct IPQueryView: View {
         phoneResult = rows
     }
 
-    // 离线号段库：phone.dat（省|市|邮编|区号 + 号段索引），下载一次缓存在内存
+    // 离线号段库：phone.dat（省|市|邮编|区号 + 号段索引），下载一次存到本地，断网也能查
     private static var phoneDataCache: Data?
+
+    private static func loadPhoneData() async {
+        if phoneDataCache != nil { return }
+        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("phone.dat")
+        if let data = try? Data(contentsOf: file), data.count > 100000 {
+            phoneDataCache = data
+            return
+        }
+        guard let url = URL(string: "https://cdn.jsdelivr.net/gh/xluohome/phonedata@master/phone.dat"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              data.count > 100000 else { return }
+        phoneDataCache = data
+        try? data.write(to: file)
+    }
 
     private static func offlinePhoneLookup(_ number: String) async -> (String, String)? {
         guard number.count >= 7, let prefix = Int(number.prefix(7)) else { return nil }
-        if phoneDataCache == nil {
-            guard let url = URL(string: "https://cdn.jsdelivr.net/gh/xluohome/phonedata@master/phone.dat"),
-                  let (data, _) = try? await URLSession.shared.data(from: url),
-                  data.count > 100000 else { return nil }
-            phoneDataCache = data
-        }
+        await loadPhoneData()
         guard let data = phoneDataCache, data.count > 8 else { return nil }
         func u32(_ offset: Int) -> Int {
             Int(data[offset]) | Int(data[offset + 1]) << 8
