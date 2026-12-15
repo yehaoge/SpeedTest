@@ -69,19 +69,6 @@
 
 A clean iOS network speed test tool. Requires iOS 15 or later.
 
-## Screenshots
-
-<p align="center">
-  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-<p align="center">
-  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-<p align="center">
-  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
 
 ## Features
 - Download test with parallel routes, fastest route first
