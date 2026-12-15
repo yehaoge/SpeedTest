@@ -1530,7 +1530,7 @@ final class SpeedTestEngine: ObservableObject {
         // 多个独立 Session = 多条 TCP 连接，避免 HTTP/2 单连接在高延迟下跑不满
         var sessions: [URLSession] = []
         if isUpload {
-            let payload = Data(count: 1_000_000)
+            let payload = Data(count: 25_000_000)
             let upURLs = ((node.isChina || node == .cloudflare || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoUploadURLs.isEmpty)
                 ? autoUploadURLs : node.uploadURLs
             for i in 0..<max(15, upURLs.count * 2) {
