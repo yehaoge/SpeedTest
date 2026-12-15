@@ -1851,6 +1851,11 @@ struct GaugeView: View {
     let title: String
     let color: Color
 
+    var tickLabels: [Int] {
+        unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
+                       : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
+    }
+
     var body: some View {
         ZStack {
             Circle()
@@ -1870,10 +1875,9 @@ struct GaugeView: View {
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
             // 刻度数字
-            let ticks = unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
-                                       : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
-            ForEach(Array(ticks.enumerated()), id: \.offset) { idx, tick in
-                let frac = Double(idx) / Double(ticks.count - 1)
+            ForEach(tickLabels.indices, id: \.self) { idx in
+                let tick = tickLabels[idx]
+                let frac = Double(idx) / Double(tickLabels.count - 1)
                 let angle = (-135 + 270 * frac) * Double.pi / 180
                 Text("\(tick)")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
