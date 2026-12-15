@@ -2283,7 +2283,6 @@ struct PressEffect: ViewModifier {
 
 extension View {
     @ViewBuilder
-    @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular.tint(.white.opacity(0.55)),
@@ -2295,6 +2294,7 @@ extension View {
         }
     }
 
+    @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular.tint(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.55)),
