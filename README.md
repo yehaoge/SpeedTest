@@ -9,6 +9,17 @@
 ## 软件界面
 
 <p align="center">
+  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest 预览图">
+</p>
+
+<p align="center">
+  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest 预览图">
+</p>
+
+<p align="center">
+  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest 预览图">
+</p>
+<p align="center">
   <img src="IMG_0642.jpeg" width="320" alt="SpeedTest 预览图">
 </p>
 
@@ -27,10 +38,11 @@
 - 实时仪表盘：Mbps / MB/s 切换，启动默认 Mbps，刻度均匀分布，最大 5000 Mbps
 - 延迟测试自动切换 ms 刻度
 - 国内节点：
-  - 自动：移动、联通、电信全部线路一起测，优先最快
+  - 自动：移动、联通、电信、教育网全部线路一起测，优先最快
   - 中国移动：福州、南京、杭州、成都
   - 中国联通：福州、杭州、大连、太原、成都、南充、上海、北京、沈阳
   - 中国电信：南京、镇江、苏州、杭州、宁波、武汉、新乡、兰州、上海、扬州
+  - 中国教育网：清华、南大、浙大、中科大、南航、同济
   - 下载镜像：华为云、清华大学、南京大学、浙江大学
 - 全球节点：
   - 自动：所有全球节点全部线路一起测，优先最快
@@ -69,6 +81,21 @@
 
 A clean iOS network speed test tool. Requires iOS 15 or later.
 
+## Screenshots
+
+<p align="center">
+  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest screenshot">
+</p>
+
+<p align="center">
+  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest screenshot">
+</p>
+
+<p align="center">
+  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest screenshot">
+</p>
+
+
 
 ## Features
 - Download test with parallel routes, fastest route first
@@ -77,10 +104,11 @@ A clean iOS network speed test tool. Requires iOS 15 or later.
 - Live gauge with Mbps / MB/s switching, Mbps by default, evenly spaced ticks up to 5000 Mbps
 - Ping test switches to ms ticks automatically
 - China nodes:
-  - Auto: all Mobile, Unicom, and Telecom lines together, fastest first
+  - Auto: all Mobile, Unicom, Telecom, and Education Network lines together, fastest first
   - China Mobile: Fuzhou, Nanjing, Hangzhou, Chengdu
   - China Unicom: Fuzhou, Hangzhou, Dalian, Taiyuan, Chengdu, Nanchong, Shanghai, Beijing, Shenyang
   - China Telecom: Nanjing, Zhenjiang, Suzhou, Hangzhou, Ningbo, Wuhan, Xinxiang, Lanzhou, Shanghai, Yangzhou
+  - China Education Network: Tsinghua, Nanjing University, Zhejiang University, USTC, NUAA, Tongji
   - Download mirrors: Huawei Cloud, Tsinghua University, Nanjing University, Zhejiang University
 - Global nodes:
   - Auto: all global lines together, fastest first
