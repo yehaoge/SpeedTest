@@ -2318,6 +2318,16 @@ struct IPQueryView: View {
             phoneResult = []
             return
         }
+        if lang.lang != .zh {
+            rows = rows.map { row in
+                var v = row.1
+                for (zh, en) in [("广东", "Guangdong"), ("云浮", "Yunfu"), ("移动", "China Mobile"),
+                                 ("联通", "China Unicom"), ("电信", "China Telecom"), ("广电", "China Broadnet")] {
+                    v = v.replacingOccurrences(of: zh, with: en)
+                }
+                return (row.0, v)
+            }
+        }
         phoneResult = rows
     }
 
