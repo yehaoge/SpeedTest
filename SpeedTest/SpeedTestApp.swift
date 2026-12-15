@@ -2662,6 +2662,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical)
         .liquidGlass(corner: 16)
+        .modifier(PressEffect())
     }
 
     // 四项指标
