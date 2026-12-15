@@ -45,7 +45,7 @@ enum K: Hashable {
     case testFailed, language, langSystem, unit
     case about, done, versionLabel, aboutFeatures, aboutNote, authorQQ
     case statsMax, statsMin, statsAvg, stability, stableGood, stableOk, stableBad
-    case liveCurve, loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeEducation
+    case liveCurve, loss, node, nodeChinaAuto, nodeMobile, nodeUnicom, nodeTelecom, nodeBroadnet, nodeEducation
     case nodeGlobal, nodeGlobalCloudflare, nodeGlobalTokyo, nodeGlobalSeoul
     case nodeGlobalSingapore, nodeGlobalSydney, nodeGlobalLosAngeles
     case nodeGlobalHongKong, nodeGlobalTaiwan, nodeGlobalCanada
@@ -130,6 +130,7 @@ final class LanguageManager: ObservableObject {
         .nodeMobile: ("国内节点 · 中国移动", "China Mobile"),
         .nodeUnicom: ("国内节点 · 中国联通", "China Unicom"),
         .nodeTelecom: ("国内节点 · 中国电信", "China Telecom"),
+        .nodeBroadnet: ("国内节点 · 中国广电", "China Broadnet"),
         .nodeEducation: ("国内节点 · 中国教育网", "China Education Network"),
         .nodeGlobal: ("全球节点 · 自动", "Global · Auto"),
         .nodeGlobalCloudflare: ("全球节点 · Cloudflare", "Global · Cloudflare"),
@@ -228,6 +229,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
     case chinaMobile    // 国内 · 中国移动
     case chinaUnicom    // 国内 · 中国联通
     case chinaTelecom   // 国内 · 中国电信
+    case chinaBroadnet  // 国内 · 中国广电
     case chinaEducation // 国内 · 中国教育网
     case cloudflare         // 全球 · 自动（多节点并行）
     case globalCloudflare   // 全球 · Cloudflare
@@ -254,7 +256,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var isChina: Bool {
         switch self {
-        case .chinaAuto, .chinaMobile, .chinaUnicom, .chinaTelecom, .chinaEducation: return true
+        case .chinaAuto, .chinaMobile, .chinaUnicom, .chinaTelecom, .chinaBroadnet, .chinaEducation: return true
         default: return false
         }
     }
@@ -265,6 +267,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
         case .chinaMobile: return .nodeMobile
         case .chinaUnicom: return .nodeUnicom
         case .chinaTelecom: return .nodeTelecom
+        case .chinaBroadnet: return .nodeBroadnet
         case .chinaEducation: return .nodeEducation
         case .cloudflare: return .nodeGlobal
         case .globalCloudflare: return .nodeGlobalCloudflare
@@ -308,6 +311,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://speedtest1.sc.chinamobile.com:8080/download?size=8000000",
                     "https://node-183-213-92-194.speedtest.cn:51090/download?size=8000000",
                     "https://node-183-213-92-198.speedtest.cn:51090/download?size=8000000",
+                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                 ]
             }
             if self == .chinaUnicom {
@@ -339,6 +343,16 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://speedtest1.online.sh.cn:8080/download?size=8000000",
                     "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
                 ]
+}
+            if self == .chinaBroadnet {
+                urls += [
+                    "https://node-111-42-93-106.speedtest.cn:51090/download?size=8000000",
+                    "https://node-111-42-93-105.speedtest.cn:51090/download?size=8000000",
+                    "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                ]
+            }
+            if self == .chinaEducation {
+                urls += ["https://speedtest.dukekunshan.edu.cn:8080/download?size=8000000"]
             }
             return urls
         }
@@ -509,8 +523,13 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-58-49-35-34.speedtest.cn:51090/upload",
                     "https://speedtest1.online.sh.cn:8080/upload",
                     "https://node-117-91-186-195.speedtest.cn:51090/upload"]
+        case .chinaBroadnet:
+            return [cf, cf, cf,
+                    "https://node-111-42-93-106.speedtest.cn:51090/upload",
+                    "https://node-111-42-93-105.speedtest.cn:51090/upload",
+                    "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/upload"]
         case .chinaEducation:
-            return [cf, cf, cf]
+            return [cf, cf, cf, "https://speedtest.dukekunshan.edu.cn:8080/upload"]
         case .chinaAuto:
             return [cf, cf, cf,
                     "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -931,7 +950,7 @@ final class SpeedTestEngine: ObservableObject {
             let hosts: [String]
             if node == .chinaAuto {
                 // 三网全部节点 + 四镜像一起测延迟，选最快的下载、上传和延迟
-                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn"]
+                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn", "speedtest.wasu.cn.prod.hosts.ooklaserver.net", "node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn", "speedtest1.cqccn.com.prod.hosts.ooklaserver.net"]
             } else if node == .chinaMobile {
                 hosts = ["www.baidu.com",
                          "www.qq.com",
@@ -985,11 +1004,14 @@ final class SpeedTestEngine: ObservableObject {
                          "node-58-49-35-34.speedtest.cn",
                          "speedtest1.online.sh.cn",
                          "node-117-91-186-195.speedtest.cn"]
+            } else if node == .chinaBroadnet {
+                hosts = ["node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn",
+                         "speedtest1.cqccn.com.prod.hosts.ooklaserver.net"]
             } else if node == .chinaEducation {
                 hosts = ["mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn",
                          "mirrors.zju.edu.cn", "test.ustc.edu.cn",
                          "test.nju.edu.cn", "speed.nuaa.edu.cn",
-                         "dev.tongji.edu.cn"]
+                         "dev.tongji.edu.cn", "speedtest.dukekunshan.edu.cn"]
             } else if node.isChina {
                 hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com",
                          "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn"]
@@ -1380,6 +1402,10 @@ final class SpeedTestEngine: ObservableObject {
                     "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/download?size=8000000",
                     "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/download?size=8000000",
                     "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
+                    "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:51090/download?size=8000000",
+                    "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:51090/download?size=8000000",
+                    "speedtest1.cqccn.com.prod.hosts.ooklaserver.net": "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                 ]
                 let uploadURL: [String: String] = [
                     "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net": "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -1413,6 +1439,10 @@ final class SpeedTestEngine: ObservableObject {
                     "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/upload",
                     "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/upload",
                     "5gtest.shangdu.com": "http://5gtest.shangdu.com:8080/upload",
+                    "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:51090/upload",
+                    "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:51090/upload",
+                    "speedtest1.cqccn.com.prod.hosts.ooklaserver.net": "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/upload",
                 ]
                 let sorted = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
