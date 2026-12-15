@@ -1008,7 +1008,12 @@ final class SpeedTestEngine: ObservableObject {
                              "seattle.speedtest.centurylink.net",
                              "speedtest.sjc.sonic.net",
                              "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net",
-                             "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net"]
+                             "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net",
+                             "lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net",
+                             "speedman.hyperoptic.com",
+                             "ookla.nwip.io.prod.hosts.ooklaserver.net",
+                             "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net",
+                             "lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net", "speedman.hyperoptic.com", "ookla.nwip.io.prod.hosts.ooklaserver.net", "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net", "mad-es-ping.vultr.com", "testvelocidadmad.orange.es", "testvelocidadbar.orange.es", "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net", "lg.turkvps.cloud", "speedtest.turk.net", "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net", "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net", "mxp-it-ping.vultr.com", "speedtest.unidata.it.prod.hosts.ooklaserver.net", "speedtest1.top-ix.org.prod.hosts.ooklaserver.net", "waw-pl-ping.vultr.com", "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "hel1-speed.hetzner.com", "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net", "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net", "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net", "tlv-il-ping.vultr.com", "fibertest.bezeq.co.il", "speed1.live-mobile.net.prod.hosts.ooklaserver.net", "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net", "bom-in-ping.vultr.com", "blr-in-ping.vultr.com", "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net", "speedtest.worldphone.in", "speedtest.tnc.vodafoneidea.com", "sto-se-ping.vultr.com", "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "ams-nl-ping.vultr.com", "speedtest.ams1.nl.leaseweb.net", "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net", "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net", "speedtest.dfn.nl", "fsn1-speed.hetzner.com", "speedtest.fra1.de.leaseweb.net", "speedtest.internetx.com.prod.hosts.ooklaserver.net", "hmb-tc.wsqm.telekom-dienste.de", "speedtest.58243.as.prod.hosts.ooklaserver.net", "tor-ca-ping.vultr.com", "speedtest.mtl2.ca.leaseweb.net", "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net", "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net", "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net", "stottawa.rogers.com", "lax-ca-us-ping.vultr.com", "speedtest.lax12.us.leaseweb.net", "seattle.speedtest.centurylink.net", "speedtest.sjc.sonic.net", "denver.speedtest.centurylink.net", "speedtest.iad.fdcservers.net", "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net", "syd-au-ping.vultr.com", "speedtest.syd12.au.leaseweb.net", "syd1.speedtest.telstra.net", "mel1.speedtest.telstra.net", "brs1.speedtest.telstra.net", "per1.speedtest.telstra.net", "speedtest-sydney.optusnet.com.au", "sgp-ping.vultr.com", "speedtest.sin1.sg.leaseweb.net", "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net", "m1speedtest1.m1net.com.sg", "speedtest.myrepublic.com.sg", "speedtest10.vqbn.com.prod.hosts.ooklaserver.net", "sel-kor-ping.vultr.com", "server-67564.prod.hosts.ooklaserver.net", "hnd-jp-ping.vultr.com", "speedtest.tyo11.jp.leaseweb.net", "ookla.mbspeed.net", "ookla2.mbspeed.net", "speed.udx.icscoe.jp"]
                 case .globalCloudflare: hosts = ["speed.cloudflare.com"]
                 case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com",
                                               "speedtest.tyo11.jp.leaseweb.net",
@@ -1149,6 +1154,12 @@ final class SpeedTestEngine: ObservableObject {
                     "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
                     "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
                     "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "lon-gb-ping.vultr.com": "https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
+                    "speedtest.lon1.uk.leaseweb.net": "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
+                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=25000000",
+                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "mad-es-ping.vultr.com": "https://mad-es-ping.vultr.com/vultr.com.100MB.bin",
                 ]
                 let routeUpload: [String: String] = [
                     "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/upload",
@@ -1164,6 +1175,10 @@ final class SpeedTestEngine: ObservableObject {
                     "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/upload",
                     "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
                     "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/upload",
+                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/upload",
+                    "testvelocidadmad.orange.es": "https://testvelocidadmad.orange.es:8080/upload",
                 ]
                 let ranked = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
