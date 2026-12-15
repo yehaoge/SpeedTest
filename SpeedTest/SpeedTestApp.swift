@@ -1641,7 +1641,9 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 结果取预热后样本去头去尾的平均，和仪表盘显示对齐
+        // 上传结果取结束时仪表盘数据，不取平均
+        if isUpload && smooth > 0 { return smooth }
+        // 下载结果取预热后样本去头去尾的平均，和仪表盘显示对齐
         if samples.count >= 8 {
             let sorted = samples.sorted()
             let trim = sorted.count / 10
