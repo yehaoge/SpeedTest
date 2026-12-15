@@ -3,10 +3,10 @@
 一款简洁的 iOS 网络测速工具，最低支持 iOS 15 及以上系统。
 
 <p align="center">
-  <img src="57D36BA7-00A7-4B03-B85C-37ECF8B680C6.png" width="320" alt="SpeedTest 预览图">
+  <img src="IMG_0621.jpeg" width="240" alt="SpeedTest 预览图">
+  <img src="IMG_0624.jpeg" width="240" alt="SpeedTest 预览图">
+  <img src="IMG_0626.jpeg" width="240" alt="SpeedTest 预览图">
 </p>
-
-## 软件界面
 
 ## 功能
 - 下载、上传、延迟、抖动、丢包测试
