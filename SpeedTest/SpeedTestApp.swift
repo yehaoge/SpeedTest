@@ -1894,7 +1894,7 @@ struct GaugeView: View {
                 let angle = (-135 + 270 * frac) * Double.pi / 180
                 Text("\(tick)")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                     .offset(x: 92 * sin(angle), y: -92 * cos(angle))
             }
 
@@ -1914,10 +1914,10 @@ struct GaugeView: View {
                     .monospacedDigit()
                 Text(unit)
                     .font(.headline)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                 Text(title)
                     .font(.subheadline)
-                    .foregroundStyle(color)
+                    .foregroundColor(color)
                     .padding(.top, 4)
             }
             .offset(y: 88)
@@ -1963,7 +1963,7 @@ struct TrendChart: View {
                 legend(uploadLabel, .green)
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundColor(.secondary)
         }
     }
 
@@ -1997,11 +1997,7 @@ struct TrendChart: View {
 
 struct FrostedSheetBackground: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 16.4, *) {
-            content.presentationBackground(Color.clear)
-        } else {
-            content
-        }
+        content
     }
 }
 
@@ -2028,7 +2024,7 @@ struct IPQueryView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(t(.ipSectionTitle)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(t(.ipSectionTitle)).font(.subheadline).foregroundColor(.secondary)
                     HStack {
                         TextField(t(.ipInputHint), text: $input)
                             .keyboardType(.numbersAndPunctuation)
@@ -2043,13 +2039,13 @@ struct IPQueryView: View {
                     .padding()
                     .liquidGlassWhite(corner: 16)
                     if failed {
-                        Text(t(.queryFailed)).foregroundStyle(.red)
+                        Text(t(.queryFailed)).foregroundColor(.red)
                     }
                     if !result.isEmpty {
                         VStack(spacing: 12) {
                             ForEach(result.indices, id: \.self) { i in
                                 HStack {
-                                    Text(result[i].0).foregroundStyle(.secondary)
+                                    Text(result[i].0).foregroundColor(.secondary)
                                     Spacer()
                                     Text(result[i].1)
                                         .multilineTextAlignment(.trailing)
@@ -2060,7 +2056,7 @@ struct IPQueryView: View {
                         .padding()
                         .liquidGlassWhite(corner: 16)
                     }
-                    Text(t(.phoneQueryTitle)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(t(.phoneQueryTitle)).font(.subheadline).foregroundColor(.secondary)
                     HStack {
                         TextField(t(.phoneInputHint), text: $phoneInput)
                             .keyboardType(.phonePad)
@@ -2074,13 +2070,13 @@ struct IPQueryView: View {
                     .padding()
                     .liquidGlassWhite(corner: 16)
                     if phoneFailed {
-                        Text(t(.phoneFailed)).foregroundStyle(.red)
+                        Text(t(.phoneFailed)).foregroundColor(.red)
                     }
                     if !phoneResult.isEmpty {
                         VStack(spacing: 12) {
                             ForEach(phoneResult.indices, id: \.self) { i in
                                 HStack {
-                                    Text(phoneResult[i].0).foregroundStyle(.secondary)
+                                    Text(phoneResult[i].0).foregroundColor(.secondary)
                                     Spacer()
                                     Text(phoneResult[i].1)
                                         .multilineTextAlignment(.trailing)
@@ -2340,7 +2336,7 @@ struct ContentView: View {
                         .background(selection.wrappedValue == opt.0
                                     ? Color.white.opacity(0.75) : Color.clear,
                                     in: RoundedRectangle(cornerRadius: 7))
-                        .foregroundStyle(.primary)
+                        .foregroundColor(.primary)
                 }
                 .buttonStyle(.plain)
             }
@@ -2361,7 +2357,7 @@ struct ContentView: View {
                     if let detail = engine.errorDetail {
                         Text("\(t(.testFailed)) (\(detail))")
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundColor(.red)
                     }
                     historySection
                 }
@@ -2433,10 +2429,10 @@ struct ContentView: View {
                             } label: {
                                 HStack {
                                     Text(lang.lang == .zh ? "国内节点" : "China Nodes")
-                                        .foregroundStyle(.primary)
+                                        .foregroundColor(.primary)
                                     Spacer()
                                     Image(systemName: "chevron.right")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundColor(.secondary)
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 16)
@@ -2448,10 +2444,10 @@ struct ContentView: View {
                             } label: {
                                 HStack {
                                     Text(lang.lang == .zh ? "全球节点" : "Global Nodes")
-                                        .foregroundStyle(.primary)
+                                        .foregroundColor(.primary)
                                     Spacer()
                                     Image(systemName: "chevron.right")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundColor(.secondary)
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 16)
@@ -2465,10 +2461,10 @@ struct ContentView: View {
                                          ? (lang.lang == .zh ? "国内节点" : "China Nodes")
                                          : (lang.lang == .zh ? "全球节点" : "Global Nodes"))
                                         .font(.body.weight(.semibold))
-                                        .foregroundStyle(.primary)
+                                        .foregroundColor(.primary)
                                     Spacer()
                                     Image(systemName: "chevron.down")
-                                        .foregroundStyle(.secondary)
+                                        .foregroundColor(.secondary)
                                 }
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 14)
@@ -2483,11 +2479,11 @@ struct ContentView: View {
                                         } label: {
                                             HStack {
                                                 Text(t(n.labelKey))
-                                                    .foregroundStyle(.primary)
+                                                    .foregroundColor(.primary)
                                                 Spacer()
                                                 if node == n {
                                                     Image(systemName: "checkmark")
-                                                        .foregroundStyle(.blue)
+                                                        .foregroundColor(.blue)
                                                 }
                                             }
                                             .padding(.horizontal, 16)
@@ -2525,21 +2521,21 @@ struct ContentView: View {
                     } else {
                         Image(systemName: "speedometer")
                             .font(.system(size: 64))
-                            .foregroundStyle(.blue)
+                            .foregroundColor(.blue)
                             .padding(.top, 8)
                     }
                     Text(t(.title))
                         .font(.title.bold())
                     Text("\(t(.versionLabel)) \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundColor(.secondary)
                     Link(destination: URL(string: "https://github.com/yehaoge/SpeedTest")!) {
                         HStack(spacing: 4) {
                             Text(t(.authorQQ))
                             Image(systemName: "arrow.up.right.square")
                         }
                         .font(.headline)
-                        .foregroundStyle(.blue)
+                        .foregroundColor(.blue)
                     }
                     // 软件介绍：文字在框内上下滚动查看，长按可复制
                     ScrollView {
@@ -2550,7 +2546,7 @@ struct ContentView: View {
                                 .textSelection(.enabled)
                             Text(t(.aboutNote))
                                 .font(.body)
-                                .foregroundStyle(.secondary)
+                                .foregroundColor(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .textSelection(.enabled)
                         }
@@ -2591,7 +2587,7 @@ struct ContentView: View {
                     infoRow("location", t(.ipPhoneQuery), info.location)
                     Image(systemName: "chevron.right")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundColor(.tertiary)
                 }
             }
             .buttonStyle(.plain)
@@ -2603,8 +2599,8 @@ struct ContentView: View {
 
     private func infoRow(_ icon: String, _ label: String, _ value: String) -> some View {
         HStack {
-            Image(systemName: icon).frame(width: 24).foregroundStyle(.blue)
-            Text(label).foregroundStyle(.secondary)
+            Image(systemName: icon).frame(width: 24).foregroundColor(.blue)
+            Text(label).foregroundColor(.secondary)
             Spacer()
             Text(value)
                 .font(.system(.body, design: .monospaced))
@@ -2651,7 +2647,7 @@ struct ContentView: View {
                         .font(.caption2)
                 }
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundColor(.primary)
                 .frame(minWidth: 220)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
@@ -2680,11 +2676,11 @@ struct ContentView: View {
     private func metric(_ title: String, _ value: Double, _ unit: String,
                         _ icon: String, _ color: Color, alwaysShow: Bool = false) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: icon).foregroundStyle(color)
+            Image(systemName: icon).foregroundColor(color)
             Text(value > 0 || alwaysShow ? formatSpeed(value) : "—")
                 .font(.headline).monospacedDigit()
-            Text(unit).font(.caption2).foregroundStyle(.secondary)
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(unit).font(.caption2).foregroundColor(.secondary)
+            Text(title).font(.caption).foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
@@ -2727,7 +2723,7 @@ struct ContentView: View {
             if engine.history.isEmpty {
                 Text(t(.noHistory))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 20)
             } else {
@@ -2749,23 +2745,23 @@ struct ContentView: View {
                             .font(.subheadline.bold())
                         HStack(spacing: 12) {
                             Label("\(formatSpeed(unit.convert(r.download))) \(unit.label)", systemImage: "arrow.down")
-                                .foregroundStyle(.blue)
+                                .foregroundColor(.blue)
                             Label("\(formatSpeed(unit.convert(r.upload))) \(unit.label)", systemImage: "arrow.up")
-                                .foregroundStyle(.green)
+                                .foregroundColor(.green)
                             Label(String(format: "%.0f ms", r.ping), systemImage: "bolt")
-                                .foregroundStyle(.orange)
+                                .foregroundColor(.orange)
                             Label(String(format: "%.1f ms", r.jitter), systemImage: "waveform.path")
-                                .foregroundStyle(.pink)
+                                .foregroundColor(.pink)
                             if let loss = r.loss {
                                 Label(String(format: "%.0f%%", loss), systemImage: "wifi.exclamationmark")
-                                    .foregroundStyle(.red)
+                                    .foregroundColor(.red)
                             }
                         }
                         .font(.caption)
                         .labelStyle(.titleAndIcon)
                         Text("\(t(.ipPrefix))\(r.ip)")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundColor(.secondary)
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -2792,9 +2788,9 @@ struct ContentView: View {
             statRow(t(.download), .blue, downs)
             statRow(t(.upload), .green, ups)
             HStack {
-                Text(t(.stability)).foregroundStyle(.secondary)
+                Text(t(.stability)).foregroundColor(.secondary)
                 Spacer()
-                Text(t(stableKey)).fontWeight(.semibold).foregroundStyle(stableColor)
+                Text(t(stableKey)).fontWeight(.semibold).foregroundColor(stableColor)
             }
             .font(.subheadline)
         }
@@ -2804,12 +2800,12 @@ struct ContentView: View {
 
     private func statRow(_ label: String, _ color: Color, _ values: [Double]) -> some View {
         HStack(spacing: 12) {
-            Text(label).fontWeight(.semibold).foregroundStyle(color)
+            Text(label).fontWeight(.semibold).foregroundColor(color)
             Spacer()
             Text("\(t(.statsMax)) \(formatSpeed(unit.convert(values.max() ?? 0)))")
             Text("\(t(.statsMin)) \(formatSpeed(unit.convert(values.min() ?? 0)))")
             Text("\(t(.statsAvg)) \(formatSpeed(unit.convert(values.reduce(0, +) / Double(max(values.count, 1)))))")
-            Text(unit.label).foregroundStyle(.secondary)
+            Text(unit.label).foregroundColor(.secondary)
         }
         .font(.caption)
     }
