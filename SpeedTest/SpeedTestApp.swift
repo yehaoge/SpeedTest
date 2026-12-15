@@ -2293,12 +2293,12 @@ struct PressEffect: ViewModifier {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-                    self.background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: corner))
+                    self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
     }
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
-                    self.background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: corner))
+                    self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
     }
 }
 
@@ -2363,7 +2363,7 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .background(Rectangle().fill(Color.white).overlay(Color.white.opacity(0.55)).ignoresSafeArea())
+            .background(Rectangle().fill(.ultraThinMaterial).overlay(Color.white.opacity(0.55)).ignoresSafeArea())
             .navigationTitle(t(.title))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -2414,7 +2414,7 @@ struct ContentView: View {
             if showNodePicker {
                 ZStack {
                     Rectangle()
-                        .fill(Color.white.opacity(0.9))
+                        .fill(.ultraThinMaterial)
                         .ignoresSafeArea()
                         .onTapGesture {
                             withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
