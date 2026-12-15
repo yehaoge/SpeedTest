@@ -1671,6 +1671,7 @@ final class NetworkInfo: ObservableObject {
     @Published var node = "—"
     @Published var cellularTech = "—"
     @Published var location = "—"
+    @Published var countryCode = ""
     @Published var isp = "—"
     @Published var isRefreshing = false
 
@@ -1791,12 +1792,26 @@ final class NetworkInfo: ObservableObject {
             if elapsed < 0.8 {
                 try? await Task.sleep(nanoseconds: UInt64((0.8 - elapsed) * 1_000_000_000))
             }
+            // 主界面归属地也用中国 ip2region 库
+            let finalIP = dict["ip"] ?? whoIP ?? v4Fallback
+            if let finalIP,
+               let cnData = await Self.fetchData("https://ip.eycit.com/api?ip=\(finalIP)"),
+               let cnObj = try? JSONSerialization.jsonObject(with: cnData) as? [String: Any],
+               let d = cnObj["data"] as? [String: Any],
+               let country = d["country"] as? String, !country.isEmpty {
+                let parts = [d["country"], d["province"], d["city"]]
+                    .compactMap { $0 as? String }
+                    .filter { !$0.isEmpty && $0 != "0" }
+                if !parts.isEmpty { loc = parts.joined(separator: " · ") }
+                if let isp = d["isp"] as? String, !isp.isEmpty, isp != "0" { ispName = isp }
+            }
             await MainActor.run {
                 self.publicIP = dict["ip"] ?? whoIP ?? v4Fallback ?? "—"
                 self.region = dict["loc"] ?? whoCountry ?? "—"
                 self.node = dict["colo"] ?? "—"
                 self.ipv6 = v6
                 self.location = loc
+                self.countryCode = dict["loc"] ?? whoCountry ?? ""
                 self.isp = ispName
                 self.isRefreshing = false
             }
@@ -2431,6 +2446,10 @@ struct ContentView: View {
         .environment(\.locale, lang.locale)
         .onAppear {
             info.refresh()
+        }
+        .onChange(of: info.countryCode) { code in
+            if code == "CN" { nodeRaw = SpeedNode.chinaAuto.rawValue }
+            else if !code.isEmpty { nodeRaw = SpeedNode.cloudflare.rawValue }
         }
         .overlay {
             if showNodePicker {
