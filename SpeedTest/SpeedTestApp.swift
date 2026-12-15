@@ -931,7 +931,7 @@ final class SpeedTestEngine: ObservableObject {
             let hosts: [String]
             if node == .chinaAuto {
                 // 三网全部节点 + 四镜像一起测延迟，选最快的下载、上传和延迟
-                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com"]
+                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn"]
             } else if node == .chinaMobile {
                 hosts = ["www.baidu.com",
                          "www.qq.com",
@@ -1442,7 +1442,7 @@ final class SpeedTestEngine: ObservableObject {
                 }
                 if let ms = sample {
                     samples.append(ms)
-                    ping = samples.reduce(0, +) / Double(samples.count)
+                    ping = samples.min() ?? 0
                 } else {
                     failures += 1
                     loss = Double(failures) / Double(total) * 100
@@ -1452,10 +1452,7 @@ final class SpeedTestEngine: ObservableObject {
             }
             guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
             // 去掉最高和最低的 20%，偶发尖峰不拉高延迟
-            let sorted = samples.sorted()
-            let trim = sorted.count / 5
-            let core = sorted.dropFirst(trim).dropLast(trim)
-            ping = core.reduce(0, +) / Double(core.count)
+            ping = samples.min() ?? 0
             var diffs: [Double] = []
             for i in 1..<samples.count { diffs.append(abs(samples[i] - samples[i - 1])) }
             let sortedDiffs = diffs.sorted()
@@ -1584,7 +1581,7 @@ final class SpeedTestEngine: ObservableObject {
             let dt = now.timeIntervalSince(lastTime)
             if dt > 0 {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
-                smooth = smooth == 0 ? inst : smooth * 0.7 + inst * 0.3
+                smooth = smooth == 0 ? inst : smooth * 0.85 + inst * 0.15
                 liveSpeed = smooth
                 speedHistory.append(smooth)
                 if warmed { samples.append(inst) }
