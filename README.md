@@ -9,17 +9,6 @@
 ## 软件界面
 
 <p align="center">
-  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-
-<p align="center">
-  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-
-<p align="center">
-  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-<p align="center">
   <img src="IMG_0642.jpeg" width="320" alt="SpeedTest 预览图">
 </p>
 
@@ -80,21 +69,6 @@
 # SpeedTest
 
 A clean iOS network speed test tool. Requires iOS 15 or later.
-
-## Screenshots
-
-<p align="center">
-  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-<p align="center">
-  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-<p align="center">
-  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
 
 
 ## Features
