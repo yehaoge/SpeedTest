@@ -1856,8 +1856,9 @@ struct GaugeView: View {
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
             // 刻度数字
-            ForEach([0, 5, 20, 100, 200, 500, 1000, 2000, 5000], id: \.self) { tick in
-                let frac = log10(1 + Double(tick)) / log10(5001)
+            ForEach(unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
+                                   : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000], id: \.self) { tick in
+                let frac = log10(1 + Double(tick) * (unit == "MB/s" ? 8 : 1)) / log10(5001)
                 let angle = (-135 + 270 * frac) * Double.pi / 180
                 Text("\(tick)")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
