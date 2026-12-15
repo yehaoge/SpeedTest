@@ -8,6 +8,11 @@
 
 ## 软件界面
 
+<p align="center">
+  <img src="IMG_0621.jpeg" width="240" alt="SpeedTest 预览图">
+  <img src="IMG_0624.jpeg" width="240" alt="SpeedTest 预览图">
+  <img src="IMG_0626.jpeg" width="240" alt="SpeedTest 预览图">
+</p>
 
 ## 功能
 - 下载、上传、延迟、抖动、丢包测试
