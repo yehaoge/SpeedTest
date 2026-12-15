@@ -2143,6 +2143,23 @@ struct IPQueryView: View {
         querying = true
         failed = false
         defer { querying = false }
+        // 中国 ip2region 库优先，国内 IP 更准
+        if let cnURL = URL(string: "https://ip.eycit.com/api?ip=\(encoded)"),
+           let (cnData, _) = try? await URLSession.shared.data(from: cnURL),
+           let cnObj = try? JSONSerialization.jsonObject(with: cnData) as? [String: Any],
+           let d = cnObj["data"] as? [String: Any],
+           let country = d["country"] as? String, !country.isEmpty {
+            var rows: [(String, String)] = [("IP", ip)]
+            let parts = [d["country"], d["province"], d["city"]]
+                .compactMap { $0 as? String }
+                .filter { !$0.isEmpty && $0 != "0" }
+            rows.append((t(.ipLocation), parts.joined(separator: " · ")))
+            if let isp = d["isp"] as? String, !isp.isEmpty, isp != "0" {
+                rows.append((t(.isp), isp))
+            }
+            result = rows
+            return
+        }
         guard let (data, _) = try? await URLSession.shared.data(from: url),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               (obj["success"] as? Bool) == true else {
