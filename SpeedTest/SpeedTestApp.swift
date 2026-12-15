@@ -1612,7 +1612,7 @@ final class SpeedTestEngine: ObservableObject {
         let warmup: TimeInterval = 2.5
 
         while Date().timeIntervalSince(start) < testDuration && !stopped && gen == runGeneration {
-            try? await Task.sleep(nanoseconds: 250_000_000)
+            try? await Task.sleep(nanoseconds: 100_000_000)
             let now = Date()
             let bytes = counter.total
             let dt = now.timeIntervalSince(lastTime)
