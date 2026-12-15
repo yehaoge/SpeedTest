@@ -2228,6 +2228,25 @@ struct IPQueryView: View {
                 ("966", "沙特阿拉伯", "Saudi Arabia"), ("90", "土耳其", "Turkey"),
                 ("55", "巴西", "Brazil"), ("52", "墨西哥", "Mexico"),
             ]
+            // 美国号码库：查城市和运营商
+            if body.hasPrefix("1"), body.count == 11,
+               let usURL = URL(string: "https://usacallerlookup.com/wp-json/ucl/v1/number/\(String(body.dropFirst()))"),
+               let (usData, _) = try? await URLSession.shared.data(from: usURL),
+               let usObj = try? JSONSerialization.jsonObject(with: usData) as? [String: Any],
+               let loc = usObj["location"] as? [String: Any] {
+                var rows: [(String, String)] = [(t(.phoneNumber), number)]
+                let parts = [loc["city"], loc["state"]]
+                    .compactMap { $0 as? String }.filter { !$0.isEmpty }
+                if !parts.isEmpty { rows.append((t(.phoneLocation), "美国 · " + parts.joined(separator: " · "))) }
+                if let carrier = loc["carrier"] as? String, !carrier.isEmpty {
+                    rows.append((t(.isp), carrier))
+                }
+                if rows.count > 1 {
+                    phoneFailed = false
+                    phoneResult = rows
+                    return
+                }
+            }
             if let hit = codes.sorted(by: { $0.0.count > $1.0.count })
                 .first(where: { body.hasPrefix($0.0) }) {
                 phoneFailed = false
