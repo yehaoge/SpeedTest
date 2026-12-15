@@ -1673,6 +1673,8 @@ final class NetworkInfo: ObservableObject {
     @Published var location = "—"
     @Published var countryCode = ""
     @Published var isp = "—"
+    @Published var locationEn = "—"
+    @Published var ispEn = "—"
     @Published var isRefreshing = false
 
     private let monitor = NWPathMonitor()
@@ -1747,6 +1749,7 @@ final class NetworkInfo: ObservableObject {
             let start = Date()
             async let traceData = Self.fetchData("https://www.cloudflare.com/cdn-cgi/trace")
             async let whoData = Self.fetchData("https://ipwho.is/?lang=zh-CN")
+            async let whoEnData = Self.fetchData("https://ipwho.is/")
             async let v6Data = Self.fetchData("https://api6.ipify.org?format=json", timeout: 6)
             async let v4Data = Self.fetchData("https://api.ipify.org?format=json", timeout: 6)
 
@@ -1761,6 +1764,8 @@ final class NetworkInfo: ObservableObject {
             // ipwho.is 不带 IP 时查的是本机出口，同时给归属地和运营商
             var loc = "—"
             var ispName = "—"
+            var locEn = "—"
+            var ispEnName = "—"
             var whoIP: String? = nil
             var whoCountry: String? = nil
             if let data = await whoData,
@@ -1774,6 +1779,18 @@ final class NetworkInfo: ObservableObject {
                 if !parts.isEmpty { loc = parts.joined(separator: " · ") }
                 if let conn = obj["connection"] as? [String: Any] {
                     ispName = (conn["isp"] as? String) ?? (conn["org"] as? String) ?? "—"
+                }
+                locEn = loc
+                ispEnName = ispName
+            }
+            if let data = await whoEnData,
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               (obj["success"] as? Bool) == true {
+                let parts = [obj["country"], obj["region"], obj["city"]]
+                    .compactMap { $0 as? String }.filter { !$0.isEmpty }
+                if !parts.isEmpty { locEn = parts.joined(separator: " · ") }
+                if let conn = obj["connection"] as? [String: Any] {
+                    ispEnName = (conn["isp"] as? String) ?? (conn["org"] as? String) ?? ispEnName
                 }
             }
             var v4Fallback: String? = nil
@@ -1808,6 +1825,8 @@ final class NetworkInfo: ObservableObject {
                 self.location = loc
                 self.countryCode = dict["loc"] ?? whoCountry ?? ""
                 self.isp = ispName
+                self.locationEn = locEn
+                self.ispEn = ispEnName
                 self.isRefreshing = false
             }
         }
@@ -2646,14 +2665,14 @@ struct ContentView: View {
                 showIPQuery = true
             } label: {
                 HStack(spacing: 4) {
-                    infoRow("location", t(.ipPhoneQuery), info.location)
+                    infoRow("location", t(.ipPhoneQuery), lang.lang == .zh ? info.location : info.locationEn)
                     Image(systemName: "chevron.right")
                         .font(.caption2)
                         .foregroundColor(Color.secondary.opacity(0.6))
                 }
             }
             .buttonStyle(.plain)
-            infoRow("antenna.radiowaves.left.and.right", t(.isp), info.isp)
+            infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
         }
         .padding()
         .liquidGlass(corner: 16)
