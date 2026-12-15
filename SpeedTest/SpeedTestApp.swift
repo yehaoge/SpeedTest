@@ -2283,7 +2283,7 @@ extension View {
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
-                    self.background(RoundedRectangle(cornerRadius: corner).fill(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.85)))
+                    self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial))
     }
 }
 
