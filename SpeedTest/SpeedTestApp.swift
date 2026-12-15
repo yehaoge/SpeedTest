@@ -301,157 +301,157 @@ enum SpeedNode: String, CaseIterable, Identifiable {
             ]
             if self == .chinaMobile {
                 urls += [
-                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest.jsqiuying.com:8080/download?size=25000000",
-                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-112-45-112-83.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.sc.chinamobile.com:8080/download?size=25000000",
-                    "https://node-183-213-92-194.speedtest.cn:51090/download?size=25000000",
-                    "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",
+                    "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest.jsqiuying.com:8080/download?size=8000000",
+                    "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://node-112-45-112-83.speedtest.cn:51090/download?size=8000000",
+                    "https://speedtest1.sc.chinamobile.com:8080/download?size=8000000",
+                    "https://node-183-213-92-194.speedtest.cn:51090/download?size=8000000",
+                    "https://node-183-213-92-198.speedtest.cn:51090/download?size=8000000",
                 ]
             }
             if self == .chinaUnicom {
                 urls += [
-                    "https://node-36-250-1-90.speedtest.cn:51090/download?size=25000000",
-                    "https://node-124-160-78-98.speedtest.cn:51090/download?size=25000000",
-                    "https://node-124-93-198-18.speedtest.cn:51090/download?size=25000000",
-                    "https://node-218-26-162-114.speedtest.cn:51090/download?size=25000000",
-                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-221-10-136-162.speedtest.cn:51090/download?size=25000000",
-                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/download?size=25000000",
-                    "https://beijing.unicomtest.com:8080/download?size=25000000",
-                    "https://node-218-25-6-190.speedtest.cn:51090/download?size=25000000",
-                    "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "https://node-36-250-1-90.speedtest.cn:51090/download?size=8000000",
+                    "https://node-124-160-78-98.speedtest.cn:51090/download?size=8000000",
+                    "https://node-124-93-198-18.speedtest.cn:51090/download?size=8000000",
+                    "https://node-218-26-162-114.speedtest.cn:51090/download?size=8000000",
+                    "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://node-221-10-136-162.speedtest.cn:51090/download?size=8000000",
+                    "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/download?size=8000000",
+                    "https://beijing.unicomtest.com:8080/download?size=8000000",
+                    "https://node-218-25-6-190.speedtest.cn:51090/download?size=8000000",
+                    "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                 ]
             }
             if self == .chinaTelecom {
                 urls += [
-                    "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
-                    "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
-                    "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
-                    "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
-                    "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
-                    "https://speedtest1.online.sh.cn:8080/download?size=25000000",
-                    "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
+                    "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://node-59-175-206-86.speedtest.cn:51090/download?size=8000000",
+                    "https://vipspeedtest8.wuhan.net.cn:8080/download?size=8000000",
+                    "https://node-219-150-218-123.speedtest.cn:51090/download?size=8000000",
+                    "https://node-125-76-88-10.speedtest.cn:51090/download?size=8000000",
+                    "https://node-58-49-35-34.speedtest.cn:51090/download?size=8000000",
+                    "https://speedtest1.online.sh.cn:8080/download?size=8000000",
+                    "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
                 ]
             }
             return urls
         }
         switch self {
         case .globalCloudflare:
-            return ["https://speed.cloudflare.com/__down?bytes=25000000"]
+            return ["https://speed.cloudflare.com/__down?bytes=8000000"]
         case .globalTokyo:
             return ["https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
-                    "https://ookla.mbspeed.net:8080/download?size=25000000",
-                    "https://ookla2.mbspeed.net:8080/download?size=25000000",
-                    "https://speed.udx.icscoe.jp:8080/download?size=25000000"]
+                    "https://ookla.mbspeed.net:8080/download?size=8000000",
+                    "https://ookla2.mbspeed.net:8080/download?size=8000000",
+                    "https://speed.udx.icscoe.jp:8080/download?size=8000000"]
         case .globalSeoul:
             return ["https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalSingapore:
             return ["https://sgp-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
-                    "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://m1speedtest1.m1net.com.sg:8080/download?size=25000000",
-                    "https://speedtest.myrepublic.com.sg:8080/download?size=25000000",
-                    "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://m1speedtest1.m1net.com.sg:8080/download?size=8000000",
+                    "https://speedtest.myrepublic.com.sg:8080/download?size=8000000",
+                    "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalSydney:
             return ["https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
-                    "https://syd1.speedtest.telstra.net:8080/download?size=25000000",
-                    "https://mel1.speedtest.telstra.net:8080/download?size=25000000",
-                    "https://brs1.speedtest.telstra.net:8080/download?size=25000000",
-                    "https://per1.speedtest.telstra.net:8080/download?size=25000000",
-                    "https://speedtest-sydney.optusnet.com.au:8080/download?size=25000000"]
+                    "https://syd1.speedtest.telstra.net:8080/download?size=8000000",
+                    "https://mel1.speedtest.telstra.net:8080/download?size=8000000",
+                    "https://brs1.speedtest.telstra.net:8080/download?size=8000000",
+                    "https://per1.speedtest.telstra.net:8080/download?size=8000000",
+                    "https://speedtest-sydney.optusnet.com.au:8080/download?size=8000000"]
         case .globalLosAngeles:
             return ["https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
-                    "https://seattle.speedtest.centurylink.net:8080/download?size=25000000",
-                    "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
-                    "https://denver.speedtest.centurylink.net:8080/download?size=25000000",
-                    "https://speedtest.iad.fdcservers.net:8080/download?size=25000000",
-                    "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://seattle.speedtest.centurylink.net:8080/download?size=8000000",
+                    "https://speedtest.sjc.sonic.net:8080/download?size=8000000",
+                    "https://denver.speedtest.centurylink.net:8080/download?size=8000000",
+                    "https://speedtest.iad.fdcservers.net:8080/download?size=8000000",
+                    "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalHongKong:
             return ["http://speedtest.hkg12.hk.leaseweb.net/100mb.bin"]
         case .globalTaiwan:
             return ["https://lg.tw.psychz.net/200MB.test",
-                    "https://tpv3-1.speedtest.idv.tw:8080/download?size=25000000",
-                    "https://tp1.chtm.hinet.net:8080/download?size=25000000",
-                    "https://spt1.seed.net.tw:8080/download?size=25000000"]
+                    "https://tpv3-1.speedtest.idv.tw:8080/download?size=8000000",
+                    "https://tp1.chtm.hinet.net:8080/download?size=8000000",
+                    "https://spt1.seed.net.tw:8080/download?size=8000000"]
         case .globalCanada:
             return ["https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
-                    "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://stottawa.rogers.com:8080/download?size=25000000"]
+                    "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://stottawa.rogers.com:8080/download?size=8000000"]
         case .globalGermany:
             return ["https://fsn1-speed.hetzner.com/100MB.bin",
                     "http://speedtest.fra1.de.leaseweb.net/100mb.bin",
-                    "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://hmb-tc.wsqm.telekom-dienste.de:8080/download?size=25000000",
-                    "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://hmb-tc.wsqm.telekom-dienste.de:8080/download?size=8000000",
+                    "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalNetherlands:
             return ["https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.ams1.nl.leaseweb.net/100mb.bin",
-                    "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest.dfn.nl:8080/download?size=25000000"]
+                    "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest.dfn.nl:8080/download?size=8000000"]
         case .globalSweden:
             return ["https://sto-se-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalIndia:
             return ["https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
                     "https://blr-in-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest.worldphone.in:8080/download?size=25000000",
-                    "https://speedtest.tnc.vodafoneidea.com:8080/download?size=25000000"]
+                    "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest.worldphone.in:8080/download?size=8000000",
+                    "https://speedtest.tnc.vodafoneidea.com:8080/download?size=8000000"]
         case .globalIsrael:
             return ["https://tlv-il-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://fibertest.bezeq.co.il:8080/download?size=25000000",
-                    "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://fibertest.bezeq.co.il:8080/download?size=8000000",
+                    "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalFinland:
             return ["https://hel1-speed.hetzner.com/100MB.bin",
-                    "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalPoland:
             return ["https://waw-pl-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalItaly:
             return ["https://mxp-it-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalTurkey:
             return ["https://lg.turkvps.cloud/100MB.bin",
-                    "https://speedtest.turk.net:8080/download?size=25000000",
-                    "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://speedtest.turk.net:8080/download?size=8000000",
+                    "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalSpain:
             return ["https://mad-es-ping.vultr.com/vultr.com.100MB.bin",
-                    "https://testvelocidadmad.orange.es:8080/download?size=25000000",
-                    "https://testvelocidadbar.orange.es:8080/download?size=25000000",
-                    "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://testvelocidadmad.orange.es:8080/download?size=8000000",
+                    "https://testvelocidadbar.orange.es:8080/download?size=8000000",
+                    "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         case .globalUK:
             return ["https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
                     "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
-                    "https://speedman.hyperoptic.com:8080/download?size=25000000",
-                    "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=25000000"]
+                    "https://speedman.hyperoptic.com:8080/download?size=8000000",
+                    "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=8000000"]
         default:   // 全球 · 自动：十四条线路并行
             return [
-                "https://speed.cloudflare.com/__down?bytes=25000000",
+                "https://speed.cloudflare.com/__down?bytes=8000000",
                 "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
                 "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
                 "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
@@ -1137,7 +1137,7 @@ final class SpeedTestEngine: ObservableObject {
             // 全球自动：近处多国线路一起探测，下载用最快六条，上传用最快本地线加 Cloudflare
             if node == .cloudflare {
                 let routeURL: [String: String] = [
-                    "speed.cloudflare.com": "https://speed.cloudflare.com/__down?bytes=25000000",
+                    "speed.cloudflare.com": "https://speed.cloudflare.com/__down?bytes=8000000",
                     "hnd-jp-ping.vultr.com": "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
                     "sel-kor-ping.vultr.com": "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
                     "sgp-ping.vultr.com": "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
@@ -1151,24 +1151,24 @@ final class SpeedTestEngine: ObservableObject {
                     "speedtest.syd12.au.leaseweb.net": "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
                     "speedtest.lax12.us.leaseweb.net": "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
                     "speedtest.mtl2.ca.leaseweb.net": "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
-                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/download?size=25000000",
-                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=25000000",
-                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/download?size=25000000",
-                    "tpv3-1.speedtest.idv.tw": "https://tpv3-1.speedtest.idv.tw:8080/download?size=25000000",
-                    "tp1.chtm.hinet.net": "https://tp1.chtm.hinet.net:8080/download?size=25000000",
-                    "spt1.seed.net.tw": "https://spt1.seed.net.tw:8080/download?size=25000000",
-                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/download?size=25000000",
-                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/download?size=25000000",
-                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
-                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/download?size=8000000",
+                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=8000000",
+                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/download?size=8000000",
+                    "tpv3-1.speedtest.idv.tw": "https://tpv3-1.speedtest.idv.tw:8080/download?size=8000000",
+                    "tp1.chtm.hinet.net": "https://tp1.chtm.hinet.net:8080/download?size=8000000",
+                    "spt1.seed.net.tw": "https://spt1.seed.net.tw:8080/download?size=8000000",
+                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/download?size=8000000",
+                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/download?size=8000000",
+                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=8000000",
+                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "lon-gb-ping.vultr.com": "https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.lon1.uk.leaseweb.net": "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
-                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=25000000",
-                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=8000000",
+                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "mad-es-ping.vultr.com": "https://mad-es-ping.vultr.com/vultr.com.100MB.bin",
                 ]
                 let routeUpload: [String: String] = [
@@ -1202,84 +1202,84 @@ final class SpeedTestEngine: ObservableObject {
                 let jpDownload: [String: String] = [
                     "lon-gb-ping.vultr.com": "https://lon-gb-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.lon1.uk.leaseweb.net": "http://speedtest.lon1.uk.leaseweb.net/100mb.bin",
-                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=25000000",
-                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/download?size=8000000",
+                    "ookla.nwip.io.prod.hosts.ooklaserver.net": "https://ookla.nwip.io.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net": "https://speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "mad-es-ping.vultr.com": "https://mad-es-ping.vultr.com/vultr.com.100MB.bin",
-                    "testvelocidadmad.orange.es": "https://testvelocidadmad.orange.es:8080/download?size=25000000",
-                    "testvelocidadbar.orange.es": "https://testvelocidadbar.orange.es:8080/download?size=25000000",
-                    "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net": "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "testvelocidadmad.orange.es": "https://testvelocidadmad.orange.es:8080/download?size=8000000",
+                    "testvelocidadbar.orange.es": "https://testvelocidadbar.orange.es:8080/download?size=8000000",
+                    "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net": "https://speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "lg.turkvps.cloud": "https://lg.turkvps.cloud/100MB.bin",
-                    "speedtest.turk.net": "https://speedtest.turk.net:8080/download?size=25000000",
-                    "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.turk.net": "https://speedtest.turk.net:8080/download?size=8000000",
+                    "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net": "https://speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "mxp-it-ping.vultr.com": "https://mxp-it-ping.vultr.com/vultr.com.100MB.bin",
-                    "speedtest.unidata.it.prod.hosts.ooklaserver.net": "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest1.top-ix.org.prod.hosts.ooklaserver.net": "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.unidata.it.prod.hosts.ooklaserver.net": "https://speedtest.unidata.it.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest1.top-ix.org.prod.hosts.ooklaserver.net": "https://speedtest1.top-ix.org.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "waw-pl-ping.vultr.com": "https://waw-pl-ping.vultr.com/vultr.com.100MB.bin",
-                    "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net": "https://gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "hel1-speed.hetzner.com": "https://hel1-speed.hetzner.com/100MB.bin",
-                    "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net": "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net": "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net": "https://speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net": "https://speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "tlv-il-ping.vultr.com": "https://tlv-il-ping.vultr.com/vultr.com.100MB.bin",
-                    "fibertest.bezeq.co.il": "https://fibertest.bezeq.co.il:8080/download?size=25000000",
-                    "speed1.live-mobile.net.prod.hosts.ooklaserver.net": "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net": "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "fibertest.bezeq.co.il": "https://fibertest.bezeq.co.il:8080/download?size=8000000",
+                    "speed1.live-mobile.net.prod.hosts.ooklaserver.net": "https://speed1.live-mobile.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net": "https://speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "bom-in-ping.vultr.com": "https://bom-in-ping.vultr.com/vultr.com.100MB.bin",
                     "blr-in-ping.vultr.com": "https://blr-in-ping.vultr.com/vultr.com.100MB.bin",
-                    "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net": "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest.worldphone.in": "https://speedtest.worldphone.in:8080/download?size=25000000",
-                    "speedtest.tnc.vodafoneidea.com": "https://speedtest.tnc.vodafoneidea.com:8080/download?size=25000000",
+                    "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net": "https://speedtest.logonbroadband.in.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest.worldphone.in": "https://speedtest.worldphone.in:8080/download?size=8000000",
+                    "speedtest.tnc.vodafoneidea.com": "https://speedtest.tnc.vodafoneidea.com:8080/download?size=8000000",
                     "sto-se-ping.vultr.com": "https://sto-se-ping.vultr.com/vultr.com.100MB.bin",
-                    "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net": "https://mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "ams-nl-ping.vultr.com": "https://ams-nl-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.ams1.nl.leaseweb.net": "http://speedtest.ams1.nl.leaseweb.net/100mb.bin",
-                    "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net": "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest.dfn.nl": "https://speedtest.dfn.nl:8080/download?size=25000000",
+                    "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net": "https://ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net": "https://speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest.dfn.nl": "https://speedtest.dfn.nl:8080/download?size=8000000",
                     "fsn1-speed.hetzner.com": "https://fsn1-speed.hetzner.com/100MB.bin",
                     "speedtest.fra1.de.leaseweb.net": "http://speedtest.fra1.de.leaseweb.net/100mb.bin",
-                    "speedtest.internetx.com.prod.hosts.ooklaserver.net": "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "hmb-tc.wsqm.telekom-dienste.de": "https://hmb-tc.wsqm.telekom-dienste.de:8080/download?size=25000000",
-                    "speedtest.58243.as.prod.hosts.ooklaserver.net": "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.internetx.com.prod.hosts.ooklaserver.net": "https://speedtest.internetx.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "hmb-tc.wsqm.telekom-dienste.de": "https://hmb-tc.wsqm.telekom-dienste.de:8080/download?size=8000000",
+                    "speedtest.58243.as.prod.hosts.ooklaserver.net": "https://speedtest.58243.as.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "tor-ca-ping.vultr.com": "https://tor-ca-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.mtl2.ca.leaseweb.net": "http://speedtest.mtl2.ca.leaseweb.net/100mb.bin",
-                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "stottawa.rogers.com": "https://stottawa.rogers.com:8080/download?size=25000000",
+                    "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://toronto.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net": "https://calgary.speedtest.telus.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "stottawa.rogers.com": "https://stottawa.rogers.com:8080/download?size=8000000",
                     "lax-ca-us-ping.vultr.com": "https://lax-ca-us-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.lax12.us.leaseweb.net": "http://speedtest.lax12.us.leaseweb.net/100mb.bin",
-                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/download?size=25000000",
-                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=25000000",
-                    "denver.speedtest.centurylink.net": "https://denver.speedtest.centurylink.net:8080/download?size=25000000",
-                    "speedtest.iad.fdcservers.net": "https://speedtest.iad.fdcservers.net:8080/download?size=25000000",
-                    "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net": "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "seattle.speedtest.centurylink.net": "https://seattle.speedtest.centurylink.net:8080/download?size=8000000",
+                    "speedtest.sjc.sonic.net": "https://speedtest.sjc.sonic.net:8080/download?size=8000000",
+                    "denver.speedtest.centurylink.net": "https://denver.speedtest.centurylink.net:8080/download?size=8000000",
+                    "speedtest.iad.fdcservers.net": "https://speedtest.iad.fdcservers.net:8080/download?size=8000000",
+                    "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net": "https://speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "syd-au-ping.vultr.com": "https://syd-au-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.syd12.au.leaseweb.net": "http://speedtest.syd12.au.leaseweb.net/100mb.bin",
-                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/download?size=25000000",
-                    "mel1.speedtest.telstra.net": "https://mel1.speedtest.telstra.net:8080/download?size=25000000",
-                    "brs1.speedtest.telstra.net": "https://brs1.speedtest.telstra.net:8080/download?size=25000000",
-                    "per1.speedtest.telstra.net": "https://per1.speedtest.telstra.net:8080/download?size=25000000",
-                    "speedtest-sydney.optusnet.com.au": "https://speedtest-sydney.optusnet.com.au:8080/download?size=25000000",
+                    "syd1.speedtest.telstra.net": "https://syd1.speedtest.telstra.net:8080/download?size=8000000",
+                    "mel1.speedtest.telstra.net": "https://mel1.speedtest.telstra.net:8080/download?size=8000000",
+                    "brs1.speedtest.telstra.net": "https://brs1.speedtest.telstra.net:8080/download?size=8000000",
+                    "per1.speedtest.telstra.net": "https://per1.speedtest.telstra.net:8080/download?size=8000000",
+                    "speedtest-sydney.optusnet.com.au": "https://speedtest-sydney.optusnet.com.au:8080/download?size=8000000",
                     "sgp-ping.vultr.com": "https://sgp-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.sin1.sg.leaseweb.net": "http://speedtest.sin1.sg.leaseweb.net/100mb.bin",
-                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/download?size=25000000",
-                    "speedtest.myrepublic.com.sg": "https://speedtest.myrepublic.com.sg:8080/download?size=25000000",
-                    "speedtest10.vqbn.com.prod.hosts.ooklaserver.net": "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net": "https://speedtest.singnet.com.sg.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "m1speedtest1.m1net.com.sg": "https://m1speedtest1.m1net.com.sg:8080/download?size=8000000",
+                    "speedtest.myrepublic.com.sg": "https://speedtest.myrepublic.com.sg:8080/download?size=8000000",
+                    "speedtest10.vqbn.com.prod.hosts.ooklaserver.net": "https://speedtest10.vqbn.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "sel-kor-ping.vultr.com": "https://sel-kor-ping.vultr.com/vultr.com.100MB.bin",
-                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=25000000",
+                    "server-67564.prod.hosts.ooklaserver.net": "https://server-67564.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "hnd-jp-ping.vultr.com": "https://hnd-jp-ping.vultr.com/vultr.com.100MB.bin",
                     "speedtest.tyo11.jp.leaseweb.net": "http://speedtest.tyo11.jp.leaseweb.net/100mb.bin",
-                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/download?size=25000000",
-                    "ookla2.mbspeed.net": "https://ookla2.mbspeed.net:8080/download?size=25000000",
-                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=25000000",
+                    "ookla.mbspeed.net": "https://ookla.mbspeed.net:8080/download?size=8000000",
+                    "ookla2.mbspeed.net": "https://ookla2.mbspeed.net:8080/download?size=8000000",
+                    "speed.udx.icscoe.jp": "https://speed.udx.icscoe.jp:8080/download?size=8000000",
                 ]
                 let jpUpload: [String: String] = [
                     "speedman.hyperoptic.com": "https://speedman.hyperoptic.com:8080/upload",
@@ -1351,35 +1351,35 @@ final class SpeedTestEngine: ObservableObject {
                     "mirrors.tuna.tsinghua.edu.cn": "https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
                     "mirror.nju.edu.cn": "https://mirror.nju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
                     "mirrors.zju.edu.cn": "https://mirrors.zju.edu.cn/ubuntu-releases/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
-                    "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net": "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "speedtest.jsqiuying.com": "https://speedtest.jsqiuying.com:8080/download?size=25000000",
-                    "speedtest.139play.com.prod.hosts.ooklaserver.net": "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "node-112-45-112-83.speedtest.cn": "https://node-112-45-112-83.speedtest.cn:51090/download?size=25000000",
-                    "speedtest1.sc.chinamobile.com": "https://speedtest1.sc.chinamobile.com:8080/download?size=25000000",
-                    "node-183-213-92-194.speedtest.cn": "https://node-183-213-92-194.speedtest.cn:51090/download?size=25000000",
-                    "node-183-213-92-198.speedtest.cn": "https://node-183-213-92-198.speedtest.cn:51090/download?size=25000000",
-                    "node-36-250-1-90.speedtest.cn": "https://node-36-250-1-90.speedtest.cn:51090/download?size=25000000",
-                    "node-124-160-78-98.speedtest.cn": "https://node-124-160-78-98.speedtest.cn:51090/download?size=25000000",
-                    "node-124-93-198-18.speedtest.cn": "https://node-124-93-198-18.speedtest.cn:51090/download?size=25000000",
-                    "node-218-26-162-114.speedtest.cn": "https://node-218-26-162-114.speedtest.cn:51090/download?size=25000000",
-                    "cuscspeed.169ol.com.prod.hosts.ooklaserver.net": "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "node-221-10-136-162.speedtest.cn": "https://node-221-10-136-162.speedtest.cn:51090/download?size=25000000",
-                    "5g.shunicomtest.com.prod.hosts.ooklaserver.net": "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/download?size=25000000",
-                    "beijing.unicomtest.com": "https://beijing.unicomtest.com:8080/download?size=25000000",
-                    "node-218-25-6-190.speedtest.cn": "https://node-218-25-6-190.speedtest.cn:51090/download?size=25000000",
-                    "server-24447.prod.hosts.ooklaserver.net": "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "mobile.shunicomtest.com.prod.hosts.ooklaserver.net": "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=25000000",
-                    "node-59-175-206-86.speedtest.cn": "https://node-59-175-206-86.speedtest.cn:51090/download?size=25000000",
-                    "vipspeedtest8.wuhan.net.cn": "https://vipspeedtest8.wuhan.net.cn:8080/download?size=25000000",
-                    "node-219-150-218-123.speedtest.cn": "https://node-219-150-218-123.speedtest.cn:51090/download?size=25000000",
-                    "node-125-76-88-10.speedtest.cn": "https://node-125-76-88-10.speedtest.cn:51090/download?size=25000000",
-                    "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/download?size=25000000",
-                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/download?size=25000000",
-                    "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=25000000",
+                    "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net": "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest.jsqiuying.com": "https://speedtest.jsqiuying.com:8080/download?size=8000000",
+                    "speedtest.139play.com.prod.hosts.ooklaserver.net": "https://speedtest.139play.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "node-112-45-112-83.speedtest.cn": "https://node-112-45-112-83.speedtest.cn:51090/download?size=8000000",
+                    "speedtest1.sc.chinamobile.com": "https://speedtest1.sc.chinamobile.com:8080/download?size=8000000",
+                    "node-183-213-92-194.speedtest.cn": "https://node-183-213-92-194.speedtest.cn:51090/download?size=8000000",
+                    "node-183-213-92-198.speedtest.cn": "https://node-183-213-92-198.speedtest.cn:51090/download?size=8000000",
+                    "node-36-250-1-90.speedtest.cn": "https://node-36-250-1-90.speedtest.cn:51090/download?size=8000000",
+                    "node-124-160-78-98.speedtest.cn": "https://node-124-160-78-98.speedtest.cn:51090/download?size=8000000",
+                    "node-124-93-198-18.speedtest.cn": "https://node-124-93-198-18.speedtest.cn:51090/download?size=8000000",
+                    "node-218-26-162-114.speedtest.cn": "https://node-218-26-162-114.speedtest.cn:51090/download?size=8000000",
+                    "cuscspeed.169ol.com.prod.hosts.ooklaserver.net": "https://cuscspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "node-221-10-136-162.speedtest.cn": "https://node-221-10-136-162.speedtest.cn:51090/download?size=8000000",
+                    "5g.shunicomtest.com.prod.hosts.ooklaserver.net": "https://5g.shunicomtest.com.prod.hosts.ooklaserver.net:8088/download?size=8000000",
+                    "beijing.unicomtest.com": "https://beijing.unicomtest.com:8080/download?size=8000000",
+                    "node-218-25-6-190.speedtest.cn": "https://node-218-25-6-190.speedtest.cn:51090/download?size=8000000",
+                    "server-24447.prod.hosts.ooklaserver.net": "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "mobile.shunicomtest.com.prod.hosts.ooklaserver.net": "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net": "https://4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net": "https://cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "node-59-175-206-86.speedtest.cn": "https://node-59-175-206-86.speedtest.cn:51090/download?size=8000000",
+                    "vipspeedtest8.wuhan.net.cn": "https://vipspeedtest8.wuhan.net.cn:8080/download?size=8000000",
+                    "node-219-150-218-123.speedtest.cn": "https://node-219-150-218-123.speedtest.cn:51090/download?size=8000000",
+                    "node-125-76-88-10.speedtest.cn": "https://node-125-76-88-10.speedtest.cn:51090/download?size=8000000",
+                    "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/download?size=8000000",
+                    "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/download?size=8000000",
+                    "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
                 ]
                 let uploadURL: [String: String] = [
                     "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net": "https://csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -1420,8 +1420,8 @@ final class SpeedTestEngine: ObservableObject {
                 autoDownloadURLs = Array(sorted.compactMap { mirrorURL[$0.0] }.prefix(10))
                 // 出口是国外 IP（开代理）时国内节点可能连不上，加 Cloudflare 兜底
                 if node == .chinaAuto {
-                    autoDownloadURLs += ["https://speed.cloudflare.com/__down?bytes=25000000",
-                                         "https://speed.cloudflare.com/__down?bytes=25000000"]
+                    autoDownloadURLs += ["https://speed.cloudflare.com/__down?bytes=8000000",
+                                         "https://speed.cloudflare.com/__down?bytes=8000000"]
                 }
                 let cf = "https://speed.cloudflare.com/__up"
                 autoUploadURLs = [cf, cf, cf] + sorted.prefix(10).compactMap { uploadURL[$0.0] }
@@ -1442,7 +1442,7 @@ final class SpeedTestEngine: ObservableObject {
                 }
                 if let ms = sample {
                     samples.append(ms)
-                    ping = samples.min() ?? 0
+                    ping = samples.reduce(0, +) / Double(samples.count)
                 } else {
                     failures += 1
                     loss = Double(failures) / Double(total) * 100
@@ -1452,7 +1452,7 @@ final class SpeedTestEngine: ObservableObject {
             }
             guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
             // 去掉最高和最低的 20%，偶发尖峰不拉高延迟
-            ping = samples.min() ?? 0
+            ping = samples.reduce(0, +) / Double(samples.count)
             var diffs: [Double] = []
             for i in 1..<samples.count { diffs.append(abs(samples[i] - samples[i - 1])) }
             let sortedDiffs = diffs.sorted()
@@ -1530,7 +1530,7 @@ final class SpeedTestEngine: ObservableObject {
         // 多个独立 Session = 多条 TCP 连接，避免 HTTP/2 单连接在高延迟下跑不满
         var sessions: [URLSession] = []
         if isUpload {
-            let payload = Data(count: 25_000_000)
+            let payload = Data(count: 8_000_000)
             let upURLs = ((node.isChina || node == .cloudflare || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK) && !autoUploadURLs.isEmpty)
                 ? autoUploadURLs : node.uploadURLs
             for i in 0..<max(15, upURLs.count * 2) {
@@ -1549,7 +1549,13 @@ final class SpeedTestEngine: ObservableObject {
                 ? autoDownloadURLs : node.downloadURLs
             let requests = urls.map { baseURL -> URLRequest in
                 let sep = baseURL.contains("?") ? "&" : "?"
-                return URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
+                var req = URLRequest(url: URL(string: "\(baseURL)\(sep)r=\(UUID().uuidString)")!)
+                // 固定 8 MB/请求：Ookla/Cloudflare 已用 size/bytes=8000000，
+                // 100MB 静态文件和国内镜像 ISO 用 Range 只取前 8 MB，完了自动续下一包
+                if !baseURL.contains("size=8000000") && !baseURL.contains("bytes=8000000") {
+                    req.setValue("bytes=0-7999999", forHTTPHeaderField: "Range")
+                }
+                return req
             }
             for i in 0..<sessionCount {
                 let startIndex = i % requests.count
