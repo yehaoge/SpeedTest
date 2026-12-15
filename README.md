@@ -6,6 +6,8 @@
   <img src="57D36BA7-00A7-4B03-B85C-37ECF8B680C6.png" width="320" alt="SpeedTest 预览图">
 </p>
 
+## 软件界面
+
 ## 功能
 - 下载、上传、延迟、抖动、丢包测试
 - 实时仪表盘，Mbps / MB/s 切换，刻度均匀分布
