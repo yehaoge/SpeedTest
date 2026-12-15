@@ -1641,9 +1641,8 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 上传结果取结束时仪表盘数据，不取平均
-        if isUpload && smooth > 0 { return smooth }
-        // 下载结果取预热后样本去头去尾的平均，和仪表盘显示对齐
+        // 下载、上传结果都取结束时仪表盘数据，不取平均
+        if smooth > 0 { return smooth }
         if samples.count >= 8 {
             let sorted = samples.sorted()
             let trim = sorted.count / 10
@@ -1948,7 +1947,7 @@ struct NeedleShape: Shape {
 }
 
 func pingFraction(ms: Double) -> Double {
-    let ticks: [Double] = [0, 5, 10, 20, 50, 100, 200, 500, 1000]
+    let ticks: [Double] = [0, 5, 10, 20, 50, 100, 200, 500, 1000, 1500]
     if ms <= 0 { return 0 }
     for i in 1..<ticks.count {
         if ms <= ticks[i] {
@@ -1981,7 +1980,7 @@ struct GaugeView: View {
     let color: Color
 
     var tickLabels: [Int] {
-        if unit == "ms" { return [0, 5, 10, 20, 50, 100, 200, 500, 1000] }
+        if unit == "ms" { return [0, 5, 10, 20, 50, 100, 200, 500, 1000, 1500] }
         return unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
                               : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
     }
