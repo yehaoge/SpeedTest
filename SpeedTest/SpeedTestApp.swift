@@ -1810,7 +1810,7 @@ final class NetworkInfo: ObservableObject {
                let cnData = await Self.fetchData("https://ip.eycit.com/api?ip=\(finalIP)"),
                let cnObj = try? JSONSerialization.jsonObject(with: cnData) as? [String: Any],
                let d = cnObj["data"] as? [String: Any],
-               let country = d["country"] as? String, !country.isEmpty {
+               let country = d["country"] as? String, country == "中国" {
                 let parts = [d["country"], d["province"], d["city"]]
                     .compactMap { $0 as? String }
                     .filter { !$0.isEmpty && $0 != "0" }
@@ -2168,12 +2168,12 @@ struct IPQueryView: View {
         let ip = input.trimmingCharacters(in: .whitespaces)
         guard !ip.isEmpty,
               let encoded = ip.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let url = URL(string: "https://ipwho.is/\(encoded)?lang=zh-CN") else { return }
+              let url = URL(string: lang.lang == .zh ? "https://ipwho.is/\(encoded)?lang=zh-CN" : "https://ipwho.is/\(encoded)") else { return }
         querying = true
         failed = false
         defer { querying = false }
         // 中国 ip2region 库优先，国内 IP 更准
-        if let cnURL = URL(string: "https://ip.eycit.com/api?ip=\(encoded)"),
+        if lang.lang == .zh, let cnURL = URL(string: "https://ip.eycit.com/api?ip=\(encoded)"),
            let (cnData, _) = try? await URLSession.shared.data(from: cnURL),
            let cnObj = try? JSONSerialization.jsonObject(with: cnData) as? [String: Any],
            let d = cnObj["data"] as? [String: Any],
