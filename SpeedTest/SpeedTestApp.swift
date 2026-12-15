@@ -1830,6 +1830,20 @@ struct NeedleShape: Shape {
     }
 }
 
+func gaugeFraction(mbps: Double, mbPerSec: Bool) -> Double {
+    let ticks: [Double] = mbPerSec ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
+                                   : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
+    let v = mbPerSec ? mbps / 8 : mbps
+    if v <= 0 { return 0 }
+    for i in 1..<ticks.count {
+        if v <= ticks[i] {
+            let t = (v - ticks[i - 1]) / (ticks[i] - ticks[i - 1])
+            return (Double(i - 1) + t) / Double(ticks.count - 1)
+        }
+    }
+    return 1
+}
+
 struct GaugeView: View {
     let value: Double
     let unit: String
@@ -1856,9 +1870,10 @@ struct GaugeView: View {
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
             // 刻度数字
-            ForEach(unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
-                                   : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000], id: \.self) { tick in
-                let frac = log10(1 + Double(tick) * (unit == "MB/s" ? 8 : 1)) / log10(5001)
+            let ticks = unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
+                                       : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
+            ForEach(Array(ticks.enumerated()), id: \.offset) { idx, tick in
+                let frac = Double(idx) / Double(ticks.count - 1)
                 let angle = (-135 + 270 * frac) * Double.pi / 180
                 Text("\(tick)")
                     .font(.system(size: 11, weight: .medium, design: .rounded))
@@ -1869,12 +1884,12 @@ struct GaugeView: View {
             // 指针
             NeedleShape()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 40, height: 216)
+                .frame(width: 26, height: 190)
                 .rotationEffect(.degrees(-135 + 270 * max(0, min(1, fraction))))
                 .animation(.easeOut(duration: 0.3), value: fraction)
             Circle()
                 .fill(Color(red: 0.13, green: 0.15, blue: 0.22))
-                .frame(width: 38, height: 38)
+                .frame(width: 30, height: 30)
 
             VStack(spacing: 2) {
                 Text(formatSpeed(value))
@@ -2009,7 +2024,7 @@ struct IPQueryView: View {
                         .disabled(querying || input.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     .padding()
-                    .liquidGlass(corner: 16)
+                    .liquidGlassWhite(corner: 16)
                     if failed {
                         Text(t(.queryFailed)).foregroundStyle(.red)
                     }
@@ -2026,7 +2041,7 @@ struct IPQueryView: View {
                             }
                         }
                         .padding()
-                        .liquidGlass(corner: 16)
+                        .liquidGlassWhite(corner: 16)
                     }
                     Text(t(.phoneQueryTitle)).font(.subheadline).foregroundStyle(.secondary)
                     HStack {
@@ -2040,7 +2055,7 @@ struct IPQueryView: View {
                         .disabled(phoneQuerying || phoneInput.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     .padding()
-                    .liquidGlass(corner: 16)
+                    .liquidGlassWhite(corner: 16)
                     if phoneFailed {
                         Text(t(.phoneFailed)).foregroundStyle(.red)
                     }
@@ -2057,7 +2072,7 @@ struct IPQueryView: View {
                             }
                         }
                         .padding()
-                        .liquidGlass(corner: 16)
+                        .liquidGlassWhite(corner: 16)
                     }
                 }
                 .padding()
@@ -2264,6 +2279,18 @@ struct PressEffect: ViewModifier {
 
 extension View {
     @ViewBuilder
+    @ViewBuilder
+    func liquidGlassWhite(corner: CGFloat = 16) -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.tint(.white.opacity(0.55)),
+                             in: RoundedRectangle(cornerRadius: corner))
+                .overlay(RoundedRectangle(cornerRadius: corner)
+                    .stroke(Color.gray.opacity(0.25), lineWidth: 1))
+        } else {
+            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
+        }
+    }
+
     func liquidGlass(corner: CGFloat = 16) -> some View {
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular.tint(Color(red: 0.94, green: 0.95, blue: 0.99).opacity(0.55)),
@@ -2602,7 +2629,7 @@ struct ContentView: View {
                           title: t(engine.phase.titleKey), color: engine.phase.color)
             } else {
                 // 对数刻度：0–5000 Mbps（弧度按 Mbps 算，数字按所选单位显示）
-                let frac = min(1, log10(1 + engine.liveSpeed) / log10(5001))
+                let frac = gaugeFraction(mbps: engine.liveSpeed, mbPerSec: unit == .mbps ? false : true)
                 GaugeView(value: unit.convert(engine.liveSpeed), unit: unit.label,
                           fraction: frac,
                           title: t(engine.phase.titleKey), color: engine.phase.color)
