@@ -1733,7 +1733,7 @@ final class NetworkInfo: ObservableObject {
     }
 
     // 带超时的请求，避免某个接口卡住导致刷新按钮一直灰着
-    static func fetchData(_ urlString: String, timeout: TimeInterval = 8) async -> Data? {
+    static func fetchData(_ urlString: String, timeout: TimeInterval = 5) async -> Data? {
         guard let url = URL(string: urlString) else { return nil }
         var req = URLRequest(url: url)
         req.timeoutInterval = timeout
@@ -1786,11 +1786,6 @@ final class NetworkInfo: ObservableObject {
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String],
                let ip = obj["ip"], ip.contains(":") {
                 v6 = ip
-            }
-            // 至少转 0.8 秒，让用户看得出正在刷新
-            let elapsed = Date().timeIntervalSince(start)
-            if elapsed < 0.8 {
-                try? await Task.sleep(nanoseconds: UInt64((0.8 - elapsed) * 1_000_000_000))
             }
             // 主界面归属地也用中国 ip2region 库
             let finalIP = dict["ip"] ?? whoIP ?? v4Fallback
