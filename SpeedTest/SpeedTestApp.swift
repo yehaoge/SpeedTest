@@ -1830,6 +1830,18 @@ struct NeedleShape: Shape {
     }
 }
 
+func pingFraction(ms: Double) -> Double {
+    let ticks: [Double] = [0, 5, 10, 20, 50, 100, 200, 500, 1000]
+    if ms <= 0 { return 0 }
+    for i in 1..<ticks.count {
+        if ms <= ticks[i] {
+            let t = (ms - ticks[i - 1]) / (ticks[i] - ticks[i - 1])
+            return (Double(i - 1) + t) / Double(ticks.count - 1)
+        }
+    }
+    return 1
+}
+
 func gaugeFraction(mbps: Double, mbPerSec: Bool) -> Double {
     let ticks: [Double] = mbPerSec ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
                                    : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
@@ -1852,8 +1864,9 @@ struct GaugeView: View {
     let color: Color
 
     var tickLabels: [Int] {
-        unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
-                       : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
+        if unit == "ms" { return [0, 5, 10, 20, 50, 100, 200, 500, 1000] }
+        return unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
+                              : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
     }
 
     var body: some View {
@@ -2318,7 +2331,7 @@ struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
     @StateObject private var info = NetworkInfo()
     @StateObject private var lang = LanguageManager()
-    @AppStorage("speed.unit") private var unitRaw = SpeedUnit.mbps.rawValue
+    @State private var unitRaw = SpeedUnit.mbps.rawValue
     @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
     @State private var showIPQuery = false
@@ -2629,7 +2642,7 @@ struct ContentView: View {
             Spacer().frame(height: 10)
             if engine.phase == .ping {
                 GaugeView(value: engine.ping, unit: "ms",
-                          fraction: min(1, engine.ping / 200),
+                          fraction: pingFraction(ms: engine.ping),
                           title: t(engine.phase.titleKey), color: engine.phase.color)
             } else {
                 // 对数刻度：0–5000 Mbps（弧度按 Mbps 算，数字按所选单位显示）
