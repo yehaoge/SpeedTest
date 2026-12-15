@@ -1402,6 +1402,7 @@ final class SpeedTestEngine: ObservableObject {
                     "node-58-49-35-34.speedtest.cn": "https://node-58-49-35-34.speedtest.cn:51090/download?size=8000000",
                     "speedtest1.online.sh.cn": "https://speedtest1.online.sh.cn:8080/download?size=8000000",
                     "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
+                    "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/download?size=8000000",
                     "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:51090/download?size=8000000",
                     "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:51090/download?size=8000000",
@@ -1736,7 +1737,6 @@ final class NetworkInfo: ObservableObject {
     }
 
     func refresh() {
-        guard !isRefreshing else { return }
         isRefreshing = true
         localIP = Self.wifiIPAddress() ?? "—"
         subnetMask = Self.wifiSubnetMask() ?? "—"
@@ -1787,7 +1787,7 @@ final class NetworkInfo: ObservableObject {
         if node == "—", let v = d.string(forKey: "cache.node") { node = v }
         if ipv6 == "—", let v = d.string(forKey: "cache.ipv6") { ipv6 = v }
         Task {
-            if let data = await Self.fetchData("https://www.cloudflare.com/cdn-cgi/trace", timeout: 4),
+            if let data = await Self.fetchData("https://www.cloudflare.com/cdn-cgi/trace?t=\(Int(Date().timeIntervalSince1970))", timeout: 4),
                let text = String(data: data, encoding: .utf8) {
                 var dict: [String: String] = [:]
                 for line in text.split(separator: "\n") {
@@ -1804,7 +1804,7 @@ final class NetworkInfo: ObservableObject {
             }
         }
         Task {
-            if let data = await Self.fetchData("https://ipwho.is/?lang=zh-CN", timeout: 4),
+            if let data = await Self.fetchData("https://ipwho.is/?lang=zh-CN&t=\(Int(Date().timeIntervalSince1970))", timeout: 4),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                (obj["success"] as? Bool) == true {
                 let parts = [obj["country"], obj["region"], obj["city"]]
@@ -1814,7 +1814,7 @@ final class NetworkInfo: ObservableObject {
                     ispName = (conn["isp"] as? String) ?? (conn["org"] as? String)
                 }
                 await MainActor.run {
-                    if self.publicIP == "—", let ip = obj["ip"] as? String, ip.contains(".") {
+                    if let ip = obj["ip"] as? String, ip.contains(".") {
                         self.publicIP = ip; d.set(ip, forKey: "cache.ip")
                     }
                     if self.countryCode.isEmpty, let cc = obj["country_code"] as? String {
@@ -1849,11 +1849,11 @@ final class NetworkInfo: ObservableObject {
             }
         }
         Task {
-            if let data = await Self.fetchData("https://api.ipify.org?format=json", timeout: 4),
+            if let data = await Self.fetchData("https://api.ipify.org?format=json&t=\(Int(Date().timeIntervalSince1970))", timeout: 4),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String],
                let ip = obj["ip"] {
                 await MainActor.run {
-                    if self.publicIP == "—" { self.publicIP = ip; d.set(ip, forKey: "cache.ip") }
+                    self.publicIP = ip; d.set(ip, forKey: "cache.ip")
                     self.isRefreshing = false
                 }
             }
