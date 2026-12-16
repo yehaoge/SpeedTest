@@ -2558,10 +2558,16 @@ struct FrostedSheetBackground: ViewModifier {
     var frosted: Bool = true
     func body(content: Content) -> some View {
         if frosted {
+            // 查询页自带冰川蓝渐变底，磨砂卡片才透得出蓝色；
+            // 只靠 ultraThinMaterial 时，底下主页是珍珠白，磨砂看起来就是纯白
+            let glacier = LinearGradient(colors: [Color(red: 0.92, green: 0.96, blue: 1.0),
+                                                  Color(red: 0.72, green: 0.85, blue: 1.0),
+                                                  Color(red: 0.55, green: 0.75, blue: 1.0)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing)
             if #available(iOS 16.4, *) {
-                content.presentationBackground(.ultraThinMaterial)
+                content.presentationBackground(glacier)
             } else {
-                content.background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
+                content.background(Rectangle().fill(glacier).ignoresSafeArea())
             }
         } else {
             content.background(Color.white.ignoresSafeArea())
@@ -2907,7 +2913,8 @@ struct IPQueryView: View {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-                    self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.45))))
+                    self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.30))))
+                        .overlay(RoundedRectangle(cornerRadius: corner).stroke(Color.white.opacity(0.65), lineWidth: 1))
     }
 
     // 轻量玻璃：嵌在大玻璃卡片里面的小卡片用，不再叠一层毛玻璃模糊和阴影，滑动更顺
