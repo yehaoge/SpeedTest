@@ -3214,6 +3214,17 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .liquidGlassLite(corner: 16)
+                    Link(destination: URL(string: "https://qr.alipay.com/fkx10167tqtuschqxs28u57")!) {
+                        HStack(spacing: 4) {
+                            Text("支持作者")
+                            Image(systemName: "arrow.up.right.square")
+                        }
+                        .font(.headline)
+                        .foregroundColor(.blue)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .liquidGlassLite(corner: 16)
                     // 软件介绍：文字在框内上下滚动查看，长按可复制
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
@@ -3332,9 +3343,9 @@ struct ContentView: View {
         HStack(spacing: 10) {
             metric(t(.download), unit.convert(engine.download), unit.label, "arrow.down.circle.fill", .blue)
             metric(t(.upload), unit.convert(engine.upload), unit.label, "arrow.up.circle.fill", .green)
-            metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange)
-            metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink)
-            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase == .done || engine.phase == .download || engine.phase == .upload)
+            metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange, alwaysShow: engine.phase != .idle)
+            metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink, alwaysShow: engine.phase != .idle)
+            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase != .idle)
         }
     }
 
