@@ -2556,7 +2556,12 @@ struct TrendChart: View {
 
 struct FrostedSheetBackground: ViewModifier {
     func body(content: Content) -> some View {
-        content
+        content.background(
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Rectangle().fill(Color.white.opacity(0.35))
+            }.ignoresSafeArea()
+        )
     }
 }
 
@@ -2902,7 +2907,7 @@ struct IPQueryView: View {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-                    self.background(RoundedRectangle(cornerRadius: corner).fill(Color(red: 0.95, green: 0.95, blue: 0.97)))
+                    self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.45))))
     }
 
     @ViewBuilder
@@ -3185,9 +3190,7 @@ struct ContentView: View {
                     .liquidGlass(corner: 16)
                 }
                 .padding()
-            .background(
-                Color.white.ignoresSafeArea()
-            )
+            .modifier(FrostedSheetBackground())
             .navigationTitle(t(.about))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
