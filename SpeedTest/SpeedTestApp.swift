@@ -2919,8 +2919,12 @@ struct IPQueryView: View {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-                    self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.30))))
-                        .overlay(RoundedRectangle(cornerRadius: corner).stroke(Color.white.opacity(0.65), lineWidth: 1))
+        if #available(iOS 26, *) {
+            self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.30))))
+                .overlay(RoundedRectangle(cornerRadius: corner).stroke(Color.white.opacity(0.65), lineWidth: 1))
+        } else {
+            self.liquidGlassLite(corner: corner)
+        }
     }
 
     // 轻量玻璃：嵌在大玻璃卡片里面的小卡片用，不再叠一层毛玻璃模糊和阴影，滑动更顺
@@ -2940,6 +2944,7 @@ extension View {
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
+        if #available(iOS 26, *) {
         self
             .background(
                 ZStack {
@@ -2955,6 +2960,9 @@ extension View {
                                            startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 6)
+        } else {
+            self.liquidGlassLite(corner: corner)
+        }
     }
 }
 
