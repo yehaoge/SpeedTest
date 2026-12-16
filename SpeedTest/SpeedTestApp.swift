@@ -2559,9 +2559,7 @@ struct FrostedSheetBackground: ViewModifier {
     func body(content: Content) -> some View {
         if frosted {
             if #available(iOS 16.4, *) {
-                content
-                    .background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
-                    .presentationBackground(.ultraThinMaterial)
+                content.presentationBackground(.ultraThinMaterial)
             } else {
                 content.background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
             }
