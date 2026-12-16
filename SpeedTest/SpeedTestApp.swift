@@ -2511,7 +2511,7 @@ struct TrendChart: View {
                             p.move(to: CGPoint(x: 0, y: y))
                             p.addLine(to: CGPoint(x: geo.size.width, y: y))
                         }
-                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                        .stroke(Color.gray.opacity(0.2), lineWidth: 1.6)
                     }
                     line(download, size: geo.size, maxV: maxV, color: .blue)
                     line(upload, size: geo.size, maxV: maxV, color: .green)
@@ -2912,7 +2912,7 @@ extension View {
                 ZStack {
                     RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial)
                     RoundedRectangle(cornerRadius: corner)
-                        .fill(LinearGradient(colors: [Color.white.opacity(0.88), Color.white.opacity(0.62), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.72), Color.white.opacity(0.28), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
             )
