@@ -2912,13 +2912,13 @@ extension View {
                 ZStack {
                     RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial)
                     RoundedRectangle(cornerRadius: corner)
-                        .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.08), Color.blue.opacity(0.06)],
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.08), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: corner)
-                    .stroke(LinearGradient(colors: [Color.white.opacity(0.9), Color.white.opacity(0.25), Color.blue.opacity(0.18)],
+                    .stroke(LinearGradient(colors: [Color.white.opacity(0.9), Color.white.opacity(0.25), Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.45)],
                                            startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 6)
@@ -2986,7 +2986,7 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .background(Rectangle().fill(Color.white).overlay(Color.white.opacity(0.55)).ignoresSafeArea())
+            .background(LinearGradient(colors: [Color(red: 0.97, green: 0.98, blue: 1.0), Color(red: 0.82, green: 0.90, blue: 1.0), Color(red: 0.94, green: 0.97, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
             .navigationTitle(t(.title))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -3320,12 +3320,14 @@ struct ContentView: View {
         } label: {
             Text(engine.isRunning ? t(.stop) : (engine.phase == .done ? t(.again) : t(.start)))
                 .font(.subheadline.weight(.semibold))
+                .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 9)
+                .padding(.vertical, 12)
+                .background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: engine.isRunning ? [Color.red.opacity(0.75), Color.red] : [Color(red: 0.35, green: 0.65, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.95)], startPoint: .top, endPoint: .bottom)))
+                .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.white.opacity(0.7), lineWidth: 1))
+                .shadow(color: Color.blue.opacity(0.25), radius: 10, x: 0, y: 5)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(engine.isRunning ? .red : .blue)
-        .controlSize(.regular)
+        .buttonStyle(.plain)
     }
 
     // 历史记录
