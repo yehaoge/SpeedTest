@@ -76,7 +76,7 @@ targets:
           ls "$APP" | grep AppIcon
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.speedtest
+        PRODUCT_BUNDLE_IDENTIFIER: com.yehaoge.speedtest
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: 1.1.2
         CURRENT_PROJECT_VERSION: "16"
