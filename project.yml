@@ -9,14 +9,34 @@ targets:
     platform: iOS
     sources: [SpeedTest]
     preBuildScripts:
-      # 图标 PNG 以 base64 文本存仓库；编译后解码、生成各尺寸，直接注入 .app 并写 Info.plist
-      - name: Inject App Icon
+      - name: Generate App Icon Set
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          ICONSET="$SRCROOT/SpeedTest/Assets.xcassets/AppIcon.appiconset"
+          python3 -c "import base64,sys; open('/tmp/icon-1024.png','wb').write(base64.b64decode(open(sys.argv[1]).read()))" "$SRCROOT/SpeedTest/icon-1024.png.b64"
+          sips -z 40 40 /tmp/icon-1024.png --out "$ICONSET/icon-20@2x.png" >/dev/null
+          sips -z 60 60 /tmp/icon-1024.png --out "$ICONSET/icon-20@3x.png" >/dev/null
+          sips -z 58 58 /tmp/icon-1024.png --out "$ICONSET/icon-29@2x.png" >/dev/null
+          sips -z 87 87 /tmp/icon-1024.png --out "$ICONSET/icon-29@3x.png" >/dev/null
+          sips -z 80 80 /tmp/icon-1024.png --out "$ICONSET/icon-40@2x.png" >/dev/null
+          sips -z 120 120 /tmp/icon-1024.png --out "$ICONSET/icon-40@3x.png" >/dev/null
+          sips -z 120 120 /tmp/icon-1024.png --out "$ICONSET/icon-60@2x.png" >/dev/null
+          sips -z 180 180 /tmp/icon-1024.png --out "$ICONSET/icon-60@3x.png" >/dev/null
+          sips -z 20 20 /tmp/icon-1024.png --out "$ICONSET/icon-20@1x.png" >/dev/null
+          sips -z 29 29 /tmp/icon-1024.png --out "$ICONSET/icon-29@1x.png" >/dev/null
+          sips -z 40 40 /tmp/icon-1024.png --out "$ICONSET/icon-40@1x.png" >/dev/null
+          sips -z 76 76 /tmp/icon-1024.png --out "$ICONSET/icon-76@1x.png" >/dev/null
+          sips -z 152 152 /tmp/icon-1024.png --out "$ICONSET/icon-76@2x.png" >/dev/null
+          sips -z 167 167 /tmp/icon-1024.png --out "$ICONSET/icon-83.5@2x.png" >/dev/null
+          sips -z 1024 1024 /tmp/icon-1024.png --out "$ICONSET/icon-1024.png" >/dev/null
+    postBuildScripts:
+      - name: Inject Icon And Info
         basedOnDependencyAnalysis: false
         script: |
           set -e
           APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
-          mkdir -p "$APP"
-          python3 -c "import base64,sys; d=base64.b64decode(open(sys.argv[1]).read()); open('/tmp/icon-1024.png','wb').write(d); open(sys.argv[2],'wb').write(d)" "$SRCROOT/SpeedTest/icon-1024.png.b64" "$SRCROOT/SpeedTest/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+          python3 -c "import base64,sys; open('/tmp/icon-1024.png','wb').write(base64.b64decode(open(sys.argv[1]).read()))" "$SRCROOT/SpeedTest/icon-1024.png.b64"
           gen() { sips -z "$2" "$2" /tmp/icon-1024.png --out "$APP/$1" >/dev/null; }
           gen "AppIcon20x20@2x.png" 40
           gen "AppIcon20x20@3x.png" 60
@@ -28,15 +48,9 @@ targets:
           gen "AppIcon60x60@3x.png" 180
           gen "AppIcon76x76@2x.png" 152
           gen "AppIcon83.5x83.5@2x.png" 167
-          gen "AppIcon20x20.png" 40
-          gen "AppIcon29x29.png" 58
-          gen "AppIcon40x40.png" 80
           gen "AppIcon60x60.png" 180
-          gen "AppIcon76x76.png" 152
-          gen "AppIcon83.5x83.5.png" 167
-          gen "AppIcon1024x1024.png" 1024
           PB=/usr/libexec/PlistBuddy
-          if [ -f "$APP/Info.plist" ]; then
+          $PB -c "Delete :CFBundleIconName" "$APP/Info.plist" 2>/dev/null || true
           for KEY in CFBundleIcons "CFBundleIcons~ipad"; do
             $PB -c "Delete :$KEY" "$APP/Info.plist" 2>/dev/null || true
             $PB -c "Add :$KEY dict" "$APP/Info.plist"
@@ -46,7 +60,6 @@ targets:
               $PB -c "Add :$KEY:CFBundlePrimaryIcon:CFBundleIconFiles: string $n" "$APP/Info.plist"
             done
           done
-          # Leaseweb 测速节点只有 HTTP，给该域名开 ATS 例外
           $PB -c "Delete :NSAppTransportSecurity" "$APP/Info.plist" 2>/dev/null || true
           $PB -c "Add :NSAppTransportSecurity dict" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains dict" "$APP/Info.plist"
@@ -58,23 +71,13 @@ targets:
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
           $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
           $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
-          fi
           ls "$APP" | grep AppIcon
-    postBuildScripts:
-      - name: Inject Info
-        basedOnDependencyAnalysis: false
-        script: |
-          set -e
-          APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
-          PB=/usr/libexec/PlistBuddy
-          $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
-          $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.speedtest
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: 1.1.2
-        CURRENT_PROJECT_VERSION: "14"
+        CURRENT_PROJECT_VERSION: "15"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_CFBundleDisplayName: 网络测速
