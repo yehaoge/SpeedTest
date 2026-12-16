@@ -2907,9 +2907,25 @@ extension View {
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
-                    self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial))
+        self
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: corner)
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.08), Color.blue.opacity(0.06)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: corner)
+                    .stroke(LinearGradient(colors: [Color.white.opacity(0.9), Color.white.opacity(0.25), Color.blue.opacity(0.18)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 6)
     }
 }
+
+
 
 struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
