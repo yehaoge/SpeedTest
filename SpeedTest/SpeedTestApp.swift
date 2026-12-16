@@ -3128,7 +3128,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.45))))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
                 }
