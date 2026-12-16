@@ -13,7 +13,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           set -e
-          ICONSET="$SRCROOT/SpeedTest/Assets.xcassets/AppIcon.appiconset"
+          ICONSET="$SRCROOT/SpeedTest/Assets.xcassets/AppIconBlue.appiconset"
           python3 -c "import base64,sys; open('/tmp/icon-1024.png','wb').write(base64.b64decode(open(sys.argv[1]).read()))" "$SRCROOT/SpeedTest/icon-1024.png.b64"
           sips -z 40 40 /tmp/icon-1024.png --out "$ICONSET/icon-20@2x.png" >/dev/null
           sips -z 60 60 /tmp/icon-1024.png --out "$ICONSET/icon-20@3x.png" >/dev/null
@@ -38,25 +38,26 @@ targets:
           APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
           python3 -c "import base64,sys; open('/tmp/icon-1024.png','wb').write(base64.b64decode(open(sys.argv[1]).read()))" "$SRCROOT/SpeedTest/icon-1024.png.b64"
           gen() { sips -z "$2" "$2" /tmp/icon-1024.png --out "$APP/$1" >/dev/null; }
-          gen "AppIcon20x20@2x.png" 40
-          gen "AppIcon20x20@3x.png" 60
-          gen "AppIcon29x29@2x.png" 58
-          gen "AppIcon29x29@3x.png" 87
-          gen "AppIcon40x40@2x.png" 80
-          gen "AppIcon40x40@3x.png" 120
-          gen "AppIcon60x60@2x.png" 120
-          gen "AppIcon60x60@3x.png" 180
-          gen "AppIcon76x76@2x.png" 152
-          gen "AppIcon83.5x83.5@2x.png" 167
-          gen "AppIcon60x60.png" 180
+          gen "AppIconBlue20x20@2x.png" 40
+          gen "AppIconBlue20x20@3x.png" 60
+          gen "AppIconBlue29x29@2x.png" 58
+          gen "AppIconBlue29x29@3x.png" 87
+          gen "AppIconBlue40x40@2x.png" 80
+          gen "AppIconBlue40x40@3x.png" 120
+          gen "AppIconBlue60x60@2x.png" 120
+          gen "AppIconBlue60x60@3x.png" 180
+          gen "AppIconBlue76x76@2x.png" 152
+          gen "AppIconBlue83.5x83.5@2x.png" 167
+          gen "AppIconBlue60x60.png" 180
           PB=/usr/libexec/PlistBuddy
           $PB -c "Delete :CFBundleIconName" "$APP/Info.plist" 2>/dev/null || true
+          $PB -c "Add :CFBundleIconName string AppIconBlue" "$APP/Info.plist"
           for KEY in CFBundleIcons "CFBundleIcons~ipad"; do
             $PB -c "Delete :$KEY" "$APP/Info.plist" 2>/dev/null || true
             $PB -c "Add :$KEY dict" "$APP/Info.plist"
             $PB -c "Add :$KEY:CFBundlePrimaryIcon dict" "$APP/Info.plist"
             $PB -c "Add :$KEY:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP/Info.plist"
-            for n in AppIcon20x20 AppIcon29x29 AppIcon40x40 AppIcon60x60 AppIcon76x76 AppIcon83.5x83.5; do
+            for n in AppIconBlue20x20 AppIconBlue29x29 AppIconBlue40x40 AppIconBlue60x60 AppIconBlue76x76 AppIconBlue83.5x83.5; do
               $PB -c "Add :$KEY:CFBundlePrimaryIcon:CFBundleIconFiles: string $n" "$APP/Info.plist"
             done
           done
@@ -71,13 +72,14 @@ targets:
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
           $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
           $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
+          cp "$APP/AppIconBlue60x60.png" "$APP/AppIcon60x60.png"
           ls "$APP" | grep AppIcon
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.speedtest
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: 1.1.2
-        CURRENT_PROJECT_VERSION: "15"
+        CURRENT_PROJECT_VERSION: "16"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_CFBundleDisplayName: 网络测速
@@ -85,7 +87,7 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconBlue
 # 显式声明 scheme，保证 CI 里 xcodebuild -scheme SpeedTest 一定找得到
 schemes:
   SpeedTest:
