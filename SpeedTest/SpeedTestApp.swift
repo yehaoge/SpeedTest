@@ -905,7 +905,7 @@ final class SpeedTestEngine: ObservableObject {
 
             progress = 1
             phase = .done
-            liveSpeed = upload   // 测完仪表盘停在上传结束结果，和卡片一致
+            liveSpeed = 0   // 测完仪表盘清零
 
             let result = TestResult(date: Date(), download: download, upload: upload,
                                     ping: ping, jitter: jitter, loss: loss, ip: ip)
@@ -1660,7 +1660,7 @@ final class SpeedTestEngine: ObservableObject {
             let dt = now.timeIntervalSince(lastTime)
             if dt > 0 {
                 let inst = Double(bytes - lastBytes) * 8 / dt / 1_000_000
-                smooth = smooth * 0.85 + inst * 0.15
+                smooth = smooth == 0 ? inst : smooth * 0.5 + inst * 0.5
                 // 包大小随速度动态调节：慢时 1MB，快时最高 25MB
                 counter.setPacketSize(Int(min(25.0, max(1.0, smooth / 40.0)) * 1_000_000))
                 liveSpeed = smooth
