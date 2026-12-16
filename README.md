@@ -21,11 +21,12 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
 - 实时仪表盘：Mbps / MB/s 切换，启动默认 Mbps，刻度均匀分布，最大 5000 Mbps
 - 延迟测试自动切换 ms 刻度
 - 国内节点：
-  - 自动：移动、联通、电信、教育网全部线路一起测，优先最快
-  - 中国移动：福州、南京、杭州、成都
+  - 自动：移动、联通、电信、广电、教育网全部线路一起测，优先最快
+  - 中国移动：广州、深圳、北京、福州、南京、杭州、成都
   - 中国联通：福州、杭州、大连、太原、成都、南充、上海、北京、沈阳
   - 中国电信：南京、镇江、苏州、杭州、宁波、武汉、新乡、兰州、上海、扬州
-  - 中国教育网：清华、南大、浙大、中科大、南航、同济
+  - 中国广电：绥化、重庆
+  - 中国教育网：清华、南大、浙大、中科大、南航、同济、苏州昆山
   - 下载镜像：华为云、清华大学、南京大学、浙江大学
 - 全球节点：
   - 自动：所有全球节点全部线路一起测，优先最快
@@ -50,7 +51,7 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
   - 西班牙：马德里、瓦伦西亚
   - 英国：伦敦、爱丁堡、曼彻斯特、利物浦
 - 网络信息：连接类型、蜂窝制式、本地 IP、子网掩码、公网 IPv4 / IPv6、出口节点、IP 归属地、运营商
-- IP 地址和手机号码归属地查询，支持国际号码识别
+- IP 地址和手机号码归属地查询，支持国际号码识别，离线也可以查询手机号码
 - 历史记录、趋势图、最高 / 最低 / 平均对比
 - 语言跟随系统语言切换（中文 / 英文）
 - 测速中可随时停止
@@ -64,3 +65,4 @@ Download the IPA and sign it for installation using AltStore or Sideloadly
 speedtest 开源免费。如果它对你有帮助，欢迎自愿捐赠，支持后续开发。
 
 Speedtest is open‑source and free. If it is helpful to you, feel free to make a voluntary donation to support future development.
+
