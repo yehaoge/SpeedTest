@@ -190,7 +190,7 @@ final class LanguageManager: ObservableObject {
             "「网络测速」是一款简洁的网速测试工具，一次测完下载、上传、延迟（Ping）、抖动和丢包。\n\n• 实时仪表盘：测速过程动态显示，中途可随时停止\n• 多节点选择：国内自动 / 移动 / 联通 / 电信；全球自动及香港、台湾、日本、韩国、新加坡、澳大利亚、美国、加拿大、德国、荷兰、瑞典、印度、以色列、芬兰、波兰、意大利、土耳其、西班牙、英国等二十多个节点\n• 网络信息：连接方式、蜂窝制式、局域网 IP、子网掩码、公网 IPv4 / IPv6、出口地区\n• IP 和手机号码归属地：自动显示 IP 归属地与运营商，点一下可查询任意 IP 和手机号码，国际号码带 + 区号可识别国家\n• 历史记录：自动保存，趋势图对比最高 / 最低 / 平均与稳定性\n• Mbps / MB/s 单位切换，中英文切换",
             "Speed Test measures download, upload, ping, jitter and packet loss in one run.\n\n• Live gauge with tap-to-stop during a test\n• Many servers: China Auto / Mobile / Unicom / Telecom; Global Auto plus Hong Kong, Taiwan, Japan, Korea, Singapore, Australia, USA, Canada, Germany, Netherlands, Sweden, India, Israel, Finland, Poland, Italy, Turkey, Spain, United Kingdom and more\n• Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit region\n• IP & phone lookup: your IP location and ISP shown automatically; tap to look up any IP or phone number, with + country codes recognized\n• History saved automatically with a trend chart and max / min / average stats\n• Mbps / MB/s units and Chinese / English language"
         ),
-        .authorQQ: ("作者 QQ：1749824662", "Author QQ: 1749824662"),
+        .authorQQ: ("关于作者", "About the Author"),
         .aboutNote: (
             "国内下载走华为云、清华、南大、浙大四镜像加三网各地区节点并行、优先最快路线，上传走三网节点加 Cloudflare 全球线路兜底；全球下载多线路并行、失败自动切换，日本 5 条、韩国 2 条、新加坡 6 条、澳大利亚 7 条、美国 7 条、加拿大 6 条地区线路全部测延迟，下载、上传优先最快路线，上传带 Cloudflare 兜底，延迟用 TCP 握手测最快线路并去掉尖峰，数字又快又稳。开着代理或 VPN 时，测到的是代理线路的速度和延迟；想测真实宽带，请关掉代理再测。蜂窝网络测速会消耗较多流量，建议在 Wi-Fi 下使用。右上角地球图标切换语言，刷新图标重新获取 IP 信息。",
             "China downloads run over Huawei Cloud, Tsinghua, Nanjing and Zhejiang university mirrors plus carrier nodes across regions in parallel, preferring the fastest route; uploads use carrier nodes with a Cloudflare global fallback; Global downloads run over many routes in parallel with automatic failover; Japan (5 routes), Korea (2), Singapore (6), Australia (7), USA (7) and Canada (6) probe every regional route and prefer the fastest for download and upload, with a Cloudflare upload fallback; ping uses the fastest TCP-handshake route with spikes trimmed, for fast and stable numbers. With a proxy or VPN on, you measure the proxy route; turn it off to measure your real connection. Testing on cellular uses a lot of data, so Wi-Fi is recommended. The globe icon switches language; the refresh icon re-checks your IP info."
@@ -3203,7 +3203,7 @@ struct ContentView: View {
                     Text("\(t(.versionLabel)) \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")")
                         .font(.subheadline)
                         .foregroundColor(Color.secondary)
-                    Link(destination: URL(string: "https://github.com/yehaoge/SpeedTest")!) {
+                    Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) {
                         HStack(spacing: 4) {
                             Text(t(.authorQQ))
                             Image(systemName: "arrow.up.right.square")
@@ -3334,7 +3334,7 @@ struct ContentView: View {
             metric(t(.upload), unit.convert(engine.upload), unit.label, "arrow.up.circle.fill", .green)
             metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange)
             metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink)
-            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase != .idle)
+            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase == .done || engine.phase == .download || engine.phase == .upload)
         }
     }
 
