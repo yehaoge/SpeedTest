@@ -2451,7 +2451,8 @@ struct GaugeView: View {
                 .fill(color)
                 .frame(width: 26, height: 26)
                 .overlay(Circle().stroke(Color.white, lineWidth: 5))
-                .offset(x: -80, y: 80)
+                .offset(x: 124 * sin((-135 + 270 * max(0, min(1, fraction))) * Double.pi / 180), y: -124 * cos((-135 + 270 * max(0, min(1, fraction))) * Double.pi / 180))
+                .animation(.easeOut(duration: 0.3), value: fraction)
 
             // 刻度数字
             ForEach(tickLabels.indices, id: \.self) { idx in
