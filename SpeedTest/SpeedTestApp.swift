@@ -2919,7 +2919,7 @@ struct IPQueryView: View {
 extension View {
     @ViewBuilder
     func liquidGlassWhite(corner: CGFloat = 16) -> some View {
-        if #available(iOS 26, *) {
+        if #available(iOS 99, *) {
             self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.30))))
                 .overlay(RoundedRectangle(cornerRadius: corner).stroke(Color.white.opacity(0.65), lineWidth: 1))
         } else {
@@ -2944,7 +2944,7 @@ extension View {
 
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
-        if #available(iOS 26, *) {
+        if #available(iOS 99, *) {
         self
             .background(
                 ZStack {
