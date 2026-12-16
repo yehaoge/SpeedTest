@@ -64,11 +64,12 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
 - 语言跟随系统语言切换（中文 / 英文）
 - 测速中可随时停止
 
-• Download speed test: multi-route parallel download, fastest route first
-• Upload speed test: multi-route parallel upload
-• Latency, jitter, packet loss: TCP handshake latency, 50 samples
-• Live gauge: Mbps / MB/s switch, Mbps by default, evenly spaced ticks, max 5000 Mbps
-• Latency test auto-switches to ms ticks
+- Download speed test: multi-route parallel download, fastest route first
+- Upload speed test: multi-route parallel upload
+- Latency, jitter, packet loss: TCP handshake latency, 50 samples
+- Live gauge: Mbps / MB/s switch, Mbps by default, evenly spaced ticks, max 5000 Mbps
+- Latency test auto-switches to ms ticks
+  
 • China nodes:
   - Auto: Mobile, Unicom, Telecom, Broadnet, Education routes together, fastest first
   - China Mobile: Guangzhou, Shenzhen, Beijing, Fuzhou, Nanjing, Hangzhou, Chengdu
