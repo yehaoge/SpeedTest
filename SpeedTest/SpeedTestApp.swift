@@ -2589,7 +2589,14 @@ struct IPQueryView: View {
     private func t(_ k: K) -> String { lang.t(k) }
 
     var body: some View {
-        NavigationView {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Text(t(.ipQueryTitle)).font(.headline)
+                Spacer()
+                Button(t(.done)) { dismiss() }
+            }
+            .padding()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(t(.ipSectionTitle)).font(.subheadline).foregroundColor(Color.secondary)
@@ -2658,16 +2665,6 @@ struct IPQueryView: View {
                 }
                 .padding()
             }
-            .background(
-                Color.clear.ignoresSafeArea()
-            )
-.navigationTitle(t(.ipQueryTitle))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(t(.done)) { dismiss() }
-                }
-            }
             .onAppear {
                 Task { await Self.loadPhoneData() }
                 if !input.isEmpty && result.isEmpty {
@@ -2675,7 +2672,6 @@ struct IPQueryView: View {
                 }
             }
         }
-        .navigationViewStyle(.stack)
         .modifier(FrostedSheetBackground())
     }
 
