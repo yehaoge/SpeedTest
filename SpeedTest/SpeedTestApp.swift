@@ -2446,6 +2446,13 @@ struct GaugeView: View {
                 .rotationEffect(.degrees(135))
                 .animation(.easeOut(duration: 0.3), value: fraction)
 
+            // 起点蓝点（白边）
+            Circle()
+                .fill(color)
+                .frame(width: 26, height: 26)
+                .overlay(Circle().stroke(Color.white, lineWidth: 5))
+                .offset(x: -80, y: 80)
+
             // 刻度数字
             ForEach(tickLabels.indices, id: \.self) { idx in
                 let tick = tickLabels[idx]
@@ -2596,11 +2603,9 @@ struct IPQueryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
+            ZStack {
                 Text(t(.ipQueryTitle)).font(.headline)
-                Spacer()
-                Button(t(.done)) { dismiss() }
+                HStack { Spacer(); Button(t(.done)) { dismiss() } }
             }
             .padding()
             ScrollView {
@@ -3166,11 +3171,9 @@ struct ContentView: View {
     // 关于页面（右上角 ⓘ 按钮）
     private var aboutSheet: some View {
         VStack(spacing: 16) {
-            HStack {
-                Spacer()
+            ZStack {
                 Text(t(.about)).font(.headline)
-                Spacer()
-                Button(t(.done)) { showAbout = false }
+                HStack { Spacer(); Button(t(.done)) { showAbout = false } }
             }
                     if let icon = UIImage(named: "AppIcon60x60") {
                         Image(uiImage: icon)
