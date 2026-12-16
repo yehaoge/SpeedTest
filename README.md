@@ -56,6 +56,47 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
 - 语言跟随系统语言切换（中文 / 英文）
 - 测速中可随时停止
 
+• Download speed test: multi-route parallel download, fastest route first
+• Upload speed test: multi-route parallel upload
+• Latency, jitter, packet loss: TCP handshake latency, 50 samples
+• Live gauge: Mbps / MB/s switch, Mbps by default, evenly spaced ticks, max 5000 Mbps
+• Latency test auto-switches to ms ticks
+• China nodes:
+  - Auto: Mobile, Unicom, Telecom, Broadnet, Education routes together, fastest first
+  - China Mobile: Guangzhou, Shenzhen, Beijing, Fuzhou, Nanjing, Hangzhou, Chengdu
+  - China Unicom: Fuzhou, Hangzhou, Dalian, Taiyuan, Chengdu, Nanchong, Shanghai, Beijing, Shenyang
+  - China Telecom: Nanjing, Zhenjiang, Suzhou, Hangzhou, Ningbo, Wuhan, Xinxiang, Lanzhou, Shanghai, Yangzhou
+  - China Broadnet: Suihua, Chongqing
+  - China Education: Tsinghua, Nanjing University, Zhejiang University, USTC, NUAA, Tongji, Suzhou Kunshan
+  - Download mirrors: Huawei Cloud, Tsinghua University, Nanjing University, Zhejiang University
+• Global nodes:
+  - Auto: all global routes together, fastest first
+  - Cloudflare: Global
+  - Hong Kong: Hong Kong
+  - Taiwan: Taipei
+  - Japan: Tokyo
+  - Korea: Seoul, Yongin
+  - Singapore: Singapore
+  - Australia: Sydney, Melbourne, Brisbane, Perth
+  - USA: Los Angeles, Seattle, Denver, San Jose, Washington
+  - Canada: Toronto, Montreal, Calgary
+  - Germany: Frankfurt, Hamburg, Nuremberg
+  - Netherlands: Amsterdam
+  - Sweden: Gothenburg, Malmo
+  - India: Bangalore, Mumbai
+  - Israel: Haifa
+  - Finland: Helsinki, Tampere
+  - Poland: Gdansk, Krakow
+  - Italy: Milan
+  - Turkey: Istanbul
+  - Spain: Madrid, Valencia
+  - UK: London, Edinburgh, Manchester, Liverpool
+• Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP
+• IP and phone number lookup, international numbers recognized, offline phone lookup
+• History, trend chart, max / min / average comparison
+• Language follows system language (Chinese / English)
+• Stop anytime during test
+
 ## 安装/Install
 下载 IPA 后，用 AltStore 或 Sideloadly 签名安装。
 
