@@ -2663,8 +2663,7 @@ struct IPQueryView: View {
             .background(
                 Color.clear.ignoresSafeArea()
             )
-            .modifier(FrostedSheetBackground())
-            .navigationTitle(t(.ipQueryTitle))
+.navigationTitle(t(.ipQueryTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -2679,6 +2678,7 @@ struct IPQueryView: View {
             }
         }
         .navigationViewStyle(.stack)
+        .modifier(FrostedSheetBackground())
     }
 
     private func lookup() async {
