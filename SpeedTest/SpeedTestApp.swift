@@ -3165,8 +3165,13 @@ struct ContentView: View {
 
     // 关于页面（右上角 ⓘ 按钮）
     private var aboutSheet: some View {
-        NavigationView {
-            VStack(spacing: 16) {
+        VStack(spacing: 16) {
+            HStack {
+                Spacer()
+                Text(t(.about)).font(.headline)
+                Spacer()
+                Button(t(.done)) { showAbout = false }
+            }
                     if let icon = UIImage(named: "AppIcon60x60") {
                         Image(uiImage: icon)
                             .resizable()
@@ -3209,19 +3214,10 @@ struct ContentView: View {
                         .padding()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                }
-                .padding()
-            .modifier(FrostedSheetBackground(frosted: false))
-            .navigationTitle(t(.about))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(t(.done)) { showAbout = false }
-                }
-            }
+                    .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.30))))
         }
-        .navigationViewStyle(.stack)
+        .padding()
+        .modifier(FrostedSheetBackground())
     }
 
     // 网络信息卡片
