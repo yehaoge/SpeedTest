@@ -3334,7 +3334,7 @@ struct ContentView: View {
             metric(t(.upload), unit.convert(engine.upload), unit.label, "arrow.up.circle.fill", .green)
             metric(t(.latency), engine.ping, "ms", "bolt.fill", .orange)
             metric(t(.jitter), engine.jitter, "ms", "waveform.path", .pink)
-            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase == .done || engine.phase == .download || engine.phase == .upload)
+            metric(t(.loss), engine.loss, "%", "wifi.exclamationmark", .red, alwaysShow: engine.phase != .idle)
         }
     }
 

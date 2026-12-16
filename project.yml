@@ -36,6 +36,7 @@ targets:
           gen "AppIcon83.5x83.5.png" 167
           gen "AppIcon1024x1024.png" 1024
           PB=/usr/libexec/PlistBuddy
+          if [ -f "$APP/Info.plist" ]; then
           for KEY in CFBundleIcons "CFBundleIcons~ipad"; do
             $PB -c "Delete :$KEY" "$APP/Info.plist" 2>/dev/null || true
             $PB -c "Add :$KEY dict" "$APP/Info.plist"
@@ -57,7 +58,17 @@ targets:
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
           $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
           $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
+          fi
           ls "$APP" | grep AppIcon
+    postBuildScripts:
+      - name: Inject Info
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
+          $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.speedtest
