@@ -60,3 +60,7 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
 
 Download the IPA and sign it for installation using AltStore or Sideloadly
 
+## 支持 speedtest/Supports Speedtest
+speedtest 开源免费。如果它对你有帮助，欢迎自愿捐赠，支持后续开发。
+
+Speedtest is open‑source and free. If it is helpful to you, feel free to make a voluntary donation to support future development.
