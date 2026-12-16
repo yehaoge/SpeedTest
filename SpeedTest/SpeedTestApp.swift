@@ -2557,12 +2557,16 @@ struct TrendChart: View {
 struct FrostedSheetBackground: ViewModifier {
     var frosted: Bool = true
     func body(content: Content) -> some View {
-        if #available(iOS 16.4, *) {
-            content
-                .background((frosted ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.white)).ignoresSafeArea())
-                .presentationBackground(frosted ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.white))
+        if frosted {
+            if #available(iOS 16.4, *) {
+                content
+                    .background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
+                    .presentationBackground(.ultraThinMaterial)
+            } else {
+                content.background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
+            }
         } else {
-            content.background((frosted ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.white)).ignoresSafeArea())
+            content.background(Color.white.ignoresSafeArea())
         }
     }
 }
