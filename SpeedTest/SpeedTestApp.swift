@@ -2432,7 +2432,7 @@ struct GaugeView: View {
         ZStack {
             Circle()
                 .trim(from: 0, to: 0.75)
-                .stroke(Color.gray.opacity(0.18),
+                .stroke(Color(red: 0.82, green: 0.88, blue: 0.97),
                         style: StrokeStyle(lineWidth: 24, lineCap: .round))
                 .rotationEffect(.degrees(135))
 
@@ -2986,7 +2986,14 @@ struct ContentView: View {
                 }
                 .padding()
             }
-            .background(LinearGradient(colors: [Color(red: 0.97, green: 0.98, blue: 1.0), Color(red: 0.82, green: 0.90, blue: 1.0), Color(red: 0.94, green: 0.97, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
+            .background(
+                ZStack {
+                    LinearGradient(colors: [Color(red: 0.97, green: 0.98, blue: 1.0), Color(red: 0.78, green: 0.88, blue: 1.0), Color(red: 0.94, green: 0.97, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Circle().fill(Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.55)).frame(width: 520, height: 520).offset(x: 220, y: -420).blur(radius: 60)
+                    Circle().fill(Color(red: 0.60, green: 0.82, blue: 1.0).opacity(0.50)).frame(width: 560, height: 560).offset(x: -240, y: 480).blur(radius: 70)
+                    Circle().fill(Color.white.opacity(0.65)).frame(width: 420, height: 420).offset(x: -180, y: -80).blur(radius: 55)
+                }.ignoresSafeArea()
+            )
             .navigationTitle(t(.title))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
