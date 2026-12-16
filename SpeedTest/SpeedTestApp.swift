@@ -2555,13 +2555,14 @@ struct TrendChart: View {
 // MARK: - IP 归属地查询
 
 struct FrostedSheetBackground: ViewModifier {
+    var frosted: Bool = true
     func body(content: Content) -> some View {
         if #available(iOS 16.4, *) {
             content
-                .background(Color.white.ignoresSafeArea())
-                .presentationBackground(Color.white)
+                .background((frosted ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.white)).ignoresSafeArea())
+                .presentationBackground(frosted ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.white))
         } else {
-            content.background(Color.white.ignoresSafeArea())
+            content.background((frosted ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.white)).ignoresSafeArea())
         }
     }
 }
@@ -2911,6 +2912,21 @@ extension View {
                     self.background(RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: corner).fill(Color.white.opacity(0.45))))
     }
 
+    // 轻量玻璃：嵌在大玻璃卡片里面的小卡片用，不再叠一层毛玻璃模糊和阴影，滑动更顺
+    @ViewBuilder
+    func liquidGlassLite(corner: CGFloat = 10) -> some View {
+        self
+            .background(
+                RoundedRectangle(cornerRadius: corner)
+                    .fill(LinearGradient(colors: [Color.white.opacity(0.50), Color.white.opacity(0.28), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.18)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: corner)
+                    .stroke(Color.white.opacity(0.55), lineWidth: 1)
+            )
+    }
+
     @ViewBuilder
     func liquidGlass(corner: CGFloat = 16) -> some View {
         self
@@ -2978,7 +2994,7 @@ struct ContentView: View {
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(spacing: 10) {
+                LazyVStack(spacing: 10) {
                     gaugeSection
                     startButton
                     infoCard
@@ -2995,9 +3011,9 @@ struct ContentView: View {
             .background(
                 ZStack {
                     LinearGradient(colors: [Color(red: 0.97, green: 0.98, blue: 1.0), Color(red: 0.78, green: 0.88, blue: 1.0), Color(red: 0.94, green: 0.97, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    Circle().fill(Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.55)).frame(width: 520, height: 520).offset(x: 220, y: -420).blur(radius: 60)
-                    Circle().fill(Color(red: 0.60, green: 0.82, blue: 1.0).opacity(0.50)).frame(width: 560, height: 560).offset(x: -240, y: 480).blur(radius: 70)
-                    Circle().fill(Color.white.opacity(0.65)).frame(width: 420, height: 420).offset(x: -180, y: -80).blur(radius: 55)
+                    Circle().fill(RadialGradient(colors: [Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.55), Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.0)], center: .center, startRadius: 0, endRadius: 260)).frame(width: 520, height: 520).offset(x: 220, y: -420)
+                    Circle().fill(RadialGradient(colors: [Color(red: 0.60, green: 0.82, blue: 1.0).opacity(0.50), Color(red: 0.60, green: 0.82, blue: 1.0).opacity(0.0)], center: .center, startRadius: 0, endRadius: 280)).frame(width: 560, height: 560).offset(x: -240, y: 480)
+                    Circle().fill(RadialGradient(colors: [Color.white.opacity(0.65), Color.white.opacity(0.0)], center: .center, startRadius: 0, endRadius: 210)).frame(width: 420, height: 420).offset(x: -180, y: -80)
                 }.ignoresSafeArea()
             )
             .navigationTitle(t(.title))
@@ -3191,7 +3207,7 @@ struct ContentView: View {
                     .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
                 }
                 .padding()
-            .modifier(FrostedSheetBackground())
+            .modifier(FrostedSheetBackground(frosted: false))
             .navigationTitle(t(.about))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -3343,7 +3359,7 @@ struct ContentView: View {
 
     // 历史记录
     private var historySection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        LazyVStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(t(.history)).font(.headline)
                 Spacer()
@@ -3398,7 +3414,7 @@ struct ContentView: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .liquidGlass(corner: 10)
+                    .liquidGlassLite(corner: 10)
                     .contextMenu {
                         Button(t(.deleteItem), role: .destructive) { engine.deleteResult(r) }
                     }
@@ -3428,7 +3444,7 @@ struct ContentView: View {
             .font(.subheadline)
         }
         .padding(10)
-        .liquidGlass(corner: 10)
+        .liquidGlassLite(corner: 10)
     }
 
     private func statRow(_ label: String, _ color: Color, _ values: [Double]) -> some View {
