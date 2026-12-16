@@ -91,11 +91,11 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
   - Turkey: Istanbul
   - Spain: Madrid, Valencia
   - UK: London, Edinburgh, Manchester, Liverpool
-• Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP
-• IP and phone number lookup, international numbers recognized, offline phone lookup
-• History, trend chart, max / min / average comparison
-• Language follows system language (Chinese / English)
-• Stop anytime during test
+  - Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP
+  - IP and phone number lookup, international numbers recognized, offline phone lookup
+  - History, trend chart, max / min / average comparison
+  - Language follows system language (Chinese / English)
+  - Stop anytime during test
 
 ## 安装/Install
 下载 IPA 后，用 AltStore 或 Sideloadly 签名安装。
