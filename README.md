@@ -110,3 +110,5 @@ Speedtest is open‑source and free. If it is helpful to you, feel free to make 
 <p align="center">
   <img src="IMG_0760.png" width="320" alt="SpeedTest 预览图">
 </p>
+
+<h1 align="center"h>支付宝扫码/Alipay Scan</h1>
