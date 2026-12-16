@@ -107,3 +107,6 @@ speedtest 开源免费。如果它对你有帮助，欢迎自愿捐赠，支持�
 
 Speedtest is open‑source and free. If it is helpful to you, feel free to make a voluntary donation to support future development.
 
+<p align="center">
+  <img src="IMG_0760.png" width="320" alt="SpeedTest 预览图">
+</p>
