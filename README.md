@@ -112,15 +112,25 @@ Download the IPA and sign it for installation using AltStore or Sideloadly
 
 ## 免责与开源声明/Disclaimer & Open Source Notice
 本项目开源，仅供个人学习、研究使用。
+
 禁止用于商业及任何违法违规用途。
+
 本软件按现状提供，不提供任何担保。
+
 仓库内测速节点链接均来自公开网络收集，作者不运营这些节点。
+
 因使用本项目代码、测速节点链接产生的全部风险与后果，均由使用者自行承担，作者不承担任何责任。
+
 如节点链接涉及侵权，请联系我，核实后将及时删除。
 
 This project is open source for personal learning and research only.
+
 Commercial and illegal use is prohibited.
+
 The software is provided "as is" without any warranty.
+
 Speed test node links are collected from public sources. The author does not operate these servers.
+
 All risks and consequences arising from the use of the code or node links shall be borne by the user. The author assumes no liability.
+
 If any link infringes your rights, please contact me and it will be removed after verification.
