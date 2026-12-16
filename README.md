@@ -8,6 +8,7 @@
 
 ## 软件介绍/Description
 一款简洁的 iOS 网络测速工具，最高支持 5000 Mbps（5 Gbps）高速网络测试。可检测下载、上传、延迟、抖动与丢包，界面干净清爽，无多余干扰。
+
 A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Measure download, upload, latency, jitter and packet loss with a neat, clutter‑free interface.
 ## 软件界面/App interface
 
@@ -56,5 +57,5 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
 
 ## 安装/Install
 下载 IPA 后，用 AltStore 或 Sideloadly 签名安装。
-
+Download the IPA and sign it for installation using AltStore or Sideloadly
 ---
