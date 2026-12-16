@@ -6,32 +6,14 @@
 
 <h1 align="center">SpeedTest</h1>
 
-## 软件界面
+## 软件介绍/Description
+一款简洁的 iOS 网络测速工具，最高支持 5000 Mbps（5 Gbps）高速网络测试。可检测下载、上传、延迟、抖动与丢包，界面干净清爽，无多余干扰。
+A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Measure download, upload, latency, jitter and packet loss with a neat, clutter‑free interface.
+## 软件界面/App interface
 
-<p align="center">
-  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
 
-<p align="center">
-  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
 
-<p align="center">
-  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-<p align="center">
-  <img src="IMG_0642.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-
-<p align="center">
-  <img src="IMG_0644.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-
-<p align="center">
-  <img src="IMG_0647.jpeg" width="320" alt="SpeedTest 预览图">
-</p>
-
-## 功能
+## 功能/Features
 - 下载速度测试：多线路并行下载，优先选择最快路线
 - 上传速度测试：多线路并行上传
 - 延迟、抖动、丢包测试：TCP 握手测延迟，50 次采样
@@ -72,71 +54,7 @@
 - 语言跟随系统语言切换（中文 / 英文）
 - 测速中可随时停止
 
-## 安装
+## 安装/Install
 下载 IPA 后，用 AltStore 或 Sideloadly 签名安装。
 
 ---
-
-# SpeedTest
-
-A clean iOS network speed test tool. Requires iOS 15 or later.
-
-## Screenshots
-
-<p align="center">
-  <img src="IMG_0621.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-<p align="center">
-  <img src="IMG_0624.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-<p align="center">
-  <img src="IMG_0626.jpeg" width="320" alt="SpeedTest screenshot">
-</p>
-
-
-
-## Features
-- Download test with parallel routes, fastest route first
-- Upload test with parallel routes
-- Ping, jitter, and packet loss via TCP handshake, 50 samples
-- Live gauge with Mbps / MB/s switching, Mbps by default, evenly spaced ticks up to 5000 Mbps
-- Ping test switches to ms ticks automatically
-- China nodes:
-  - Auto: all Mobile, Unicom, Telecom, and Education Network lines together, fastest first
-  - China Mobile: Fuzhou, Nanjing, Hangzhou, Chengdu
-  - China Unicom: Fuzhou, Hangzhou, Dalian, Taiyuan, Chengdu, Nanchong, Shanghai, Beijing, Shenyang
-  - China Telecom: Nanjing, Zhenjiang, Suzhou, Hangzhou, Ningbo, Wuhan, Xinxiang, Lanzhou, Shanghai, Yangzhou
-  - China Education Network: Tsinghua, Nanjing University, Zhejiang University, USTC, NUAA, Tongji
-  - Download mirrors: Huawei Cloud, Tsinghua University, Nanjing University, Zhejiang University
-- Global nodes:
-  - Auto: all global lines together, fastest first
-  - Cloudflare: Global
-  - Hong Kong: Hong Kong
-  - Taiwan: Taipei
-  - Japan: Tokyo
-  - Korea: Seoul, Yongin
-  - Singapore: Singapore
-  - Australia: Sydney, Melbourne, Brisbane, Perth
-  - USA: Los Angeles, Seattle, Denver, San Jose, Washington
-  - Canada: Toronto, Montreal, Calgary
-  - Germany: Frankfurt, Hamburg, Nuremberg
-  - Netherlands: Amsterdam
-  - Sweden: Gothenburg, Malmo
-  - India: Bangalore, Mumbai
-  - Israel: Haifa
-  - Finland: Helsinki, Tampere
-  - Poland: Gdansk, Krakow
-  - Italy: Milan
-  - Turkey: Istanbul
-  - Spain: Madrid, Valencia
-  - UK: London, Edinburgh, Manchester, Liverpool
-- Network info: connection type, cellular technology, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP
-- IP address and phone number location lookup with international number recognition
-- History, trend chart, max / min / average comparison
-- Language follows system language (Chinese / English)
-- Stop anytime during a test
-
-## Install
-Download the IPA and sign it with AltStore or Sideloadly.
