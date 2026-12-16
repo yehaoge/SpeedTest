@@ -905,7 +905,7 @@ final class SpeedTestEngine: ObservableObject {
 
             progress = 1
             phase = .done
-            liveSpeed = download   // 测完仪表盘停在下载结果，和卡片一致
+            liveSpeed = upload   // 测完仪表盘停在上传结束结果，和卡片一致
 
             let result = TestResult(date: Date(), download: download, upload: upload,
                                     ping: ping, jitter: jitter, loss: loss, ip: ip)
