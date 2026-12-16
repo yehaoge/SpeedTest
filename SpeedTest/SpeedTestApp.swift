@@ -748,7 +748,7 @@ final class DownloadDelegate: NSObject, URLSessionDataDelegate {
     // 按当前包大小改请求：size/bytes 参数或 Range
     func dynamicRequest(_ base: URLRequest) -> URLRequest {
         var req = base
-        let size = counter.packetSize
+        let size = 100_000_000
         if var url = req.url?.absoluteString {
             for old in ["size=8000000", "size=1000000"] {
                 url = url.replacingOccurrences(of: old, with: "size=\(size)")
@@ -865,6 +865,7 @@ final class SpeedTestEngine: ObservableObject {
     private var activeSessions: [URLSession] = []
 
     func stop() {
+        DispatchQueue.main.async { self.liveSpeed = 0; self.progress = 0; self.phase = .idle }
         runGeneration += 1
         stopped = true
         activeSessions.forEach { $0.invalidateAndCancel() }
@@ -873,7 +874,7 @@ final class SpeedTestEngine: ObservableObject {
         liveSpeed = 0
         progress = 0
     }
-    private let testDuration: TimeInterval = 10
+    private let testDuration: TimeInterval = 15
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
 
@@ -1919,7 +1920,7 @@ final class SpeedTestEngine: ObservableObject {
                     loss = Double(failures) / Double(total) * 100
                 }
                 progress = Double(i + 1) / Double(total)
-                try? await Task.sleep(nanoseconds: 50_000_000)
+                try? await Task.sleep(nanoseconds: 60_000_000)
             }
             guard samples.count >= 2 else { throw URLError(.cannotConnectToHost) }
             // 去掉最高和最低的 20%，偶发尖峰不拉高延迟
@@ -2390,7 +2391,7 @@ struct NeedleShape: Shape {
 }
 
 func pingFraction(ms: Double) -> Double {
-    let ticks: [Double] = [0, 5, 10, 20, 50, 100, 200, 500, 1000, 1500]
+    let ticks: [Double] = [0, 5, 10, 20, 50, 100, 200, 500, 1000, 1500, 2000]
     if ms <= 0 { return 0 }
     for i in 1..<ticks.count {
         if ms <= ticks[i] {
@@ -2423,7 +2424,7 @@ struct GaugeView: View {
     let color: Color
 
     var tickLabels: [Int] {
-        if unit == "ms" { return [0, 5, 10, 20, 50, 100, 200, 500, 1000, 1500] }
+        if unit == "ms" { return [0, 5, 10, 20, 50, 100, 200, 500, 1000, 1500, 2000] }
         return unit == "MB/s" ? [0, 1, 2, 3, 5, 10, 25, 50, 80, 120, 500]
                               : [0, 5, 20, 100, 200, 500, 1000, 2000, 5000]
     }
