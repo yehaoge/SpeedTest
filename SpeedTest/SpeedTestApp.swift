@@ -2063,7 +2063,7 @@ final class SpeedTestEngine: ObservableObject {
                 smooth = smooth * 0.85 + inst * 0.15
                 // 包大小随速度动态调节：慢时 1MB，快时最高 25MB
                 counter.setPacketSize(Int(min(25.0, max(1.0, smooth / 40.0)) * 1_000_000))
-                liveSpeed = smooth
+                if !stopped && gen == runGeneration { liveSpeed = smooth }
                 speedHistory.append(smooth)
                 if warmed { samples.append(inst) }
             }
@@ -3211,6 +3211,9 @@ struct ContentView: View {
                         .font(.headline)
                         .foregroundColor(.blue)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .liquidGlassLite(corner: 16)
                     // 软件介绍：文字在框内上下滚动查看，长按可复制
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {

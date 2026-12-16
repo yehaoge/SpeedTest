@@ -8,14 +8,15 @@ targets:
     type: application
     platform: iOS
     sources: [SpeedTest]
-    postBuildScripts:
+    preBuildScripts:
       # 图标 PNG 以 base64 文本存仓库；编译后解码、生成各尺寸，直接注入 .app 并写 Info.plist
       - name: Inject App Icon
         basedOnDependencyAnalysis: false
         script: |
           set -e
           APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
-          python3 -c "import base64,sys; open('/tmp/icon-1024.png','wb').write(base64.b64decode(open(sys.argv[1]).read()))" "$SRCROOT/SpeedTest/icon-1024.png.b64"
+          mkdir -p "$APP"
+          python3 -c "import base64,sys; d=base64.b64decode(open(sys.argv[1]).read()); open('/tmp/icon-1024.png','wb').write(d); open(sys.argv[2],'wb').write(d)" "$SRCROOT/SpeedTest/icon-1024.png.b64" "$SRCROOT/SpeedTest/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
           gen() { sips -z "$2" "$2" /tmp/icon-1024.png --out "$APP/$1" >/dev/null; }
           gen "AppIcon20x20@2x.png" 40
           gen "AppIcon20x20@3x.png" 60
@@ -70,6 +71,7 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 # 显式声明 scheme，保证 CI 里 xcodebuild -scheme SpeedTest 一定找得到
 schemes:
   SpeedTest:
