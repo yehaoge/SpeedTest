@@ -2912,7 +2912,7 @@ extension View {
                 ZStack {
                     RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial)
                     RoundedRectangle(cornerRadius: corner)
-                        .fill(LinearGradient(colors: [Color.white.opacity(0.42), Color.white.opacity(0.10), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.88), Color.white.opacity(0.62), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
             )
@@ -2921,8 +2921,7 @@ extension View {
                     .stroke(LinearGradient(colors: [Color.white.opacity(0.9), Color.white.opacity(0.25), Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.45)],
                                            startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
             )
-            .overlay(RoundedRectangle(cornerRadius: corner).stroke(Color.white.opacity(0.95), lineWidth: 2).blur(radius: 1).offset(x: -1, y: -1))
-            .shadow(color: Color(red: 0.3, green: 0.55, blue: 1.0).opacity(0.22), radius: 22, x: 0, y: 12)
+            .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 6)
     }
 }
 
@@ -3331,7 +3330,7 @@ struct ContentView: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: engine.isRunning ? [Color.red.opacity(0.75), Color.red] : [Color(red: 0.55, green: 0.80, blue: 1.0).opacity(0.85), Color(red: 0.0, green: 0.40, blue: 0.98).opacity(0.92)], startPoint: .top, endPoint: .bottom)))
+                .background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: engine.isRunning ? [Color.red.opacity(0.75), Color.red] : [Color(red: 0.35, green: 0.65, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.95)], startPoint: .top, endPoint: .bottom)))
                 .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.white.opacity(0.95), lineWidth: 1.6))
                 .shadow(color: Color.blue.opacity(0.25), radius: 10, x: 0, y: 5)
         }
