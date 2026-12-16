@@ -47,6 +47,8 @@ targets:
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com dict" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
+          $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
+          $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
           ls "$APP" | grep AppIcon
     settings:
       base:

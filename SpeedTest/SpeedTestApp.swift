@@ -3188,7 +3188,7 @@ struct ContentView: View {
                         .padding()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .liquidGlass(corner: 16)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
                 }
                 .padding()
             .modifier(FrostedSheetBackground())
