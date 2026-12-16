@@ -2912,7 +2912,7 @@ extension View {
                 ZStack {
                     RoundedRectangle(cornerRadius: corner).fill(.ultraThinMaterial)
                     RoundedRectangle(cornerRadius: corner)
-                        .fill(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.08), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.88), Color.white.opacity(0.62), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.22)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
             )
