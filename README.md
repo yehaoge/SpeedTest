@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="57D36BA7-00A7-4B03-B85C-37ECF8B680C6.png" width="320" alt="SpeedTest 预览图">
+</p>
 # 网络测速 SpeedTest
 
 一款简洁的 iOS 网络测速工具，最低支持 iOS 15 及以上系统。
