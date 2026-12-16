@@ -2556,12 +2556,13 @@ struct TrendChart: View {
 
 struct FrostedSheetBackground: ViewModifier {
     func body(content: Content) -> some View {
-        content.background(
-            ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color(red: 0.75, green: 0.87, blue: 1.0).opacity(0.35))
-            }.ignoresSafeArea()
-        )
+        if #available(iOS 16.4, *) {
+            content
+                .background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
+                .presentationBackground(.ultraThinMaterial)
+        } else {
+            content.background(Rectangle().fill(.ultraThinMaterial).ignoresSafeArea())
+        }
     }
 }
 
