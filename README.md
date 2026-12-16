@@ -7,9 +7,9 @@
 <h1 align="center">SpeedTest</h1>
 
 ## 软件介绍/Description
-一款简洁的 iOS 网络测速工具，最高支持 5000 Mbps（5 Gbps）高速网络测试。可检测下载、上传、延迟、抖动与丢包，界面干净清爽，无多余干扰。
+一款简洁的 iOS 网络测速工具，最高支持 5000 Mbps（5 Gbps）高速网络测试。可检测下载、上传、延迟、抖动与丢包，界面干净清爽，无多余干扰，支持在 iOS 15 及以上版本安装。
 
-A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Measure download, upload, latency, jitter and packet loss with a neat, clutter‑free interface.
+A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Measure download, upload, latency, jitter and packet loss with a neat, clutter‑free interface,Supports installation on iOS 15 and above.
 ## 软件界面/App interface
 
 
