@@ -2559,7 +2559,7 @@ struct FrostedSheetBackground: ViewModifier {
         content.background(
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                Rectangle().fill(Color.white.opacity(0.35))
+                Rectangle().fill(Color(red: 0.75, green: 0.87, blue: 1.0).opacity(0.35))
             }.ignoresSafeArea()
         )
     }
