@@ -524,7 +524,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://beijing.unicomtest.com:8080/upload",
                     "https://node-218-25-6-190.speedtest.cn:51090/upload",
                     "https://server-24447.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/upload"
+                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/upload",
                     "http://mycuspeed.169ol.com:8080/upload",
                     "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload",
                     "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -541,7 +541,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-125-76-88-10.speedtest.cn:51090/upload",
                     "https://node-58-49-35-34.speedtest.cn:51090/upload",
                     "https://speedtest1.online.sh.cn:8080/upload",
-                    "https://node-117-91-186-195.speedtest.cn:51090/upload"
+                    "https://node-117-91-186-195.speedtest.cn:51090/upload",
                     "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/upload",
                     "http://hntelecom5g.cn:8080/upload",]
         case .chinaBroadnet:
