@@ -4371,7 +4371,6 @@ struct ContentView: View {
             infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", info.place)
             infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
             infoRow("mountain.2", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
-            infoRow("cloud.sun", lang.lang == .zh ? "天气" : "Weather", info.weather)
         }
         .padding()
         .liquidGlass(corner: 16)
