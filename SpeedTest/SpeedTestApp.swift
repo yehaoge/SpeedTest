@@ -1431,7 +1431,7 @@ final class SpeedTestEngine: ObservableObject {
                 return results
             }
             if gen != runGeneration { return }
-            let latTop = latencyProbed.filter { $0.2 < Double.greatestFiniteMagnitude }.sorted { $0.2 < $1.2 }.prefix(10)
+            let latTop: [(String, UInt16, Double)] = Array(latencyProbed.filter { $0.2 < Double.greatestFiniteMagnitude }.sorted { $0.2 < $1.2 }.prefix(10))
             let latConfirmed = await withTaskGroup(of: (String, UInt16, Double).self) { group in
                 for (host, port, _) in latTop {
                     group.addTask {
