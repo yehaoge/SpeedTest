@@ -958,7 +958,7 @@ final class SpeedTestEngine: ObservableObject {
     }
 
     // TCP 连接延迟（只测握手往返，不含服务器处理时间）
-    private func tcpPing(host: String, port overridePort: UInt16? = nil) async -> Double? {
+    private func tcpPing(host: String, port overridePort: UInt16? = nil, timeout: TimeInterval = 3) async -> Double? {
         await withCheckedContinuation { cont in
             // Leaseweb 只有 HTTP 测 80；国内运营商节点在 8080/51090；其余测 443
             let port: NWEndpoint.Port
@@ -1008,7 +1008,7 @@ final class SpeedTestEngine: ObservableObject {
                 }
             }
             conn.start(queue: queue)
-            queue.asyncAfter(deadline: .now() + 3) { finish(nil) }
+            queue.asyncAfter(deadline: .now() + timeout) { finish(nil) }
         }
     }
 
@@ -1372,26 +1372,42 @@ final class SpeedTestEngine: ObservableObject {
             }
             var bestHost = hosts[0]
             var best = Double.greatestFiniteMagnitude
-            // 所有候选线路并行探测，每条探三次取平均，失败加罚，选最快最稳的
-            let probed = await withTaskGroup(of: (String, Double).self) { group in
+            // 先每条探一次筛出最快的三十条，再探两次确认，开始更快又准
+            let firstProbed = await withTaskGroup(of: (String, Double).self) { group in
                 for host in hosts {
                     group.addTask {
-                        var total = 0.0
-                        var ok = 0
-                        for _ in 0..<3 {
-                            if let ms = await self.tcpPing(host: host) {
-                                total += ms
-                                ok += 1
-                            }
-                        }
-                        if ok == 0 { return (host, Double.greatestFiniteMagnitude) }
-                        return (host, total / Double(ok) + Double(3 - ok) * 100)
+                        let ms = await self.tcpPing(host: host, timeout: 1.2)
+                        return (host, ms ?? Double.greatestFiniteMagnitude)
                     }
                 }
                 var results: [(String, Double)] = []
                 for await r in group { results.append(r) }
                 return results
             }
+            if gen != runGeneration { return }
+            let topHosts = firstProbed.filter { $0.1 < .greatestFiniteMagnitude }
+                .sorted { $0.1 < $1.1 }.prefix(30).map { $0.0 }
+            let confirmed = await withTaskGroup(of: (String, Double).self) { group in
+                for host in topHosts {
+                    group.addTask {
+                        var total = 0.0
+                        var ok = 0
+                        for _ in 0..<2 {
+                            if let ms = await self.tcpPing(host: host, timeout: 1.2) {
+                                total += ms
+                                ok += 1
+                            }
+                        }
+                        if ok == 0 { return (host, Double.greatestFiniteMagnitude) }
+                        return (host, total / Double(ok) + Double(2 - ok) * 100)
+                    }
+                }
+                var results: [(String, Double)] = []
+                for await r in group { results.append(r) }
+                return results
+            }
+            let confirmedDict = Dictionary(uniqueKeysWithValues: confirmed)
+            let probed = firstProbed.map { (host, ms) in (host, confirmedDict[host] ?? ms) }
             if gen != runGeneration { return }
             for (host, ms) in probed where ms < best {
                 best = ms
@@ -1405,7 +1421,7 @@ final class SpeedTestEngine: ObservableObject {
                     group.addTask {
                         let parts = entry.split(separator: ":")
                         guard parts.count == 2, let port = UInt16(parts[1]) else { return (entry, 0, Double.greatestFiniteMagnitude) }
-                        let ms = await self.tcpPing(host: String(parts[0]), port: port)
+                        let ms = await self.tcpPing(host: String(parts[0]), port: port, timeout: 1.2)
                         return (String(parts[0]), port, ms ?? Double.greatestFiniteMagnitude)
                     }
                 }
@@ -4159,7 +4175,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.45))))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.62, green: 0.82, blue: 1.0).opacity(0.55), Color(red: 0.35, green: 0.65, blue: 1.0).opacity(0.40)], startPoint: .topLeading, endPoint: .bottomTrailing))))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
                 }
@@ -4230,7 +4246,7 @@ struct ContentView: View {
                         .padding()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.30))))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 16).fill(LinearGradient(colors: [Color(red: 0.62, green: 0.82, blue: 1.0).opacity(0.45), Color(red: 0.35, green: 0.65, blue: 1.0).opacity(0.30)], startPoint: .topLeading, endPoint: .bottomTrailing))))
         }
         .padding()
         .modifier(FrostedSheetBackground())
