@@ -8,8 +8,6 @@ targets:
     type: application
     platform: iOS
     sources: [SpeedTest]
-    dependencies:
-      - sdk: NetworkExtension.framework
     preBuildScripts:
       - name: Generate App Icon Set
         basedOnDependencyAnalysis: false
