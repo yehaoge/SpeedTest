@@ -2758,6 +2758,7 @@ final class SpeedTestEngine: ObservableObject {
                 throw URLError(.cannotConnectToHost)
             }
             var samples: [Double] = []
+        var smoothSamples: [Double] = []
             var failures = 0
             let total = 50
             for i in 0..<total {
@@ -2921,7 +2922,7 @@ final class SpeedTestEngine: ObservableObject {
                 counter.setPacketSize(Int(min(25.0, max(1.0, smooth / 40.0)) * 1_000_000))
                 if !stopped && gen == runGeneration { liveSpeed = smooth }
                 speedHistory.append(smooth)
-                if warmed { samples.append(inst) }
+                if warmed { samples.append(inst); smoothSamples.append(smooth) }
             }
             lastTime = now
             lastBytes = bytes
@@ -2941,9 +2942,9 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 结果取预热后全部采样去掉最高最低各一成的平均，和仪表盘走势一致，不取最后一瞬
-        if samples.count >= 8 {
-            let sorted = samples.sorted()
+        // 结果取预热后仪表盘显示值去掉最高最低各一成的平均，和看到的走势一致
+        if smoothSamples.count >= 8 {
+            let sorted = smoothSamples.sorted()
             let trim = sorted.count / 10
             let core = sorted.dropFirst(trim).dropLast(trim)
             return core.reduce(0, +) / Double(core.count)
