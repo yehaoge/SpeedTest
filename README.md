@@ -12,7 +12,7 @@
 A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Measure download, upload, latency, jitter and packet loss with a neat, clutter‑free interface,Supports installation on iOS 15 and above.
 ## 软件界面/App interface
 <p align="center">
-  <img src="IMG_0766.jpeg" width="320" alt="SpeedTest 预览图">
+  <img src="IMG_0802.jpeg" width="320" alt="SpeedTest 预览图">
 </p>
 <p align="center">
   <img src="IMG_0767.jpeg" width="320" alt="SpeedTest 预览图">
