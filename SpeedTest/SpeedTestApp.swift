@@ -2941,14 +2941,14 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 下载、上传结果都取结束时仪表盘数据，不取平均
-        if smooth > 0 { return smooth }
+        // 结果取预热后全部采样去掉最高最低各一成的平均，和仪表盘走势一致，不取最后一瞬
         if samples.count >= 8 {
             let sorted = samples.sorted()
             let trim = sorted.count / 10
             let core = sorted.dropFirst(trim).dropLast(trim)
             return core.reduce(0, +) / Double(core.count)
         }
+        if smooth > 0 { return smooth }
         if warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
             return Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
         }
