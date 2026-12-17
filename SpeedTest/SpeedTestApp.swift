@@ -4235,14 +4235,14 @@ struct ContentView: View {
             checkUpdate()
         }
         .alert(isPresented: $showUpdate) {
-            Alert(title: Text(lang.lang == .zh ? "发现新版本 \(updateVersion)" : "New version \(updateVersion)"),
+            Alert(title: Text(updateVersion),
                   message: Text(updateNotes),
-                  primaryButton: .default(Text(lang.lang == .zh ? "去下载" : "Download")) {
+                  primaryButton: .default(Text("Download")) {
                       if let u = URL(string: "https://github.com/yehaoge/speedtest-iOS/releases/latest") {
                           UIApplication.shared.open(u)
                       }
                   },
-                  secondaryButton: .cancel(Text(lang.lang == .zh ? "关闭" : "Close")))
+                  secondaryButton: .cancel(Text("Close")))
         }
         .onChange(of: info.countryCode) { code in
             if code == "CN" { nodeRaw = SpeedNode.chinaAuto.rawValue }
