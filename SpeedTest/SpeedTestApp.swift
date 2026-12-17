@@ -1406,7 +1406,7 @@ final class SpeedTestEngine: ObservableObject {
                 for await r in group { results.append(r) }
                 return results
             }
-            let confirmedDict = Dictionary(uniqueKeysWithValues: confirmed)
+            let confirmedDict = Dictionary(confirmed, uniquingKeysWith: { first, _ in first })
             let probed = firstProbed.map { (host, ms) in (host, confirmedDict[host] ?? ms) }
             if gen != runGeneration { return }
             for (host, ms) in probed where ms < best {
