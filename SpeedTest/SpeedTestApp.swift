@@ -1431,16 +1431,16 @@ final class SpeedTestEngine: ObservableObject {
                 return results
             }
             if gen != runGeneration { return }
-            let latTop: [(String, UInt16, Double)] = Array(latencyProbed.filter { $0.2 < Double.greatestFiniteMagnitude }.sorted { $0.2 < $1.2 }.prefix(10))
+            let latTop: [(String, UInt16, Double)] = Array(latencyProbed.filter { $0.2 < Double.greatestFiniteMagnitude }.sorted { $0.2 < $1.2 }.prefix(20))
             let latConfirmed = await withTaskGroup(of: (String, UInt16, Double).self) { group in
                 for (host, port, _) in latTop {
                     group.addTask {
                         var total = 0.0
                         var ok = 0
-                        for _ in 0..<3 {
+                        for _ in 0..<5 {
                             if let ms = await self.tcpPing(host: host, port: port, timeout: 1.2) { total += ms; ok += 1 }
                         }
-                        return (host, port, ok > 0 ? total / Double(ok) + Double(3 - ok) * 100 : Double.greatestFiniteMagnitude)
+                        return (host, port, ok > 0 ? total / Double(ok) + Double(5 - ok) * 100 : Double.greatestFiniteMagnitude)
                     }
                 }
                 var results: [(String, UInt16, Double)] = []
