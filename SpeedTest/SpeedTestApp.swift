@@ -2758,7 +2758,6 @@ final class SpeedTestEngine: ObservableObject {
                 throw URLError(.cannotConnectToHost)
             }
             var samples: [Double] = []
-        var smoothSamples: [Double] = []
             var failures = 0
             let total = 50
             for i in 0..<total {
@@ -2908,6 +2907,7 @@ final class SpeedTestEngine: ObservableObject {
         var warmBytes: Int64 = 0
         var warmTime = start
         var samples: [Double] = []
+        var smoothSamples: [Double] = []
         let warmup: TimeInterval = 2.5
 
         while Date().timeIntervalSince(start) < testDuration && !stopped && gen == runGeneration {
