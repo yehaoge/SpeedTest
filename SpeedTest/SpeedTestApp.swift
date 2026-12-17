@@ -3642,7 +3642,7 @@ struct IPQueryView: View {
         VStack(spacing: 0) {
             ZStack {
                 Text(t(.ipQueryTitle)).font(.headline)
-                HStack { Spacer(); Button(t(.done)) { dismiss() } }
+                HStack { Spacer(); Button(t(.done)) { dismiss() }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()) }
             }
             .padding()
             ScrollView {
@@ -4312,7 +4312,7 @@ struct ContentView: View {
         VStack(spacing: 16) {
             ZStack {
                 Text(t(.about)).font(.headline)
-                HStack { Spacer(); Button(t(.done)) { showAbout = false } }
+                HStack { Spacer(); Button(t(.done)) { showAbout = false }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()) }
             }
                     if let icon = UIImage(named: "AppIcon60x60") {
                         Image(uiImage: icon)
