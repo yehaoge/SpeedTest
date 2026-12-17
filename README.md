@@ -29,19 +29,20 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
 - 实时仪表盘：Mbps / MB/s 切换，启动默认 Mbps，刻度均匀分布，最大 5000 Mbps
 - 延迟测试自动切换 ms 刻度
 - 国内节点：
-  - 自动：移动、联通、电信、广电、教育网全部线路一起测，优先最快
-  - 中国移动：广州、深圳、北京、福州、南京、杭州、成都
-  - 中国联通：福州、杭州、大连、太原、成都、南充、上海、北京、沈阳
-  - 中国电信：南京、镇江、苏州、杭州、宁波、武汉、新乡、兰州、上海、扬州
+  - 自动：移动、联通、电信、广电、教育网全部 152 个节点一起测，优先最快
+  - 中国移动：广州、深圳、北京、福州、南京、杭州、成都、郑州
+  - 中国联通：福州、杭州、大连、太原、成都、南充、上海、北京、沈阳、绵阳、无锡、三亚
+  - 中国电信：南京、镇江、苏州、杭州、宁波、武汉、新乡、兰州、上海、扬州、成都、长沙、天津
   - 中国广电：绥化、重庆
-  - 中国教育网：清华、南大、浙大、中科大、南航、同济、苏州昆山
-  - 下载镜像：华为云、清华大学、南京大学、浙江大学
+  - 中国教育网：清华大学、南京大学、浙江大学、中国科学技术大学、南京航空航天大学、同济大学、苏州昆山、上海交通大学、东北大学、武汉大学、北京语言大学、东南大学、上海大学
+  - 下载镜像：华为云、阿里云、清华大学、南京大学、浙江大学
 - 全球节点：
   - 自动：所有全球节点全部线路一起测，优先最快
   - Cloudflare：全球
   - 香港：香港
-  - 台湾：台北
-  - 日本：东京
+  - 澳门：澳门
+  - 台湾：台北、新北、桃园、新竹、台中、台南、高雄
+  - 日本：东京、大阪
   - 韩国：首尔、龙仁
   - 新加坡：新加坡
   - 澳大利亚：悉尼、墨尔本、布里斯班、珀斯
@@ -58,8 +59,9 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
   - 土耳其：伊斯坦布尔
   - 西班牙：马德里、瓦伦西亚
   - 英国：伦敦、爱丁堡、曼彻斯特、利物浦
-- 网络信息：连接类型、蜂窝制式、本地 IP、子网掩码、公网 IPv4 / IPv6、出口节点、IP 归属地、运营商
-- IP 地址和手机号码归属地查询，支持国际号码识别，离线也可以查询手机号码
+  - 巴基斯坦：巴基斯坦
+- 网络信息：连接类型、蜂窝制式、本地 IP、子网掩码、公网 IPv4 / IPv6、出口节点、IP 归属地、运营商、位置、GPS 经纬度、海拔
+- IP 地址和手机号码归属地查询，支持国际号码识别，国内 IP 和手机号码都可以离线查询
 - 历史记录、趋势图、最高 / 最低 / 平均对比
 - 语言跟随系统语言切换（中文 / 英文）
 - 测速中可随时停止
@@ -72,18 +74,19 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
   
 • China nodes:
   - Auto: Mobile, Unicom, Telecom, Broadnet, Education routes together, fastest first
-  - China Mobile: Guangzhou, Shenzhen, Beijing, Fuzhou, Nanjing, Hangzhou, Chengdu
-  - China Unicom: Fuzhou, Hangzhou, Dalian, Taiyuan, Chengdu, Nanchong, Shanghai, Beijing, Shenyang
-  - China Telecom: Nanjing, Zhenjiang, Suzhou, Hangzhou, Ningbo, Wuhan, Xinxiang, Lanzhou, Shanghai, Yangzhou
+  - China Mobile: Guangzhou, Shenzhen, Beijing, Fuzhou, Nanjing, Hangzhou, Chengdu, Zhengzhou
+  - China Unicom: Fuzhou, Hangzhou, Dalian, Taiyuan, Chengdu, Nanchong, Shanghai, Beijing, Shenyang, Mianyang, Wuxi, Sanya
+  - China Telecom: Nanjing, Zhenjiang, Suzhou, Hangzhou, Ningbo, Wuhan, Xinxiang, Lanzhou, Shanghai, Yangzhou, Chengdu, Changsha, Tianjin
   - China Broadnet: Suihua, Chongqing
-  - China Education: Tsinghua, Nanjing University, Zhejiang University, USTC, NUAA, Tongji, Suzhou Kunshan
-  - Download mirrors: Huawei Cloud, Tsinghua University, Nanjing University, Zhejiang University
+  - China Education: Tsinghua, Nanjing University, Zhejiang University, USTC, NUAA, Tongji, Suzhou Kunshan, Shanghai Jiao Tong University, Northeastern University, Wuhan University, Beijing Language and Culture University, Southeast University, Shanghai University
+  - Download mirrors: Huawei Cloud, Aliyun, Tsinghua University, Nanjing University, Zhejiang University
 • Global nodes:
   - Auto: all global routes together, fastest first
   - Cloudflare: Global
   - Hong Kong: Hong Kong
-  - Taiwan: Taipei
-  - Japan: Tokyo
+  - Macau: Macau
+  - Taiwan: Taipei, New Taipei, Taoyuan, Hsinchu, Taichung, Tainan, Kaohsiung
+  - Japan: Tokyo, Osaka
   - Korea: Seoul, Yongin
   - Singapore: Singapore
   - Australia: Sydney, Melbourne, Brisbane, Perth
@@ -100,8 +103,9 @@ A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Me
   - Turkey: Istanbul
   - Spain: Madrid, Valencia
   - UK: London, Edinburgh, Manchester, Liverpool
-  - Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP
-  - IP and phone number lookup, international numbers recognized, offline phone lookup
+  - Pakistan: Pakistan
+  - Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP, place, GPS coordinates, altitude
+  - IP and phone number lookup, international numbers recognized, offline China IP and phone lookup
   - History, trend chart, max / min / average comparison
   - Language follows system language (Chinese / English)
   - Stop anytime during test
