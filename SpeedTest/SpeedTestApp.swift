@@ -12,7 +12,6 @@ import SwiftUI
 import Network
 import CoreTelephony
 import CoreLocation
-import NetworkExtension
 import Foundation
 import Darwin
 import CoreFoundation
@@ -3109,13 +3108,7 @@ final class NetworkInfo: ObservableObject {
         fetchWiFiName()
     }
 
-    func fetchWiFiName() {
-        NEHotspotNetwork.fetchCurrent { [weak self] network in
-            DispatchQueue.main.async {
-                self?.wifiName = network?.ssid ?? "—"
-            }
-        }
-    }
+    func fetchWiFiName() {}
 
     func fetchPlaceAndWeather(_ loc: CLLocation) {
         CLGeocoder().reverseGeocodeLocation(loc) { [weak self] placemarks, _ in
