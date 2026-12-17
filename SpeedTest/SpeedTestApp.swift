@@ -3638,31 +3638,6 @@ struct IPQueryView: View {
 
     private func t(_ k: K) -> String { lang.t(k) }
 
-    private func checkUpdate() {
-        guard let url = URL(string: "https://api.github.com/repos/yehaoge/speedtest-iOS/releases/latest") else { return }
-        URLSession.shared.dataTask(with: url) { data, _, _ in
-            guard let data = data,
-                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let tag = obj["tag_name"] as? String else { return }
-            let latest = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-            func parts(_ v: String) -> [Int] { v.split(separator: ".").map { Int($0) ?? 0 } }
-            let a = parts(latest), b = parts(current)
-            var newer = false
-            for i in 0..<max(a.count, b.count) {
-                let x = i < a.count ? a[i] : 0, y = i < b.count ? b[i] : 0
-                if x != y { newer = x > y; break }
-            }
-            if newer {
-                DispatchQueue.main.async {
-                    updateVersion = "v" + latest
-                    updateNotes = (obj["body"] as? String) ?? ""
-                    showUpdate = true
-                }
-            }
-        }.resume()
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
@@ -4129,14 +4104,14 @@ struct ContentView: View {
     @State private var showNodePicker = false
     @State private var nodeGroupChina = true
     @State private var nodePickerLevel = 0
-    @State private var updateVersion = ""
-    @State private var updateNotes = ""
-    @State private var showUpdate = false
+    @State private var updateURL = ""
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
 
     private func t(_ k: K) -> String { lang.t(k) }
+
+
 
     // 紧凑分段切换（比系统 segmented 小一号）
     private func compactSegmented(options: [(String, String)],
@@ -4232,7 +4207,6 @@ struct ContentView: View {
         .environment(\.locale, lang.locale)
         .onAppear {
             info.refresh()
-            checkUpdate()
         }
         .onChange(of: info.countryCode) { code in
             if code == "CN" { nodeRaw = SpeedNode.chinaAuto.rawValue }
