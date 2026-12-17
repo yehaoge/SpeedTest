@@ -1431,7 +1431,24 @@ final class SpeedTestEngine: ObservableObject {
                 return results
             }
             if gen != runGeneration { return }
-            for (host, port, ms) in latencyProbed where ms < best {
+            let latTop = latencyProbed.filter { $0.2 < Double.greatestFiniteMagnitude }.sorted { $0.2 < $1.2 }.prefix(10)
+            let latConfirmed = await withTaskGroup(of: (String, UInt16, Double).self) { group in
+                for (host, port, _) in latTop {
+                    group.addTask {
+                        var total = 0.0
+                        var ok = 0
+                        for _ in 0..<3 {
+                            if let ms = await self.tcpPing(host: host, port: port, timeout: 1.2) { total += ms; ok += 1 }
+                        }
+                        return (host, port, ok > 0 ? total / Double(ok) + Double(3 - ok) * 100 : Double.greatestFiniteMagnitude)
+                    }
+                }
+                var results: [(String, UInt16, Double)] = []
+                for await r in group { results.append(r) }
+                return results
+            }
+            if gen != runGeneration { return }
+            for (host, port, ms) in latConfirmed where ms < best {
                 best = ms
                 bestHost = host
                 bestPort = port
@@ -2059,9 +2076,9 @@ final class SpeedTestEngine: ObservableObject {
                 let ranked = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
                     .sorted { $0.1 < $1.1 }
-                autoDownloadURLs = ranked.prefix(6).compactMap { routeURL[$0.0] }
+                autoDownloadURLs = ranked.prefix(12).compactMap { routeURL[$0.0] }
                 let cfUp = "https://speed.cloudflare.com/__up"
-                autoUploadURLs = [cfUp, cfUp] + ranked.prefix(8).compactMap { routeUpload[$0.0] }
+                autoUploadURLs = [cfUp, cfUp] + ranked.prefix(12).compactMap { routeUpload[$0.0] }
             }
             // 日本节点：下载、上传都按延迟从快到慢排，最快的分到更多连接
             if node == .globalHongKong || node == .globalMacau || node == .globalTaiwan || node == .globalTokyo || node == .globalSeoul || node == .globalSingapore || node == .globalSydney || node == .globalLosAngeles || node == .globalCanada || node == .globalGermany || node == .globalNetherlands || node == .globalSweden || node == .globalIndia || node == .globalIsrael || node == .globalFinland || node == .globalPoland || node == .globalItaly || node == .globalTurkey || node == .globalSpain || node == .globalUK || node == .globalPakistan {
@@ -2785,14 +2802,14 @@ final class SpeedTestEngine: ObservableObject {
                 let sorted = probed
                     .filter { $0.1 < .greatestFiniteMagnitude }
                     .sorted { $0.1 < $1.1 }
-                autoDownloadURLs = Array(sorted.compactMap { mirrorURL[$0.0] }.prefix(10))
+                autoDownloadURLs = Array(sorted.compactMap { mirrorURL[$0.0] }.prefix(16))
                 // 出口是国外 IP（开代理）时国内节点可能连不上，加 Cloudflare 兜底
                 if node == .chinaAuto {
                     autoDownloadURLs += ["https://speed.cloudflare.com/__down?bytes=8000000",
                                          "https://speed.cloudflare.com/__down?bytes=8000000"]
                 }
                 let cf = "https://speed.cloudflare.com/__up"
-                autoUploadURLs = [cf, cf, cf] + sorted.prefix(10).compactMap { uploadURL[$0.0] }
+                autoUploadURLs = [cf, cf, cf] + sorted.prefix(16).compactMap { uploadURL[$0.0] }
             }
             guard best < .greatestFiniteMagnitude else {
                 throw URLError(.cannotConnectToHost)
@@ -4379,7 +4396,7 @@ struct ContentView: View {
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
             infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", lang.lang == .zh ? info.place : info.placeEn)
             infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
-            infoRow("mountain.2", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
+            infoRow("arrow.up.circle", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
         }
         .padding()
         .liquidGlass(corner: 16)
