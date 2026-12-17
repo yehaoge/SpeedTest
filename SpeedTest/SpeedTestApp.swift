@@ -12,6 +12,7 @@ import SwiftUI
 import Network
 import CoreTelephony
 import CoreLocation
+import NetworkExtension
 import Foundation
 import Darwin
 import CoreFoundation
@@ -3053,6 +3054,9 @@ final class NetworkInfo: ObservableObject {
     @Published var ispEn = "—"
     @Published var coordinates = "—"
     @Published var altitude = "—"
+    @Published var wifiName = "—"
+    @Published var place = "—"
+    @Published var weather = "—"
     @Published var isRefreshing = false
 
     private let monitor = NWPathMonitor()
@@ -3090,10 +3094,11 @@ final class NetworkInfo: ObservableObject {
             }
         }
         monitor.start(queue: DispatchQueue(label: "net.monitor"))
-        let delegate = LocationDelegate { [weak self] coord, alt in
+        let delegate = LocationDelegate { [weak self] loc in
             DispatchQueue.main.async {
-                self?.coordinates = coord
-                self?.altitude = alt
+                self?.coordinates = String(format: "%.6f, %.6f", loc.coordinate.latitude, loc.coordinate.longitude)
+                self?.altitude = String(format: "%.1f m", loc.altitude)
+                self?.fetchPlaceAndWeather(loc)
             }
         }
         locationDelegate = delegate
@@ -3101,11 +3106,57 @@ final class NetworkInfo: ObservableObject {
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
         locationManager.requestWhenInUseAuthorization()
         locationManager.requestLocation()
+        fetchWiFiName()
+    }
+
+    func fetchWiFiName() {
+        NEHotspotNetwork.fetchCurrent { [weak self] network in
+            DispatchQueue.main.async {
+                self?.wifiName = network?.ssid ?? "—"
+            }
+        }
+    }
+
+    func fetchPlaceAndWeather(_ loc: CLLocation) {
+        CLGeocoder().reverseGeocodeLocation(loc) { [weak self] placemarks, _ in
+            guard let pm = placemarks?.first else { return }
+            let parts = [pm.administrativeArea, pm.locality, pm.subLocality, pm.thoroughfare]
+                .compactMap { $0 }.filter { !$0.isEmpty }
+            DispatchQueue.main.async {
+                if !parts.isEmpty { self?.place = parts.joined(separator: " · ") }
+            }
+        }
+        let lat = loc.coordinate.latitude
+        let lon = loc.coordinate.longitude
+        Task {
+            let url = "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=temperature_2m,weather_code"
+            guard let data = await Self.fetchData(url, timeout: 5),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let current = obj["current"] as? [String: Any],
+                  let temp = current["temperature_2m"] as? Double else { return }
+            let code = current["weather_code"] as? Int ?? -1
+            let desc: String
+            switch code {
+            case 0: desc = "晴"
+            case 1, 2: desc = "多云"
+            case 3: desc = "阴"
+            case 45, 48: desc = "雾"
+            case 51, 53, 55, 56, 57: desc = "毛毛雨"
+            case 61, 63, 65, 66, 67, 80, 81, 82: desc = "雨"
+            case 71, 73, 75, 77, 85, 86: desc = "雪"
+            case 95, 96, 99: desc = "雷雨"
+            default: desc = "—"
+            }
+            await MainActor.run {
+                self.weather = String(format: "%@ %.1f°C", desc, temp)
+            }
+        }
     }
 
     func refresh() {
         isRefreshing = true
         locationManager.requestLocation()
+        fetchWiFiName()
         localIP = Self.wifiIPAddress() ?? "—"
         subnetMask = Self.wifiSubnetMask() ?? "—"
         cellularTech = Self.currentCellularTech()
@@ -3326,11 +3377,11 @@ final class NetworkInfo: ObservableObject {
 }
 
 final class LocationDelegate: NSObject, CLLocationManagerDelegate {
-    let onUpdate: (String, String) -> Void
-    init(onUpdate: @escaping (String, String) -> Void) { self.onUpdate = onUpdate }
+    let onUpdate: (CLLocation) -> Void
+    init(onUpdate: @escaping (CLLocation) -> Void) { self.onUpdate = onUpdate }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let loc = locations.last else { return }
-        onUpdate(String(format: "%.6f, %.6f", loc.coordinate.latitude, loc.coordinate.longitude), String(format: "%.1f m", loc.altitude))
+        onUpdate(loc)
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
@@ -4304,6 +4355,7 @@ struct ContentView: View {
     private var infoCard: some View {
         VStack(spacing: 10) {
             infoRow("wifi", t(.connection), t(info.connection.key))
+            infoRow("wifi", lang.lang == .zh ? "Wi-Fi 名字" : "Wi-Fi Name", info.wifiName)
             infoRow("network", t(.cellularTech), info.cellularTech)
             infoRow("house", t(.localIP), info.localIP)
             infoRow("network", t(.subnetMask), info.subnetMask)
@@ -4322,8 +4374,10 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
+            infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", info.place)
             infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
             infoRow("mountain.2", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
+            infoRow("cloud.sun", lang.lang == .zh ? "天气" : "Weather", info.weather)
         }
         .padding()
         .liquidGlass(corner: 16)

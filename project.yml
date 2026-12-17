@@ -8,6 +8,10 @@ targets:
     type: application
     platform: iOS
     sources: [SpeedTest]
+    entitlements:
+      path: SpeedTest/SpeedTest.entitlements
+      properties:
+        com.apple.developer.networking.wifi-info: true
     preBuildScripts:
       - name: Generate App Icon Set
         basedOnDependencyAnalysis: false
