@@ -4123,7 +4123,9 @@ struct ContentView: View {
                     }
                     historySection
                 }
-                .padding()
+                .padding(.horizontal)
+                .padding(.top, 2)
+                .padding(.bottom)
             }
             .background(
                 ZStack {
