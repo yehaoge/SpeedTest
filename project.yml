@@ -61,6 +61,8 @@ targets:
               $PB -c "Add :$KEY:CFBundlePrimaryIcon:CFBundleIconFiles: string $n" "$APP/Info.plist"
             done
           done
+          $PB -c "Delete :NSLocationWhenInUseUsageDescription" "$APP/Info.plist" 2>/dev/null || true
+          $PB -c "Add :NSLocationWhenInUseUsageDescription string 用于显示 GPS 经纬度" "$APP/Info.plist"
           $PB -c "Delete :NSAppTransportSecurity" "$APP/Info.plist" 2>/dev/null || true
           $PB -c "Add :NSAppTransportSecurity dict" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains dict" "$APP/Info.plist"
@@ -101,7 +103,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yehaoge.speedtest
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: 1.1.8
+        MARKETING_VERSION: 1.2.1
         CURRENT_PROJECT_VERSION: "16"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"

@@ -11,6 +11,7 @@
 import SwiftUI
 import Network
 import CoreTelephony
+import CoreLocation
 import Foundation
 import Darwin
 import CoreFoundation
@@ -3050,9 +3051,13 @@ final class NetworkInfo: ObservableObject {
     @Published var isp = "—"
     @Published var locationEn = "—"
     @Published var ispEn = "—"
+    @Published var coordinates = "—"
+    @Published var altitude = "—"
     @Published var isRefreshing = false
 
     private let monitor = NWPathMonitor()
+    private let locationManager = CLLocationManager()
+    private var locationDelegate: LocationDelegate?
 
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
@@ -3060,6 +3065,16 @@ final class NetworkInfo: ObservableObject {
                 guard let self else { return }
                 if path.status != .satisfied {
                     self.connection = .none
+                    // 没网时不显示上次缓存的公网信息
+                    self.publicIP = "—"
+                    self.ipv6 = "—"
+                    self.region = "—"
+                    self.node = "—"
+                    self.location = "—"
+                    self.locationEn = "—"
+                    self.isp = "—"
+                    self.ispEn = "—"
+                    self.countryCode = ""
                 } else if path.usesInterfaceType(.wifi) {
                     self.connection = .wifi
                 } else if path.usesInterfaceType(.cellular) {
@@ -3075,10 +3090,22 @@ final class NetworkInfo: ObservableObject {
             }
         }
         monitor.start(queue: DispatchQueue(label: "net.monitor"))
+        let delegate = LocationDelegate { [weak self] coord, alt in
+            DispatchQueue.main.async {
+                self?.coordinates = coord
+                self?.altitude = alt
+            }
+        }
+        locationDelegate = delegate
+        locationManager.delegate = delegate
+        locationManager.desiredAccuracy = kCLLocationAccuracyBest
+        locationManager.requestWhenInUseAuthorization()
+        locationManager.requestLocation()
     }
 
     func refresh() {
         isRefreshing = true
+        locationManager.requestLocation()
         localIP = Self.wifiIPAddress() ?? "—"
         subnetMask = Self.wifiSubnetMask() ?? "—"
         cellularTech = Self.currentCellularTech()
@@ -3119,6 +3146,12 @@ final class NetworkInfo: ObservableObject {
 
     // 公网 IP：多路并行，谁先回来先显示，不等最慢的
     func fetchPublicInfo() {
+        if connection == .none {
+            publicIP = "—"; ipv6 = "—"; region = "—"; node = "—"
+            location = "—"; locationEn = "—"; isp = "—"; ispEn = "—"; countryCode = ""
+            isRefreshing = false
+            return
+        }
         // 先显示上次缓存，进软件立刻有数
         let d = UserDefaults.standard
         if publicIP == "—", let v = d.string(forKey: "cache.ip") { publicIP = v }
@@ -3289,6 +3322,21 @@ final class NetworkInfo: ObservableObject {
             return String(cString: host)
         }
         return nil
+    }
+}
+
+final class LocationDelegate: NSObject, CLLocationManagerDelegate {
+    let onUpdate: (String, String) -> Void
+    init(onUpdate: @escaping (String, String) -> Void) { self.onUpdate = onUpdate }
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last else { return }
+        onUpdate(String(format: "%.6f, %.6f", loc.coordinate.latitude, loc.coordinate.longitude), String(format: "%.1f m", loc.altitude))
+    }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
+            manager.requestLocation()
+        }
     }
 }
 
@@ -4274,6 +4322,8 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
+            infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
+            infoRow("mountain.2", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
         }
         .padding()
         .liquidGlass(corner: 16)
