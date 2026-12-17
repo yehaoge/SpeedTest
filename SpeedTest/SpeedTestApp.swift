@@ -316,6 +316,7 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "https://speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "https://speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "http://speedtest.jsqiuying.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                 ]
             }
             if self == .chinaUnicom {
@@ -331,6 +332,10 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-218-25-6-190.speedtest.cn:51090/download?size=8000000",
                     "https://server-24447.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "http://mycuspeed.169ol.com:8080/download?size=8000000",
+                    "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "http://36.250.1.90:8080/download?size=8000000",
                 ]
             }
             if self == .chinaTelecom {
@@ -346,6 +351,8 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-58-49-35-34.speedtest.cn:51090/download?size=8000000",
                     "https://speedtest1.online.sh.cn:8080/download?size=8000000",
                     "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
+                    "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "http://hntelecom5g.cn:8080/download?size=8000000",
                 ]
 }
             if self == .chinaBroadnet {
@@ -503,7 +510,8 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-183-213-92-198.speedtest.cn:51090/upload",
                     "https://speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net:8080/upload",
                     "https://speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net:8080/upload",]
+                    "https://speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "http://speedtest.jsqiuying.com.prod.hosts.ooklaserver.net:8080/upload",]
         case .chinaUnicom:
             return [cf, cf, cf,
                     "https://node-36-250-1-90.speedtest.cn:51090/upload",
@@ -516,7 +524,11 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://beijing.unicomtest.com:8080/upload",
                     "https://node-218-25-6-190.speedtest.cn:51090/upload",
                     "https://server-24447.prod.hosts.ooklaserver.net:8080/upload",
-                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/upload"]
+                    "https://mobile.shunicomtest.com.prod.hosts.ooklaserver.net:8080/upload"
+                    "http://mycuspeed.169ol.com:8080/upload",
+                    "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "http://36.250.1.90:8080/upload",]
         case .chinaTelecom:
             return [cf, cf, cf,
                     "https://5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net:8080/upload",
@@ -529,7 +541,9 @@ enum SpeedNode: String, CaseIterable, Identifiable {
                     "https://node-125-76-88-10.speedtest.cn:51090/upload",
                     "https://node-58-49-35-34.speedtest.cn:51090/upload",
                     "https://speedtest1.online.sh.cn:8080/upload",
-                    "https://node-117-91-186-195.speedtest.cn:51090/upload"]
+                    "https://node-117-91-186-195.speedtest.cn:51090/upload"
+                    "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "http://hntelecom5g.cn:8080/upload",]
         case .chinaBroadnet:
             return [cf, cf, cf,
                     "https://node-111-42-93-106.speedtest.cn:51090/upload",
@@ -988,7 +1002,7 @@ final class SpeedTestEngine: ObservableObject {
             let hosts: [String]
             if node == .chinaAuto {
                 // 三网全部节点 + 四镜像一起测延迟，选最快的下载、上传和延迟
-                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn", "speedtest.wasu.cn.prod.hosts.ooklaserver.net", "node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn", "speedtest1.cqccn.com.prod.hosts.ooklaserver.net", "speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net", "www2.unicomtest.com", "bj3.unicomtest.com", "speedtest1.tj.chinamobile.com", "speedtest3.online.tj.cn", "speedtest1.he.chinamobile.com", "5g.unicomjnwy.com", "speedtest2.sd.huawei.com", "testsx.njgean.com", "nmgspeedtest1.ffcs.cn", "speedtest4.nm.chinamobile.com", "speedtest1.sd.huawei.com", "speedtest3.sd.huawei.com", "speedtest1.ah.chinamobile.com", "5ghenan.ha.chinamobile.com", "speedtest3.nm.chinamobile.com", "speedtest1.ln.chinamobile.com", "speedtest1.jlinfo.jl.cn", "speedtest1.nx.chinamobile.com", "speedtest.nx.chinamobile.com", "nxlt5g.icu", "112.122.10.26", "speedtest1.ah163.com", "speedtest2.ah.chinamobile.com", "4glianyungang1.speedtest.jsinfo.net", "speedtest02.js165.com", "owa.eastcom-sw.com", "speedtest.zjmobile.com", "5gnanjing.speedtest.jsinfo.net", "speedtest1.sn.chinamobile.com", "xatest.wo-xa.com", "speedtest.one-punch.win", "changzhou.bestlink.com.cn", "cmnet-speed.com", "speedtest-dku.oit.duke.edu", "5gtest.hl.chinamobile.com", "113.57.249.2", "vipspeedtest1.wuhan.net.cn", "speedtest.shunicomtest.com", "cmshqzst.com", "speedtest4.sh.chinamobile.com", "ltetest1.139site.com", "hz5gsp2.zj186.com", "122.229.136.10", "lanzhouunicom.com", "speedtest1.gs.chinamobile.com", "speedtest.bajianjun.com", "ltetest3.139site.com", "speedtest.nc.jx.chinamobile.com", "speedtest2.hn.chinamobile.com", "speedtest01.hn165.com", "mygod998.vicp.net", "speedtest02.hn165.com", "speedtest2.cq.chinamobile.com", "speedtest.cqwin.com", "speed.cqtelecom.com.cn", "speedtest1.wangjia.net", "speedtest2.sc.chinamobile.com", "speedtest1.sc.189.cn", "upload1.testspeed.kaopuyun.com", "speedtest1.fj.chinamobile.com", "speedtest1.gz.chinamobile.com", "speedtest1.gzuni.com", "speedtest1.gd.chinamobile.com", "www.gdspeedtest.com", "speedtest.75510010.com", "speedtest3.gd.chinamobile.com", "speedtest1.gx.chinamobile.com", "speed4.gxmenjin.com", "121.31.15.130", "speedtest1.yncuc.net", "speedtest1.hi.chinamobile.com", "speedtest6.xj.chinamobile.com", "4g.xj169.com", "speedtest.open189.net", "speedtest1.xz.chinamobile.com"]
+                hosts = ["www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn", "speedtest.wasu.cn.prod.hosts.ooklaserver.net", "node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn", "speedtest1.cqccn.com.prod.hosts.ooklaserver.net", "speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net", "www2.unicomtest.com", "bj3.unicomtest.com", "speedtest1.tj.chinamobile.com", "speedtest3.online.tj.cn", "speedtest1.he.chinamobile.com", "5g.unicomjnwy.com", "speedtest2.sd.huawei.com", "testsx.njgean.com", "nmgspeedtest1.ffcs.cn", "speedtest4.nm.chinamobile.com", "speedtest1.sd.huawei.com", "speedtest3.sd.huawei.com", "speedtest1.ah.chinamobile.com", "5ghenan.ha.chinamobile.com", "speedtest3.nm.chinamobile.com", "speedtest1.ln.chinamobile.com", "speedtest1.jlinfo.jl.cn", "speedtest1.nx.chinamobile.com", "speedtest.nx.chinamobile.com", "nxlt5g.icu", "112.122.10.26", "speedtest1.ah163.com", "speedtest2.ah.chinamobile.com", "4glianyungang1.speedtest.jsinfo.net", "speedtest02.js165.com", "owa.eastcom-sw.com", "speedtest.zjmobile.com", "5gnanjing.speedtest.jsinfo.net", "speedtest1.sn.chinamobile.com", "xatest.wo-xa.com", "speedtest.one-punch.win", "changzhou.bestlink.com.cn", "cmnet-speed.com", "speedtest-dku.oit.duke.edu", "5gtest.hl.chinamobile.com", "113.57.249.2", "vipspeedtest1.wuhan.net.cn", "speedtest.shunicomtest.com", "cmshqzst.com", "speedtest4.sh.chinamobile.com", "ltetest1.139site.com", "hz5gsp2.zj186.com", "122.229.136.10", "lanzhouunicom.com", "speedtest1.gs.chinamobile.com", "speedtest.bajianjun.com", "ltetest3.139site.com", "speedtest.nc.jx.chinamobile.com", "speedtest2.hn.chinamobile.com", "speedtest01.hn165.com", "mygod998.vicp.net", "speedtest02.hn165.com", "speedtest2.cq.chinamobile.com", "speedtest.cqwin.com", "speed.cqtelecom.com.cn", "speedtest1.wangjia.net", "speedtest2.sc.chinamobile.com", "speedtest1.sc.189.cn", "upload1.testspeed.kaopuyun.com", "speedtest1.fj.chinamobile.com", "speedtest1.gz.chinamobile.com", "speedtest1.gzuni.com", "speedtest1.gd.chinamobile.com", "www.gdspeedtest.com", "speedtest.75510010.com", "speedtest3.gd.chinamobile.com", "speedtest1.gx.chinamobile.com", "speed4.gxmenjin.com", "121.31.15.130", "speedtest1.yncuc.net", "speedtest1.hi.chinamobile.com", "speedtest6.xj.chinamobile.com", "4g.xj169.com", "speedtest.open189.net", "speedtest1.xz.chinamobile.com", "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net", "mycuspeed.169ol.com", "hntelecom5g.cn", "beijing.unicomtest.com.prod.hosts.ooklaserver.net", "36.250.1.90", "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net", "mycuspeed.169ol.com.prod.hosts.ooklaserver.net"]
             } else if node == .chinaMobile {
                 hosts = ["www.baidu.com",
                          "www.qq.com",
@@ -1006,7 +1020,8 @@ final class SpeedTestEngine: ObservableObject {
                          "node-183-213-92-198.speedtest.cn",
                          "speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net",
                          "speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net",
-                         "speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net"]
+                         "speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net",
+                         "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net"]
             } else if node == .chinaUnicom {
                 hosts = ["www.baidu.com",
                          "www.qq.com",
@@ -1025,7 +1040,11 @@ final class SpeedTestEngine: ObservableObject {
                          "beijing.unicomtest.com",
                          "node-218-25-6-190.speedtest.cn",
                          "server-24447.prod.hosts.ooklaserver.net",
-                         "mobile.shunicomtest.com.prod.hosts.ooklaserver.net"]
+                         "mobile.shunicomtest.com.prod.hosts.ooklaserver.net",
+                         "mycuspeed.169ol.com",
+                         "mycuspeed.169ol.com.prod.hosts.ooklaserver.net",
+                         "beijing.unicomtest.com.prod.hosts.ooklaserver.net",
+                         "36.250.1.90"]
             } else if node == .chinaTelecom {
                 hosts = ["www.baidu.com",
                          "www.qq.com",
@@ -1044,7 +1063,9 @@ final class SpeedTestEngine: ObservableObject {
                          "node-125-76-88-10.speedtest.cn",
                          "node-58-49-35-34.speedtest.cn",
                          "speedtest1.online.sh.cn",
-                         "node-117-91-186-195.speedtest.cn"]
+                         "node-117-91-186-195.speedtest.cn",
+                         "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net",
+                         "hntelecom5g.cn"]
             } else if node == .chinaBroadnet {
                 hosts = ["node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn",
                          "speedtest1.cqccn.com.prod.hosts.ooklaserver.net"]
@@ -1086,7 +1107,7 @@ final class SpeedTestEngine: ObservableObject {
                              "speedman.hyperoptic.com",
                              "ookla.nwip.io.prod.hosts.ooklaserver.net",
                              "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net",
-                             "lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net", "speedman.hyperoptic.com", "ookla.nwip.io.prod.hosts.ooklaserver.net", "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net", "mad-es-ping.vultr.com", "testvelocidadmad.orange.es", "testvelocidadbar.orange.es", "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net", "lg.turkvps.cloud", "speedtest.turk.net", "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net", "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net", "mxp-it-ping.vultr.com", "speedtest.unidata.it.prod.hosts.ooklaserver.net", "speedtest1.top-ix.org.prod.hosts.ooklaserver.net", "waw-pl-ping.vultr.com", "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "hel1-speed.hetzner.com", "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net", "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net", "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net", "tlv-il-ping.vultr.com", "fibertest.bezeq.co.il", "speed1.live-mobile.net.prod.hosts.ooklaserver.net", "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net", "bom-in-ping.vultr.com", "blr-in-ping.vultr.com", "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net", "speedtest.worldphone.in", "speedtest.tnc.vodafoneidea.com", "sto-se-ping.vultr.com", "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "ams-nl-ping.vultr.com", "speedtest.ams1.nl.leaseweb.net", "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net", "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net", "speedtest.dfn.nl", "fsn1-speed.hetzner.com", "speedtest.fra1.de.leaseweb.net", "speedtest.internetx.com.prod.hosts.ooklaserver.net", "hmb-tc.wsqm.telekom-dienste.de", "speedtest.58243.as.prod.hosts.ooklaserver.net", "tor-ca-ping.vultr.com", "speedtest.mtl2.ca.leaseweb.net", "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net", "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net", "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net", "stottawa.rogers.com", "lax-ca-us-ping.vultr.com", "speedtest.lax12.us.leaseweb.net", "seattle.speedtest.centurylink.net", "speedtest.sjc.sonic.net", "denver.speedtest.centurylink.net", "speedtest.iad.fdcservers.net", "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net", "syd-au-ping.vultr.com", "speedtest.syd12.au.leaseweb.net", "syd1.speedtest.telstra.net", "mel1.speedtest.telstra.net", "brs1.speedtest.telstra.net", "per1.speedtest.telstra.net", "speedtest-sydney.optusnet.com.au", "sgp-ping.vultr.com", "speedtest.sin1.sg.leaseweb.net", "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net", "m1speedtest1.m1net.com.sg", "speedtest.myrepublic.com.sg", "speedtest10.vqbn.com.prod.hosts.ooklaserver.net", "sel-kor-ping.vultr.com", "server-67564.prod.hosts.ooklaserver.net", "hnd-jp-ping.vultr.com", "speedtest.tyo11.jp.leaseweb.net", "ookla.mbspeed.net", "ookla2.mbspeed.net", "speed.udx.icscoe.jp", "www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn", "speedtest.wasu.cn.prod.hosts.ooklaserver.net", "node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn", "speedtest1.cqccn.com.prod.hosts.ooklaserver.net", "speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net", "www2.unicomtest.com", "bj3.unicomtest.com", "speedtest1.tj.chinamobile.com", "speedtest3.online.tj.cn", "speedtest1.he.chinamobile.com", "5g.unicomjnwy.com", "speedtest2.sd.huawei.com", "testsx.njgean.com", "nmgspeedtest1.ffcs.cn", "speedtest4.nm.chinamobile.com", "speedtest1.sd.huawei.com", "speedtest3.sd.huawei.com", "speedtest1.ah.chinamobile.com", "5ghenan.ha.chinamobile.com", "speedtest3.nm.chinamobile.com", "speedtest1.ln.chinamobile.com", "speedtest1.jlinfo.jl.cn", "speedtest1.nx.chinamobile.com", "speedtest.nx.chinamobile.com", "nxlt5g.icu", "112.122.10.26", "speedtest1.ah163.com", "speedtest2.ah.chinamobile.com", "4glianyungang1.speedtest.jsinfo.net", "speedtest02.js165.com", "owa.eastcom-sw.com", "speedtest.zjmobile.com", "5gnanjing.speedtest.jsinfo.net", "speedtest1.sn.chinamobile.com", "xatest.wo-xa.com", "speedtest.one-punch.win", "changzhou.bestlink.com.cn", "cmnet-speed.com", "speedtest-dku.oit.duke.edu", "5gtest.hl.chinamobile.com", "113.57.249.2", "vipspeedtest1.wuhan.net.cn", "speedtest.shunicomtest.com", "cmshqzst.com", "speedtest4.sh.chinamobile.com", "ltetest1.139site.com", "hz5gsp2.zj186.com", "122.229.136.10", "lanzhouunicom.com", "speedtest1.gs.chinamobile.com", "speedtest.bajianjun.com", "ltetest3.139site.com", "speedtest.nc.jx.chinamobile.com", "speedtest2.hn.chinamobile.com", "speedtest01.hn165.com", "mygod998.vicp.net", "speedtest02.hn165.com", "speedtest2.cq.chinamobile.com", "speedtest.cqwin.com", "speed.cqtelecom.com.cn", "speedtest1.wangjia.net", "speedtest2.sc.chinamobile.com", "speedtest1.sc.189.cn", "upload1.testspeed.kaopuyun.com", "speedtest1.fj.chinamobile.com", "speedtest1.gz.chinamobile.com", "speedtest1.gzuni.com", "speedtest1.gd.chinamobile.com", "www.gdspeedtest.com", "speedtest.75510010.com", "speedtest3.gd.chinamobile.com", "speedtest1.gx.chinamobile.com", "speed4.gxmenjin.com", "121.31.15.130", "speedtest1.yncuc.net", "speedtest1.hi.chinamobile.com", "speedtest6.xj.chinamobile.com", "4g.xj169.com", "speedtest.open189.net", "speedtest1.xz.chinamobile.com"]
+                             "lon-gb-ping.vultr.com", "speedtest.lon1.uk.leaseweb.net", "speedman.hyperoptic.com", "ookla.nwip.io.prod.hosts.ooklaserver.net", "speedtest-1.edinburgh.network.as212655.net.prod.hosts.ooklaserver.net", "mad-es-ping.vultr.com", "testvelocidadmad.orange.es", "testvelocidadbar.orange.es", "speedtest-valencia.fibextelecom.net.prod.hosts.ooklaserver.net", "lg.turkvps.cloud", "speedtest.turk.net", "speedtest.vodafone.com.tr.prod.hosts.ooklaserver.net", "speedtest3.vodafone.com.tr.prod.hosts.ooklaserver.net", "mxp-it-ping.vultr.com", "speedtest.unidata.it.prod.hosts.ooklaserver.net", "speedtest1.top-ix.org.prod.hosts.ooklaserver.net", "waw-pl-ping.vultr.com", "war-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "kra-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "gda-o1.speedtest.orange.pl.prod.hosts.ooklaserver.net", "hel1-speed.hetzner.com", "hel.speedtest.flavius.cloud.prod.hosts.ooklaserver.net", "speedtest2.saunalahti.fi.prod.hosts.ooklaserver.net", "speedtest-tampere.lounea.fi.prod.hosts.ooklaserver.net", "tlv-il-ping.vultr.com", "fibertest.bezeq.co.il", "speed1.live-mobile.net.prod.hosts.ooklaserver.net", "speedtest-hfa.hotnet.net.il.prod.hosts.ooklaserver.net", "bom-in-ping.vultr.com", "blr-in-ping.vultr.com", "speedtest.logonbroadband.in.prod.hosts.ooklaserver.net", "speedtest.worldphone.in", "speedtest.tnc.vodafoneidea.com", "sto-se-ping.vultr.com", "sto-gul-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "gbg-shg-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "mmo-spv-speedtest1.bahnhof.net.prod.hosts.ooklaserver.net", "ams-nl-ping.vultr.com", "speedtest.ams1.nl.leaseweb.net", "ams.speedtest.flavius.cloud.prod.hosts.ooklaserver.net", "speedtest.ams.t-mobile.nl.prod.hosts.ooklaserver.net", "speedtest.dfn.nl", "fsn1-speed.hetzner.com", "speedtest.fra1.de.leaseweb.net", "speedtest.internetx.com.prod.hosts.ooklaserver.net", "hmb-tc.wsqm.telekom-dienste.de", "speedtest.58243.as.prod.hosts.ooklaserver.net", "tor-ca-ping.vultr.com", "speedtest.mtl2.ca.leaseweb.net", "toronto.speedtest.telus.com.prod.hosts.ooklaserver.net", "vancouver.speedtest.telus.com.prod.hosts.ooklaserver.net", "calgary.speedtest.telus.com.prod.hosts.ooklaserver.net", "stottawa.rogers.com", "lax-ca-us-ping.vultr.com", "speedtest.lax12.us.leaseweb.net", "seattle.speedtest.centurylink.net", "speedtest.sjc.sonic.net", "denver.speedtest.centurylink.net", "speedtest.iad.fdcservers.net", "speedtest03.bluestreamfiber.net.prod.hosts.ooklaserver.net", "syd-au-ping.vultr.com", "speedtest.syd12.au.leaseweb.net", "syd1.speedtest.telstra.net", "mel1.speedtest.telstra.net", "brs1.speedtest.telstra.net", "per1.speedtest.telstra.net", "speedtest-sydney.optusnet.com.au", "sgp-ping.vultr.com", "speedtest.sin1.sg.leaseweb.net", "speedtest.singnet.com.sg.prod.hosts.ooklaserver.net", "m1speedtest1.m1net.com.sg", "speedtest.myrepublic.com.sg", "speedtest10.vqbn.com.prod.hosts.ooklaserver.net", "sel-kor-ping.vultr.com", "server-67564.prod.hosts.ooklaserver.net", "hnd-jp-ping.vultr.com", "speedtest.tyo11.jp.leaseweb.net", "ookla.mbspeed.net", "ookla2.mbspeed.net", "speed.udx.icscoe.jp", "www.baidu.com", "www.qq.com", "dns.alidns.com", "mirrors.huaweicloud.com", "mirrors.tuna.tsinghua.edu.cn", "mirror.nju.edu.cn", "mirrors.zju.edu.cn", "csfw.fj.chinamobile.com.prod.hosts.ooklaserver.net", "speedtest.jsqiuying.com", "speedtest.139play.com.prod.hosts.ooklaserver.net", "node-112-45-112-83.speedtest.cn", "speedtest1.sc.chinamobile.com", "node-183-213-92-194.speedtest.cn", "node-183-213-92-198.speedtest.cn", "node-36-250-1-90.speedtest.cn", "node-124-160-78-98.speedtest.cn", "node-124-93-198-18.speedtest.cn", "node-218-26-162-114.speedtest.cn", "cuscspeed.169ol.com.prod.hosts.ooklaserver.net", "node-221-10-136-162.speedtest.cn", "5g.shunicomtest.com.prod.hosts.ooklaserver.net", "beijing.unicomtest.com", "node-218-25-6-190.speedtest.cn", "server-24447.prod.hosts.ooklaserver.net", "mobile.shunicomtest.com.prod.hosts.ooklaserver.net", "5gzhenjiang.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "4gsuzhou1.speedtest.jsinfo.net.prod.hosts.ooklaserver.net", "cesu-hz.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "cesu-nb.zjtelecom.com.cn.prod.hosts.ooklaserver.net", "node-59-175-206-86.speedtest.cn", "vipspeedtest8.wuhan.net.cn", "node-219-150-218-123.speedtest.cn", "node-125-76-88-10.speedtest.cn", "node-58-49-35-34.speedtest.cn", "speedtest1.online.sh.cn", "node-117-91-186-195.speedtest.cn", "speedtest.dukekunshan.edu.cn", "5gtest.shangdu.com", "test.ustc.edu.cn", "test.nju.edu.cn", "speed.nuaa.edu.cn", "dev.tongji.edu.cn", "speedtest.wasu.cn.prod.hosts.ooklaserver.net", "node-111-42-93-106.speedtest.cn", "node-111-42-93-105.speedtest.cn", "speedtest1.cqccn.com.prod.hosts.ooklaserver.net", "speedtest1.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest2.dpdfsd.com.prod.hosts.ooklaserver.net", "speedtest.bmcc.com.cn.prod.hosts.ooklaserver.net", "www2.unicomtest.com", "bj3.unicomtest.com", "speedtest1.tj.chinamobile.com", "speedtest3.online.tj.cn", "speedtest1.he.chinamobile.com", "5g.unicomjnwy.com", "speedtest2.sd.huawei.com", "testsx.njgean.com", "nmgspeedtest1.ffcs.cn", "speedtest4.nm.chinamobile.com", "speedtest1.sd.huawei.com", "speedtest3.sd.huawei.com", "speedtest1.ah.chinamobile.com", "5ghenan.ha.chinamobile.com", "speedtest3.nm.chinamobile.com", "speedtest1.ln.chinamobile.com", "speedtest1.jlinfo.jl.cn", "speedtest1.nx.chinamobile.com", "speedtest.nx.chinamobile.com", "nxlt5g.icu", "112.122.10.26", "speedtest1.ah163.com", "speedtest2.ah.chinamobile.com", "4glianyungang1.speedtest.jsinfo.net", "speedtest02.js165.com", "owa.eastcom-sw.com", "speedtest.zjmobile.com", "5gnanjing.speedtest.jsinfo.net", "speedtest1.sn.chinamobile.com", "xatest.wo-xa.com", "speedtest.one-punch.win", "changzhou.bestlink.com.cn", "cmnet-speed.com", "speedtest-dku.oit.duke.edu", "5gtest.hl.chinamobile.com", "113.57.249.2", "vipspeedtest1.wuhan.net.cn", "speedtest.shunicomtest.com", "cmshqzst.com", "speedtest4.sh.chinamobile.com", "ltetest1.139site.com", "hz5gsp2.zj186.com", "122.229.136.10", "lanzhouunicom.com", "speedtest1.gs.chinamobile.com", "speedtest.bajianjun.com", "ltetest3.139site.com", "speedtest.nc.jx.chinamobile.com", "speedtest2.hn.chinamobile.com", "speedtest01.hn165.com", "mygod998.vicp.net", "speedtest02.hn165.com", "speedtest2.cq.chinamobile.com", "speedtest.cqwin.com", "speed.cqtelecom.com.cn", "speedtest1.wangjia.net", "speedtest2.sc.chinamobile.com", "speedtest1.sc.189.cn", "upload1.testspeed.kaopuyun.com", "speedtest1.fj.chinamobile.com", "speedtest1.gz.chinamobile.com", "speedtest1.gzuni.com", "speedtest1.gd.chinamobile.com", "www.gdspeedtest.com", "speedtest.75510010.com", "speedtest3.gd.chinamobile.com", "speedtest1.gx.chinamobile.com", "speed4.gxmenjin.com", "121.31.15.130", "speedtest1.yncuc.net", "speedtest1.hi.chinamobile.com", "speedtest6.xj.chinamobile.com", "4g.xj169.com", "speedtest.open189.net", "speedtest1.xz.chinamobile.com", "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net", "mycuspeed.169ol.com", "hntelecom5g.cn", "beijing.unicomtest.com.prod.hosts.ooklaserver.net", "36.250.1.90", "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net", "mycuspeed.169ol.com.prod.hosts.ooklaserver.net"]
                 case .globalCloudflare: hosts = ["speed.cloudflare.com"]
                 case .globalTokyo: hosts = ["hnd-jp-ping.vultr.com",
                                               "speedtest.tyo11.jp.leaseweb.net",
@@ -1272,6 +1293,13 @@ final class SpeedTestEngine: ObservableObject {
                     "speed.nuaa.edu.cn": "https://speed.nuaa.edu.cn:8080/download?size=8000000",
                     "dev.tongji.edu.cn": "https://dev.tongji.edu.cn:8080/download?size=8000000",
                     "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net": "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "mycuspeed.169ol.com": "http://mycuspeed.169ol.com:8080/download?size=8000000",
+                    "hntelecom5g.cn": "http://hntelecom5g.cn:8080/download?size=8000000",
+                    "beijing.unicomtest.com.prod.hosts.ooklaserver.net": "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "36.250.1.90": "http://36.250.1.90:8080/download?size=8000000",
+                    "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net": "http://speedtest.jsqiuying.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "mycuspeed.169ol.com.prod.hosts.ooklaserver.net": "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:8080/download?size=8000000",
                     "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:8080/download?size=8000000",
                     "speedtest1.cqccn.com.prod.hosts.ooklaserver.net": "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
@@ -1408,6 +1436,13 @@ final class SpeedTestEngine: ObservableObject {
                     "speed.nuaa.edu.cn": "https://speed.nuaa.edu.cn:8080/upload",
                     "dev.tongji.edu.cn": "https://dev.tongji.edu.cn:8080/upload",
                     "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net": "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "mycuspeed.169ol.com": "http://mycuspeed.169ol.com:8080/upload",
+                    "hntelecom5g.cn": "http://hntelecom5g.cn:8080/upload",
+                    "beijing.unicomtest.com.prod.hosts.ooklaserver.net": "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "36.250.1.90": "http://36.250.1.90:8080/upload",
+                    "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net": "http://speedtest.jsqiuying.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "mycuspeed.169ol.com.prod.hosts.ooklaserver.net": "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload",
                     "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:8080/upload",
                     "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:8080/upload",
                     "speedtest1.cqccn.com.prod.hosts.ooklaserver.net": "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -1690,6 +1725,13 @@ final class SpeedTestEngine: ObservableObject {
                     "node-117-91-186-195.speedtest.cn": "https://node-117-91-186-195.speedtest.cn:51090/download?size=8000000",
                     "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/download?size=8000000",
                     "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net": "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "mycuspeed.169ol.com": "http://mycuspeed.169ol.com:8080/download?size=8000000",
+                    "hntelecom5g.cn": "http://hntelecom5g.cn:8080/download?size=8000000",
+                    "beijing.unicomtest.com.prod.hosts.ooklaserver.net": "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "36.250.1.90": "http://36.250.1.90:8080/download?size=8000000",
+                    "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net": "http://speedtest.jsqiuying.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
+                    "mycuspeed.169ol.com.prod.hosts.ooklaserver.net": "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
                     "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:51090/download?size=8000000",
                     "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:51090/download?size=8000000",
                     "speedtest1.cqccn.com.prod.hosts.ooklaserver.net": "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/download?size=8000000",
@@ -1805,6 +1847,13 @@ final class SpeedTestEngine: ObservableObject {
                     "speedtest.dukekunshan.edu.cn": "https://speedtest.dukekunshan.edu.cn:8080/upload",
                     "5gtest.shangdu.com": "http://5gtest.shangdu.com:8080/upload",
                     "speedtest.wasu.cn.prod.hosts.ooklaserver.net": "https://speedtest.wasu.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "speedtest1.sc.189.cn.prod.hosts.ooklaserver.net": "http://speedtest1.sc.189.cn.prod.hosts.ooklaserver.net:8080/upload",
+                    "mycuspeed.169ol.com": "http://mycuspeed.169ol.com:8080/upload",
+                    "hntelecom5g.cn": "http://hntelecom5g.cn:8080/upload",
+                    "beijing.unicomtest.com.prod.hosts.ooklaserver.net": "http://beijing.unicomtest.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "36.250.1.90": "http://36.250.1.90:8080/upload",
+                    "speedtest.jsqiuying.com.prod.hosts.ooklaserver.net": "http://speedtest.jsqiuying.com.prod.hosts.ooklaserver.net:8080/upload",
+                    "mycuspeed.169ol.com.prod.hosts.ooklaserver.net": "http://mycuspeed.169ol.com.prod.hosts.ooklaserver.net:8080/upload",
                     "node-111-42-93-106.speedtest.cn": "https://node-111-42-93-106.speedtest.cn:51090/upload",
                     "node-111-42-93-105.speedtest.cn": "https://node-111-42-93-105.speedtest.cn:51090/upload",
                     "speedtest1.cqccn.com.prod.hosts.ooklaserver.net": "https://speedtest1.cqccn.com.prod.hosts.ooklaserver.net:8080/upload",
@@ -2250,20 +2299,23 @@ final class NetworkInfo: ObservableObject {
             }
         }
         Task {
-            if let data = await Self.fetchData("https://ipwho.is/?lang=zh-CN&t=\(Int(Date().timeIntervalSince1970))", timeout: 4),
+            if let data = await Self.fetchData("https://ipinfo.io/json?t=\(Int(Date().timeIntervalSince1970))", timeout: 4),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               (obj["success"] as? Bool) == true {
-                let parts = [obj["country"], obj["region"], obj["city"]]
-                    .compactMap { $0 as? String }.filter { !$0.isEmpty }
+               obj["ip"] != nil {
+                let ccName = (obj["country"] as? String).flatMap {
+                    Locale(identifier: "zh_CN").localizedString(forRegionCode: $0)
+                }
+                let parts = [ccName, obj["region"] as? String, obj["city"] as? String]
+                    .compactMap { $0 }.filter { !$0.isEmpty }
                 var ispName: String? = nil
-                if let conn = obj["connection"] as? [String: Any] {
-                    ispName = (conn["isp"] as? String) ?? (conn["org"] as? String)
+                if let org = obj["org"] as? String {
+                    ispName = org.split(separator: " ", maxSplits: 1).last.map(String.init)
                 }
                 await MainActor.run {
                     if let ip = obj["ip"] as? String, ip.contains(".") {
                         self.publicIP = ip; d.set(ip, forKey: "cache.ip")
                     }
-                    if self.countryCode.isEmpty, let cc = obj["country_code"] as? String {
+                    if self.countryCode.isEmpty, let cc = obj["country"] as? String {
                         self.countryCode = cc; self.region = cc
                     }
                     if !parts.isEmpty {
@@ -2279,14 +2331,17 @@ final class NetworkInfo: ObservableObject {
             }
         }
         Task {
-            if let data = await Self.fetchData("https://ipwho.is/", timeout: 4),
+            if let data = await Self.fetchData("https://ipinfo.io/json", timeout: 4),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               (obj["success"] as? Bool) == true {
-                let parts = [obj["country"], obj["region"], obj["city"]]
-                    .compactMap { $0 as? String }.filter { !$0.isEmpty }
+               obj["ip"] != nil {
+                let ccName = (obj["country"] as? String).flatMap {
+                    Locale(identifier: "en_US").localizedString(forRegionCode: $0)
+                }
+                let parts = [ccName, obj["region"] as? String, obj["city"] as? String]
+                    .compactMap { $0 }.filter { !$0.isEmpty }
                 var ispName: String? = nil
-                if let conn = obj["connection"] as? [String: Any] {
-                    ispName = (conn["isp"] as? String) ?? (conn["org"] as? String)
+                if let org = obj["org"] as? String {
+                    ispName = org.split(separator: " ", maxSplits: 1).last.map(String.init)
                 }
                 await MainActor.run {
                     if !parts.isEmpty { self.locationEn = parts.joined(separator: " · ") }
@@ -2319,6 +2374,20 @@ final class NetworkInfo: ObservableObject {
 
     // 主界面归属地用中国 ip2region 库（只覆盖中国 IP）
     func fetchChinaLocation(_ ip: String) async {
+        if let off = await IPRegionOffline.lookup(ip), off.0 == "中国" {
+            let parts = [off.0, off.1, off.2].filter { !$0.isEmpty && $0 != "0" }
+            await MainActor.run {
+                if !parts.isEmpty {
+                    self.location = parts.joined(separator: " · ")
+                    UserDefaults.standard.set(self.location, forKey: "cache.loc")
+                }
+                if !off.3.isEmpty && off.3 != "0" {
+                    self.isp = off.3
+                    UserDefaults.standard.set(off.3, forKey: "cache.isp")
+                }
+            }
+            return
+        }
         guard let data = await Self.fetchData("https://ip.eycit.com/api?ip=\(ip)", timeout: 4),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let dd = obj["data"] as? [String: Any],
@@ -2681,6 +2750,7 @@ struct IPQueryView: View {
             }
             .onAppear {
                 Task { await Self.loadPhoneData() }
+                Task { await IPRegionOffline.load() }
                 if !input.isEmpty && result.isEmpty {
                     Task { await lookup() }
                 }
@@ -2693,10 +2763,21 @@ struct IPQueryView: View {
         let ip = input.trimmingCharacters(in: .whitespaces)
         guard !ip.isEmpty,
               let encoded = ip.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let url = URL(string: lang.lang == .zh ? "https://ipwho.is/\(encoded)?lang=zh-CN" : "https://ipwho.is/\(encoded)") else { return }
+              let url = URL(string: "https://ipinfo.io/\(encoded)/json") else { return }
         querying = true
         failed = false
         defer { querying = false }
+        // ip2region 离线库优先，断网也能查；国内结果直接用，国外走在线补 ASN
+        if lang.lang == .zh, let off = await IPRegionOffline.lookup(ip), off.0 == "中国" {
+            var rows: [(String, String)] = [("IP", ip)]
+            let parts = [off.0, off.1, off.2].filter { !$0.isEmpty && $0 != "0" }
+            rows.append((t(.ipLocation), parts.joined(separator: " · ")))
+            if !off.3.isEmpty && off.3 != "0" {
+                rows.append((t(.isp), off.3))
+            }
+            result = rows
+            return
+        }
         // 中国 ip2region 库优先，国内 IP 更准
         if lang.lang == .zh, let cnURL = URL(string: "https://ip.eycit.com/api?ip=\(encoded)"),
            let (cnData, _) = try? await URLSession.shared.data(from: cnURL),
@@ -2712,11 +2793,13 @@ struct IPQueryView: View {
                 rows.append((t(.isp), isp))
             } else if let (wData, _) = try? await URLSession.shared.data(from: url),
                       let wObj = try? JSONSerialization.jsonObject(with: wData) as? [String: Any],
-                      let conn = wObj["connection"] as? [String: Any],
-                      let isp = (conn["isp"] as? String) ?? (conn["org"] as? String) {
-                rows.append((t(.isp), isp))
-                if let asn = conn["asn"] as? Int {
-                    rows.append((t(.asn), "AS\(asn)"))
+                      let org = wObj["org"] as? String {
+                let seg = org.split(separator: " ", maxSplits: 1)
+                if seg.count == 2 {
+                    rows.append((t(.isp), String(seg[1])))
+                    rows.append((t(.asn), String(seg[0])))
+                } else {
+                    rows.append((t(.isp), org))
                 }
             }
             result = rows
@@ -2724,23 +2807,38 @@ struct IPQueryView: View {
         }
         guard let (data, _) = try? await URLSession.shared.data(from: url),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              (obj["success"] as? Bool) == true else {
+              obj["ip"] != nil else {
+            // 在线查不到时用离线库兜底
+            if let off = await IPRegionOffline.lookup(ip) {
+                var rows: [(String, String)] = [("IP", ip)]
+                let parts = [off.0, off.1, off.2].filter { !$0.isEmpty && $0 != "0" }
+                rows.append((t(.ipLocation), parts.joined(separator: " · ")))
+                if !off.3.isEmpty && off.3 != "0" {
+                    rows.append((t(.isp), off.3))
+                }
+                result = rows
+                return
+            }
             failed = true
             result = []
             return
         }
         var rows: [(String, String)] = []
         if let v = obj["ip"] as? String { rows.append(("IP", v)) }
-        let parts = [obj["country"], obj["region"], obj["city"]]
-            .compactMap { $0 as? String }
+        let ccName = (obj["country"] as? String).flatMap {
+            Locale(identifier: lang.lang == .zh ? "zh_CN" : "en_US").localizedString(forRegionCode: $0)
+        }
+        let parts = [ccName, obj["region"] as? String, obj["city"] as? String]
+            .compactMap { $0 }
             .filter { !$0.isEmpty }
         if !parts.isEmpty { rows.append((t(.ipLocation), parts.joined(separator: " · "))) }
-        if let conn = obj["connection"] as? [String: Any] {
-            if let isp = (conn["isp"] as? String) ?? (conn["org"] as? String) {
-                rows.append((t(.isp), isp))
-            }
-            if let asn = conn["asn"] as? Int {
-                rows.append((t(.asn), "AS\(asn)"))
+        if let org = obj["org"] as? String {
+            let seg = org.split(separator: " ", maxSplits: 1)
+            if seg.count == 2 {
+                rows.append((t(.isp), String(seg[1])))
+                rows.append((t(.asn), String(seg[0])))
+            } else {
+                rows.append((t(.isp), org))
             }
         }
         result = rows
@@ -2914,6 +3012,66 @@ struct IPQueryView: View {
     }
 }
 
+
+
+// ip2region 离线库（IPv4 xdb，约 11 MB）：打开查询页自动下载存本地，断网也能查归属地
+enum IPRegionOffline {
+    private static var cache: Data?
+
+    static func load() async {
+        if cache != nil { return }
+        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("ip2region_v4.xdb")
+        if let data = try? Data(contentsOf: file), data.count > 1000000 {
+            cache = data
+            return
+        }
+        guard let url = URL(string: "https://cdn.jsdelivr.net/gh/lionsoul2014/ip2region@master/data/ip2region_v4.xdb"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              data.count > 1000000 else { return }
+        cache = data
+        try? data.write(to: file)
+    }
+
+    // 返回 (国家, 省, 市, 运营商)，查不到返回 nil
+    static func lookup(_ ip: String) async -> (String, String, String, String)? {
+        let parts = ip.split(separator: ".").compactMap { UInt32($0) }
+        guard parts.count == 4, parts.allSatisfy({ $0 <= 255 }) else { return nil }
+        await load()
+        guard let data = cache, data.count > 256 + 256 * 256 * 8 else { return nil }
+        func u32(_ offset: Int) -> UInt32 {
+            UInt32(data[offset]) | UInt32(data[offset + 1]) << 8
+                | UInt32(data[offset + 2]) << 16 | UInt32(data[offset + 3]) << 24
+        }
+        let n = (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]
+        let idx = 256 + (Int(parts[0]) * 256 + Int(parts[1])) * 8
+        let sPtr = Int(u32(idx))
+        let ePtr = Int(u32(idx + 4))
+        guard ePtr >= sPtr, ePtr + 14 <= data.count else { return nil }
+        var lo = 0
+        var hi = (ePtr - sPtr) / 14
+        while lo <= hi {
+            let mid = (lo + hi) / 2
+            let off = sPtr + mid * 14
+            let sip = u32(off)
+            let eip = u32(off + 4)
+            if n < sip {
+                hi = mid - 1
+            } else if n > eip {
+                lo = mid + 1
+            } else {
+                let dlen = Int(data[off + 8]) | Int(data[off + 9]) << 8
+                let dptr = Int(u32(off + 10))
+                guard dptr + dlen <= data.count else { return nil }
+                let text = String(decoding: data[dptr..<(dptr + dlen)], as: UTF8.self)
+                let f = text.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+                guard f.count >= 4 else { return nil }
+                return (f[0], f[1], f[2], f[3])
+            }
+        }
+        return nil
+    }
+}
 
 // 液体玻璃：iOS 26 用系统 glassEffect，低版本用毛玻璃代替
 // 按下去轻微缩小 + 变亮的交互效果

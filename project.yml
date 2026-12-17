@@ -70,6 +70,18 @@ targets:
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com dict" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
           $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:shangdu.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:ooklaserver.net dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:ooklaserver.net:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:ooklaserver.net:NSIncludesSubdomains bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:169ol.com dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:169ol.com:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:169ol.com:NSIncludesSubdomains bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:hntelecom5g.cn dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:hntelecom5g.cn:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:hntelecom5g.cn:NSIncludesSubdomains bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:36.250.1.90 dict" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:36.250.1.90:NSTemporaryExceptionAllowsInsecureHTTPLoads bool true" "$APP/Info.plist"
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains:36.250.1.90:NSIncludesSubdomains bool true" "$APP/Info.plist"
           $PB -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
           $PB -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
           cp "$APP/AppIconBlue60x60.png" "$APP/AppIcon60x60.png"
@@ -78,7 +90,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yehaoge.speedtest
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: 1.1.2
+        MARKETING_VERSION: 1.1.8
         CURRENT_PROJECT_VERSION: "16"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
