@@ -4175,7 +4175,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.62, green: 0.82, blue: 1.0).opacity(0.55), Color(red: 0.35, green: 0.65, blue: 1.0).opacity(0.40)], startPoint: .topLeading, endPoint: .bottomTrailing))))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.75, green: 0.88, blue: 1.0).opacity(0.35), Color(red: 0.55, green: 0.78, blue: 1.0).opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing))))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
                 }
@@ -4246,7 +4246,7 @@ struct ContentView: View {
                         .padding()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 16).fill(LinearGradient(colors: [Color(red: 0.62, green: 0.82, blue: 1.0).opacity(0.45), Color(red: 0.35, green: 0.65, blue: 1.0).opacity(0.30)], startPoint: .topLeading, endPoint: .bottomTrailing))))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.18)))
         }
         .padding()
         .modifier(FrostedSheetBackground())
