@@ -4234,16 +4234,6 @@ struct ContentView: View {
             info.refresh()
             checkUpdate()
         }
-        .alert(isPresented: $showUpdate) {
-            Alert(title: Text(updateVersion),
-                  message: Text(updateNotes),
-                  primaryButton: .default(Text("Download")) {
-                      if let u = URL(string: "https://github.com/yehaoge/speedtest-iOS/releases/latest") {
-                          UIApplication.shared.open(u)
-                      }
-                  },
-                  secondaryButton: .cancel(Text("Close")))
-        }
         .onChange(of: info.countryCode) { code in
             if code == "CN" { nodeRaw = SpeedNode.chinaAuto.rawValue }
             else if !code.isEmpty { nodeRaw = SpeedNode.cloudflare.rawValue }
