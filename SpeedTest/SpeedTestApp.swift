@@ -3055,6 +3055,7 @@ final class NetworkInfo: ObservableObject {
     @Published var altitude = "—"
     @Published var wifiName = "—"
     @Published var place = "—"
+    @Published var placeEn = "—"
     @Published var weather = "—"
     @Published var isRefreshing = false
 
@@ -3111,12 +3112,20 @@ final class NetworkInfo: ObservableObject {
     func fetchWiFiName() {}
 
     func fetchPlaceAndWeather(_ loc: CLLocation) {
-        CLGeocoder().reverseGeocodeLocation(loc) { [weak self] placemarks, _ in
+        CLGeocoder().reverseGeocodeLocation(loc, preferredLocale: Locale(identifier: "zh_CN")) { [weak self] placemarks, _ in
             guard let pm = placemarks?.first else { return }
             let parts = [pm.administrativeArea, pm.locality, pm.subLocality, pm.thoroughfare]
                 .compactMap { $0 }.filter { !$0.isEmpty }
             DispatchQueue.main.async {
                 if !parts.isEmpty { self?.place = parts.joined(separator: " · ") }
+            }
+        }
+        CLGeocoder().reverseGeocodeLocation(loc, preferredLocale: Locale(identifier: "en_US")) { [weak self] placemarks, _ in
+            guard let pm = placemarks?.first else { return }
+            let parts = [pm.administrativeArea, pm.locality, pm.subLocality, pm.thoroughfare]
+                .compactMap { $0 }.filter { !$0.isEmpty }
+            DispatchQueue.main.async {
+                if !parts.isEmpty { self?.placeEn = parts.joined(separator: " · ") }
             }
         }
         let lat = loc.coordinate.latitude
@@ -4368,7 +4377,7 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
-            infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", info.place)
+            infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", lang.lang == .zh ? info.place : info.placeEn)
             infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
             infoRow("mountain.2", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
         }
