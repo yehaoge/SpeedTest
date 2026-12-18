@@ -4510,7 +4510,6 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
-            infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", lang.lang == .zh ? info.place : info.placeEn)
             infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
         }
         .padding()
