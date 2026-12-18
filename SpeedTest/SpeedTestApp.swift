@@ -4101,11 +4101,17 @@ extension View {
 final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var heading: Double = 0
     private let manager = CLLocationManager()
-    override init() { super.init(); manager.delegate = self }
+    override init() { super.init(); manager.delegate = self; manager.headingFilter = 0.5 }
     func start() { manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading() }
     func stop() { manager.stopUpdatingHeading() }
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-        heading = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        let target = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        var diff = target - heading
+        if diff > 180 { diff -= 360 }
+        if diff < -180 { diff += 360 }
+        heading += diff * 0.35
+        if heading < 0 { heading += 360 }
+        if heading >= 360 { heading -= 360 }
     }
 }
 
@@ -4282,9 +4288,6 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showAbout) {
                 aboutSheet
-            }
-            .sheet(isPresented: $showCompass) {
-                CompassView(lang: lang)
             }
         }
         .navigationViewStyle(.stack)
