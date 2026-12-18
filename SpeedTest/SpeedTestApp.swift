@@ -4112,7 +4112,6 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
 struct CompassView: View {
     @ObservedObject var lang: LanguageManager
     @StateObject private var compass = CompassManager()
-    @Environment(\.dismiss) private var dismiss
     private var direction: String {
         let dirsZh = ["北","东北","东","东南","南","西南","西","西北"]
         let dirsEn = ["N","NE","E","SE","S","SW","W","NW"]
@@ -4120,24 +4119,42 @@ struct CompassView: View {
         return lang.lang == .zh ? dirsZh[idx] : dirsEn[idx]
     }
     var body: some View {
-        VStack(spacing: 24) {
-            HStack { Spacer(); Button(lang.t(.done)) { dismiss() }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()) }
-            Text(lang.lang == .zh ? "指南针" : "Compass").font(.title.bold())
-            ZStack {
-                Circle().fill(Color.white.opacity(0.7)).frame(width: 300, height: 300)
-                Circle().stroke(Color.blue, lineWidth: 3).frame(width: 300, height: 300)
-                Text(lang.lang == .zh ? "北" : "N").offset(y: -120)
-                Text(lang.lang == .zh ? "南" : "S").offset(y: 120)
-                Text(lang.lang == .zh ? "东" : "E").offset(x: 120)
-                Text(lang.lang == .zh ? "西" : "W").offset(x: -120)
-                Image(systemName: "location.north.fill").font(.system(size: 90)).foregroundColor(.red)
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 30) {
+                Spacer()
+                ZStack {
+                    // 刻度盘随方向转动
+                    ZStack {
+                        ForEach(0..<180) { i in
+                            Rectangle().fill(Color.white)
+                                .frame(width: i % 15 == 0 ? 3 : 1, height: i % 15 == 0 ? 18 : 10)
+                                .offset(y: -150)
+                                .rotationEffect(.degrees(Double(i) * 2))
+                        }
+                        ForEach([0,30,60,90,120,150,180,210,240,270,300,330], id: \.self) { deg in
+                            Text("\(deg)").font(.caption).foregroundColor(.white)
+                                .offset(y: -185)
+                                .rotationEffect(.degrees(Double(deg)))
+                        }
+                        Text(lang.lang == .zh ? "北" : "N").font(.title2).foregroundColor(.white).offset(y: -105)
+                        Text(lang.lang == .zh ? "南" : "S").font(.title2).foregroundColor(.white).offset(y: 105)
+                        Text(lang.lang == .zh ? "东" : "E").font(.title2).foregroundColor(.white).offset(x: 105)
+                        Text(lang.lang == .zh ? "西" : "W").font(.title2).foregroundColor(.white).offset(x: -105)
+                        Image(systemName: "triangle.fill").font(.caption).foregroundColor(.red).offset(y: -168)
+                    }
                     .rotationEffect(.degrees(-compass.heading))
+                    Circle().fill(Color.white.opacity(0.12)).frame(width: 90, height: 90)
+                    Rectangle().fill(Color.white.opacity(0.6)).frame(width: 1, height: 150)
+                    Rectangle().fill(Color.white.opacity(0.6)).frame(width: 150, height: 1)
+                    Rectangle().fill(Color.white).frame(width: 3, height: 36).offset(y: -168)
+                }
+                .frame(width: 380, height: 380)
+                Text("\(Int(compass.heading))° \(direction)")
+                    .font(.system(size: 54, weight: .light)).foregroundColor(.white)
+                Spacer()
             }
-            Text("\(Int(compass.heading))° \(direction)").font(.title2.bold())
-            Spacer()
         }
-        .padding()
-        .background(LinearGradient(colors: [Color(red:0.85,green:0.92,blue:1), Color(red:0.65,green:0.82,blue:1)], startPoint:.top, endPoint:.bottom).ignoresSafeArea())
         .onAppear { compass.start() }
         .onDisappear { compass.stop() }
     }
@@ -4190,6 +4207,15 @@ struct ContentView: View {
     }
 
     var body: some View {
+        TabView {
+            speedBody
+                .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "gauge.medium") }
+            CompassView(lang: lang)
+                .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.line") }
+        }
+    }
+
+    private var speedBody: some View {
         NavigationView {
             ScrollView {
                 LazyVStack(spacing: 10) {
@@ -4269,28 +4295,6 @@ struct ContentView: View {
         .onChange(of: info.countryCode) { code in
             if code == "CN" { nodeRaw = SpeedNode.chinaAuto.rawValue }
             else if !code.isEmpty { nodeRaw = SpeedNode.cloudflare.rawValue }
-        }
-        .overlay(alignment: .bottom) {
-            HStack(spacing: 8) {
-                VStack(spacing: 2) {
-                    Image(systemName: "gauge.medium")
-                    Text(lang.lang == .zh ? "测速" : "Speed").font(.caption2)
-                }
-                .frame(maxWidth: .infinity).padding(.vertical, 8)
-                .background(Color.white.opacity(0.45)).clipShape(Capsule())
-                Button { showCompass = true } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: "location.north.line")
-                        Text(lang.lang == .zh ? "指南针" : "Compass").font(.caption2)
-                    }
-                    .foregroundColor(Color.primary)
-                    .frame(maxWidth: .infinity).padding(.vertical, 8)
-                }
-            }
-            .padding(6)
-            .background(.ultraThinMaterial).clipShape(Capsule())
-            .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
-            .padding(.horizontal, 28).padding(.bottom, 12)
         }
         .overlay {
             if showNodePicker {
