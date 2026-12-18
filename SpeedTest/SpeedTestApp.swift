@@ -4262,6 +4262,15 @@ struct CompassView: View {
     }
 }
 
+struct MetricPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
+            .brightness(configuration.isPressed ? 0.08 : 0)
+            .animation(.spring(response: 0.28, dampingFraction: 0.55), value: configuration.isPressed)
+    }
+}
+
 struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
     @StateObject private var info = NetworkInfo()
@@ -4686,16 +4695,20 @@ struct ContentView: View {
 
     private func metric(_ title: String, _ value: Double, _ unit: String,
                         _ icon: String, _ color: Color, alwaysShow: Bool = false) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon).foregroundColor(color)
-            Text(value > 0 || alwaysShow ? formatSpeed(value) : "—")
-                .font(.headline).monospacedDigit()
-            Text(unit).font(.caption2).foregroundColor(Color.secondary)
-            Text(title).font(.caption).foregroundColor(Color.secondary)
+        Button { } label: {
+            VStack(spacing: 4) {
+                Image(systemName: icon).foregroundColor(color)
+                Text(value > 0 || alwaysShow ? formatSpeed(value) : "—")
+                    .font(.headline).monospacedDigit().foregroundColor(.primary)
+                Text(unit).font(.caption2).foregroundColor(Color.secondary)
+                Text(title).font(.caption).foregroundColor(Color.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .liquidGlass(corner: 14)
+            .contentShape(RoundedRectangle(cornerRadius: 14))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .liquidGlass(corner: 14)
+        .buttonStyle(MetricPressStyle())
     }
 
     // 开始按钮
