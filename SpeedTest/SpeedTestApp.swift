@@ -4550,7 +4550,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300, height: 430, alignment: .top)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.94), Color(red: 0.20, green: 0.50, blue: 0.98).opacity(0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.7), lineWidth: 1)))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.68), Color(red: 0.20, green: 0.50, blue: 0.98).opacity(0.62)], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.7), lineWidth: 1)))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.identity)
                     .animation(nil, value: nodePickerLevel)
