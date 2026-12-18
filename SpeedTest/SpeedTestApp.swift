@@ -4422,24 +4422,15 @@ struct ContentView: View {
             ZStack {
                 Text(t(.about)).font(.headline)
             }
-                    if let icon = UIImage(named: "AppIcon60x60") {
-                        Image(uiImage: icon)
-                            .resizable()
-                            .frame(width: 88, height: 88)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-                            .padding(.top, 8)
-                    } else {
-                        Image(systemName: "speedometer")
-                            .font(.system(size: 64))
-                            .foregroundColor(.blue)
-                            .padding(.top, 8)
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack { Text(lang.lang == .zh ? "名称" : "Name"); Spacer(); Text(t(.title)).foregroundColor(.gray) }
+                        Divider()
+                        HStack { Text(lang.lang == .zh ? "版本" : "Version"); Spacer(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.2").foregroundColor(.gray) }
+                        Divider()
+                        Text(lang.lang == .zh ? "简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测。" : "A clean iOS network speed test tool for download, upload, latency, jitter and packet loss.").foregroundColor(.gray)
                     }
-                    Text(t(.title))
-                        .font(.title.bold())
-                    Text("\(t(.versionLabel)) \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.1")")
-                        .font(.subheadline)
-                        .foregroundColor(Color.secondary)
+                    .padding()
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.85)))
                     Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) {
                         HStack(spacing: 4) {
                             Text(t(.authorQQ))
@@ -4462,23 +4453,6 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .liquidGlassLite(corner: 16)
-                    // 软件介绍：文字在框内上下滚动查看，长按可复制
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text(t(.aboutFeatures))
-                                .font(.body)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .textSelection(.enabled)
-                            Text(t(.aboutNote))
-                                .font(.body)
-                                .foregroundColor(Color.secondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .textSelection(.enabled)
-                        }
-                        .padding()
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.18)))
         }
         .padding()
         .modifier(FrostedSheetBackground())
