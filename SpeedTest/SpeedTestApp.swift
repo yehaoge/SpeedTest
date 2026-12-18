@@ -4399,16 +4399,16 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 LazyVStack(spacing: 10) {
-                    gaugeSection
+                    MetricTapBounce(shrink: 0.98) { gaugeSection }
                     startButton
-                    infoCard
+                    MetricTapBounce(shrink: 0.98) { infoCard }
                     metricsRow
                     if let detail = engine.errorDetail {
                         Text("\(t(.testFailed)) (\(detail))")
                             .font(.footnote)
                             .foregroundColor(.red)
                     }
-                    historySection
+                    MetricTapBounce(shrink: 0.98) { historySection }
                 }
                 .padding(.horizontal)
                 .padding(.top, 2)
@@ -4648,7 +4648,7 @@ struct ContentView: View {
             }
             Divider()
             Button { showDisclaimer = false } label: {
-                Text(lang.lang == .zh ? "关闭" : "Close").font(.headline).foregroundColor(.red)
+                Text(lang.lang == .zh ? "同意并继续" : "Agree and Continue").font(.headline).foregroundColor(.red)
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
                     .background(RoundedRectangle(cornerRadius: 28).fill(Color.red.opacity(0.12)))
             }
