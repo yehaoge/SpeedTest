@@ -4162,7 +4162,7 @@ struct CompassView: View {
             }
         }
         .onAppear { compass.start() }
-        .animation(nil, value: compass.heading)
+        .transaction { $0.animation = nil }
         .onDisappear { compass.stop() }
     }
 }
