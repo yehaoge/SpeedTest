@@ -4153,8 +4153,8 @@ struct CompassView: View {
                         Text("NW").font(.caption).foregroundColor(.gray).offset(x: -84, y: -84)
                     }.rotationEffect(.degrees(-compass.heading))
                     VStack(spacing: 0) {
-                        Image(systemName: "triangle.fill").font(.system(size: 44)).foregroundColor(.red).frame(height: 80)
-                        Image(systemName: "triangle.fill").font(.system(size: 44)).foregroundColor(.blue).rotationEffect(.degrees(180)).frame(height: 80)
+                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.red).scaleEffect(x: 0.7, y: 3.2).frame(height: 105)
+                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 105)
                     }.rotationEffect(.degrees(-compass.heading))
                     Circle().fill(Color.white).frame(width: 44, height: 44).shadow(radius: 4)
                 }
