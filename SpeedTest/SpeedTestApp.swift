@@ -4174,7 +4174,7 @@ struct CompassView: View {
                     VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.gray); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.gray); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                 }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
-                VStack(spacing: 8) {
+                VStack(spacing: 4) {
                     Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.gray)
                     HStack {
                         VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
@@ -4243,6 +4243,8 @@ struct ContentView: View {
                 .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "gauge") }
             CompassView(lang: lang, placeText: lang.lang == .zh ? info.place : info.placeEn)
                 .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.fill") }
+            aboutSheet
+                .tabItem { Label(lang.lang == .zh ? "关于" : "About", systemImage: "info.circle") }
         }
     }
 
@@ -4299,11 +4301,6 @@ struct ContentView: View {
                                            ? .linear(duration: 0.8).repeatForever(autoreverses: false)
                                            : .default,
                                            value: info.isRefreshing)
-                        }
-                        Button {
-                            showAbout = true
-                        } label: {
-                            Image(systemName: "info.circle")
                         }
                     }
                 }
@@ -4510,7 +4507,6 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
-            infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
         }
         .padding()
         .liquidGlass(corner: 16)
