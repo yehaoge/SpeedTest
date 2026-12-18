@@ -936,7 +936,9 @@ final class SpeedTestEngine: ObservableObject {
             liveSpeed = 0
             download = await runThroughput(upload: false, gen: gen)
             if stopped || gen != runGeneration { return }
-            liveSpeed = download   // 仪表盘停在最终平均值，和卡片一致
+            liveSpeed = download   // 仪表盘停在最终值，和卡片一致
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            if stopped || gen != runGeneration { return }
 
             phase = .upload
             liveSpeed = 0
@@ -3000,11 +3002,8 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 下载结果取预热后总流量除时间
-        if !isUpload, warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
-            return Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
-        }
-        // 上传结果取预热后仪表盘显示值去掉最高最低各一成的平均
+        // 下载结果取最后显示值，上传取平均
+        if !isUpload, smooth > 0 { return smooth }
         if smoothSamples.count >= 8 {
             let sorted = smoothSamples.sorted()
             let trim = sorted.count / 10
