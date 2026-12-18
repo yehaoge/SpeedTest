@@ -4146,19 +4146,19 @@ struct CompassView: View {
             VStack(spacing: 18) {
                 HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()); Spacer() }
                 ZStack {
-                    Circle().fill(Color.white.opacity(0.55)).frame(width: 320, height: 320)
+                    Circle().fill(Color.white.opacity(0.55)).frame(width: 280, height: 280)
                     ZStack {
                         ForEach(0..<72) { i in
-                            Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -145).rotationEffect(.degrees(Double(i) * 5))
+                            Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -125).rotationEffect(.degrees(Double(i) * 5))
                         }
-                        Text("N").font(.title3.bold()).foregroundColor(.blue).offset(y: -118)
-                        Text("S").foregroundColor(.gray).offset(y: 118)
-                        Text("E").foregroundColor(.gray).offset(x: 118)
-                        Text("W").foregroundColor(.gray).offset(x: -118)
-                        Text("NE").font(.caption).foregroundColor(.gray).offset(x: 84, y: -84)
-                        Text("SE").font(.caption).foregroundColor(.gray).offset(x: 84, y: 84)
-                        Text("SW").font(.caption).foregroundColor(.gray).offset(x: -84, y: 84)
-                        Text("NW").font(.caption).foregroundColor(.gray).offset(x: -84, y: -84)
+                        Text("N").font(.title3.bold()).foregroundColor(.blue).offset(y: -100)
+                        Text("S").foregroundColor(.gray).offset(y: 100)
+                        Text("E").foregroundColor(.gray).offset(x: 100)
+                        Text("W").foregroundColor(.gray).offset(x: -100)
+                        Text("NE").font(.caption).foregroundColor(.gray).offset(x: 71, y: -71)
+                        Text("SE").font(.caption).foregroundColor(.gray).offset(x: 71, y: 71)
+                        Text("SW").font(.caption).foregroundColor(.gray).offset(x: -71, y: 71)
+                        Text("NW").font(.caption).foregroundColor(.gray).offset(x: -71, y: -71)
                     }.rotationEffect(.degrees(-compass.heading))
                     VStack(spacing: 0) {
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.red).scaleEffect(x: 0.7, y: 3.2).frame(height: 105)
@@ -4512,7 +4512,6 @@ struct ContentView: View {
             infoRow("antenna.radiowaves.left.and.right", t(.isp), lang.lang == .zh ? info.isp : info.ispEn)
             infoRow("mappin.circle", lang.lang == .zh ? "位置" : "Place", lang.lang == .zh ? info.place : info.placeEn)
             infoRow("location.circle", lang.lang == .zh ? "经纬度" : "Coordinates", info.coordinates)
-            infoRow("arrow.up.circle", lang.lang == .zh ? "海拔" : "Altitude", info.altitude)
         }
         .padding()
         .liquidGlass(corner: 16)
