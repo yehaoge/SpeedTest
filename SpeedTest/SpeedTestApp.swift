@@ -4216,9 +4216,9 @@ struct ContentView: View {
     var body: some View {
         TabView {
             speedBody
-                .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "speedometer") }
+                .tabItem { Label { Text(lang.lang == .zh ? "测速" : "Speed") } icon: { Image(uiImage: UIImage(data: Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAHgAAABaCAYAAABzAJLvAAACw0lEQVR4nO2c224DIQwFnar//8vpSyKtUJYa8OXYOfMSVeoG24OB7iYVIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEKAeWQH4MTz4NpWNemQzIlMLWXrVDXwCKl3lKpZpWAzpd4BXz/4AAVT7AhsHWEDkxpiR+DqCReQ1BQ7AlNXmECkh9iR9Pr+ZAfwoqNcEYC8smdYegECSal1pmBvudfc7sYa84+MKYQswR6FnOWiFay97oTQmkcLtizYSuy7grXvs0NI7SMPWVbFeUjeymM5dsj5I0qwRTKZYj9hEYu75AjBp0mgiX0Or6exuUr2Fnz6XBZJ7B0Wot0kewru+NB9ltOpJBfJKHeyrqDK1QC36ngJ3pmNcMUZWMlpNxfzLvYQ/E23H69Y3RUzrZ+14JPgkCfGamww+zHaHowoWROT5r53CpZ7XrnbeEpWBM9+96F8r0/vu41VB+8EvvNwIBpLuddXy/GnZC/RFSTPWJGbgoXg02UHVbJ27FW5oV0c3cF3yaFKnvHfnjrLKayrI2+Ua8ZCWeosHpBYj7OVf/YePILQydqD1c5qFM6JYK/ZV6JwL1bOE5rrZ2xNcLQOfnNauF1Wb2pcf0acgNuC3fcOwSycx+ri2sWoHfym0sEKEm/BSN13imcubu+9I7jjTK+U01Ksnh1cpXt3DlYeuIyBvgeTQ1YFV1rKNKB07ypqD+zgOYhyl/ASXKEwiKuRed3YwfdUmKT/8psdQCCIHevOSgdXLdBTEj4LFYAqJ48lGqk4FSelaf0678G7cpEm6DFdBVfsXBe+6ZCVRepk8xC8+8WzzPHH69ss012XaPKCgpuzskRn/E+pb+d4q+AhK4a0Pb3jEn1aTGsZqQc2yw5uc/LsRMcOFjn/qG4bugoW8f2WQRk6CxbRS2spV6RxYh/49GfcN+VPCCGEEEIIUfEHK/5lhokGl8IAAAAASUVORK5CYII=")!)!.withRenderingMode(.alwaysTemplate)) } }
             CompassView(lang: lang)
-                .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.line") }
+                .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.fill") }
         }
     }
 
