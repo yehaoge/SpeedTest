@@ -3000,7 +3000,11 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 结果取预热后仪表盘显示值去掉最高最低各一成的平均，和看到的走势一致
+        // 下载结果取预热后总流量除时间
+        if !isUpload, warmed, endTime.timeIntervalSince(warmTime) > 0.5 {
+            return Double(endBytes - warmBytes) * 8 / endTime.timeIntervalSince(warmTime) / 1_000_000
+        }
+        // 上传结果取预热后仪表盘显示值去掉最高最低各一成的平均
         if smoothSamples.count >= 8 {
             let sorted = smoothSamples.sorted()
             let trim = sorted.count / 10
