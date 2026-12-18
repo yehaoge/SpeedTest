@@ -3648,7 +3648,7 @@ struct IPQueryView: View {
         VStack(spacing: 0) {
             ZStack {
                 Text(t(.ipQueryTitle)).font(.headline)
-                HStack { Spacer(); Button(t(.done)) { dismiss() }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()) }
+                HStack { Spacer(); Button(t(.done)) { dismiss() }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()).contentShape(Capsule()) }
             }
             .padding()
             ScrollView {
@@ -4240,7 +4240,7 @@ struct ContentView: View {
     var body: some View {
         TabView {
             speedBody
-                .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "gauge") }
+                .tabItem { Label(lang.lang == .zh ? "首页" : "Home", systemImage: "house.fill") }
             CompassView(lang: lang, placeText: lang.lang == .zh ? info.place : info.placeEn)
                 .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.fill") }
             aboutSheet
@@ -4421,7 +4421,6 @@ struct ContentView: View {
         VStack(spacing: 16) {
             ZStack {
                 Text(t(.about)).font(.headline)
-                HStack { Spacer(); Button(t(.done)) { showAbout = false }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()) }
             }
                     if let icon = UIImage(named: "AppIcon60x60") {
                         Image(uiImage: icon)
