@@ -3647,7 +3647,7 @@ struct IPQueryView: View {
 
     var body: some View {
         NavigationView {
-        VStack(spacing: 0)
+        VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(t(.ipSectionTitle)).font(.subheadline).foregroundColor(Color.secondary)
