@@ -4333,12 +4333,12 @@ struct ContentView: View {
                 .tabItem { Label(lang.lang == .zh ? "设置" : "Settings", systemImage: "gearshape.fill") }
         }
         .onAppear { if autoCheckUpdate { checkUpdate() } }
-        .alert(isPresented: $showLatest) {
-            Alert(title: Text(lang.lang == .zh ? "当前已是最新版本" : "You are up to date"),
-                  dismissButton: .default(Text(lang.lang == .zh ? "关闭" : "Close")))
-        }
-        .alert(isPresented: $showUpdate) {
-            Alert(title: Text((lang.lang == .zh ? "发现新版本 " : "New version ") + updateVersion),
+        .alert(isPresented: Binding(get: { showUpdate || showLatest }, set: { if !$0 { showUpdate = false; showLatest = false } })) {
+            if showLatest {
+                return Alert(title: Text(lang.lang == .zh ? "当前已是最新版本" : "You are up to date"),
+                             dismissButton: .default(Text(lang.lang == .zh ? "关闭" : "Close")))
+            }
+            return Alert(title: Text((lang.lang == .zh ? "发现新版本 " : "New version ") + updateVersion),
                   message: Text(updateNotes),
                   primaryButton: .cancel(Text(lang.lang == .zh ? "关闭" : "Close")),
                   secondaryButton: .default(Text(lang.lang == .zh ? "更新" : "Update")) {
