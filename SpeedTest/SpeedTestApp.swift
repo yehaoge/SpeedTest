@@ -4399,16 +4399,16 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 LazyVStack(spacing: 10) {
-                    MetricTapBounce(shrink: 0.98) { gaugeSection }
+                    gaugeSection
                     startButton
-                    MetricTapBounce(shrink: 0.98) { infoCard }
+                    infoCard
                     metricsRow
                     if let detail = engine.errorDetail {
                         Text("\(t(.testFailed)) (\(detail))")
                             .font(.footnote)
                             .foregroundColor(.red)
                     }
-                    MetricTapBounce(shrink: 0.98) { historySection }
+                    historySection
                 }
                 .padding(.horizontal)
                 .padding(.top, 2)
