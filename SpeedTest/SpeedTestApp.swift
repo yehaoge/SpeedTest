@@ -872,7 +872,7 @@ final class SpeedTestEngine: ObservableObject {
             switch self {
             case .idle: return .blue
             case .ping: return .orange
-            case .download: return Color(red: 0.0, green: 0.28, blue: 0.85)
+            case .download: return .blue
             case .upload: return .green
             case .done: return .blue
             }
@@ -4186,7 +4186,7 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates() }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         if let loc = locations.last { altitude = loc.altitude; accuracy = loc.horizontalAccuracy; latitude = loc.coordinate.latitude; longitude = loc.coordinate.longitude
-            if let offline = GeoNamesOffline.nearest(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude, zh: true) { place = offline }
+            if place == "—", let offline = GeoNamesOffline.nearest(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude, zh: true) { place = offline }
             CLGeocoder().reverseGeocodeLocation(loc) { [weak self] marks, _ in if let m = marks?.first { self?.place = [m.country, m.administrativeArea, m.locality].compactMap { $0 }.joined(separator: " ") } }
         }
     }
@@ -4218,7 +4218,7 @@ struct CompassView: View {
             VStack(spacing: 18) {
                 HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()); Spacer() }
                 ZStack {
-                    Circle().fill(Color.white.opacity(0.55)).frame(width: 240, height: 240)
+                    Circle().fill(LinearGradient(colors: [Color.white.opacity(0.85), Color(red: 0.65, green: 0.82, blue: 1.0).opacity(0.75), Color.white.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 240, height: 240).overlay(Circle().stroke(LinearGradient(colors: [Color.white.opacity(0.95), Color.white.opacity(0.3), Color.white.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)).shadow(color: Color.black.opacity(0.18), radius: 14, x: 0, y: 8)
                     ZStack {
                         ForEach(0..<72) { i in
                             Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -107).rotationEffect(.degrees(Double(i) * 5))
@@ -4236,7 +4236,7 @@ struct CompassView: View {
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.red).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 90)
                     }.rotationEffect(.degrees(-compass.heading))
-                    Circle().fill(Color.white).frame(width: 44, height: 44).shadow(radius: 4)
+                    Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
                 }
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: direction)
@@ -4252,7 +4252,7 @@ struct CompassView: View {
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().liquidGlass(corner: 20)
-                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.white); Text(compass.place != "—" ? compass.place : placeText).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
+                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.white); Text(placeText != "—" ? placeText : compass.place).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
                 Button { compass.start() } label: { Label(lang.lang == .zh ? "刷新定位" : "Refresh Location", systemImage: "location.circle").frame(maxWidth: .infinity).contentShape(Rectangle()) }.padding().foregroundColor(.white).background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: [Color(red: 0.35, green: 0.65, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.95)], startPoint: .top, endPoint: .bottom)))
             }.padding()
             }
@@ -4270,12 +4270,16 @@ struct ContentView: View {
     @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
     @State private var showLanguage = false
+    @AppStorage("autoCheckUpdate") private var autoCheckUpdate = true
     @State private var showIPQuery = false
     @State private var showNodePicker = false
     @State private var showCompass = false
     @State private var nodeGroupChina = true
     @State private var nodePickerLevel = 0
     @State private var updateURL = ""
+    @State private var showUpdate = false
+    @State private var updateVersion = ""
+    @State private var updateNotes = ""
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
@@ -4318,6 +4322,42 @@ struct ContentView: View {
             aboutSheet
                 .tabItem { Label(lang.lang == .zh ? "设置" : "Settings", systemImage: "gearshape.fill") }
         }
+        .onAppear { if autoCheckUpdate { checkUpdate() } }
+        .alert(isPresented: $showUpdate) {
+            Alert(title: Text((lang.lang == .zh ? "发现新版本 " : "New version ") + updateVersion),
+                  message: Text(updateNotes),
+                  primaryButton: .cancel(Text(lang.lang == .zh ? "关闭" : "Close")),
+                  secondaryButton: .default(Text(lang.lang == .zh ? "更新" : "Update")) {
+                      if let url = URL(string: updateURL) { UIApplication.shared.open(url) }
+                  })
+        }
+    }
+
+    private func checkUpdate() {
+        guard let url = URL(string: "https://api.github.com/repos/yehaoge/speedtest-iOS/releases/latest") else { return }
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            guard let data = data,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let tag = obj["tag_name"] as? String else { return }
+            let latest = tag.replacingOccurrences(of: "v", with: "")
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0"
+            let a = latest.split(separator: ".").map { Int($0) ?? 0 }
+            let b = current.split(separator: ".").map { Int($0) ?? 0 }
+            var newer = false
+            for i in 0..<max(a.count, b.count) {
+                let x = i < a.count ? a[i] : 0
+                let y = i < b.count ? b[i] : 0
+                if x != y { newer = x > y; break }
+            }
+            if newer {
+                DispatchQueue.main.async {
+                    updateVersion = latest
+                    updateNotes = obj["body"] as? String ?? ""
+                    updateURL = obj["html_url"] as? String ?? "https://github.com/yehaoge/speedtest-iOS/releases/latest"
+                    showUpdate = true
+                }
+            }
+        }.resume()
     }
 
     private var speedBody: some View {
@@ -4517,15 +4557,15 @@ struct ContentView: View {
                             Image(uiImage: UIImage(named: "AppIcon60x60") ?? UIImage()).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 14))
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.2").foregroundColor(.gray) }
-                                Text(lang.lang == .zh ? "简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测。" : "A clean iOS network speed test tool for download, upload, latency, jitter and packet loss.").foregroundColor(.gray).font(.subheadline)
+                                Text(lang.lang == .zh ? "一款简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测，带指南针、IP 和手机号码归属地查询，支持离线 IP 和手机号码归属地查询。" : "A clean iOS network speed test tool supporting up to 10000 Mbps (10 Gbps), with download, upload, latency, jitter and packet loss tests, a compass, and online/offline IP and phone number lookup.").foregroundColor(.gray).font(.subheadline)
                             }
                         }
                         Divider()
-                        Text(lang.lang == .zh ? "检查更新" : "Check for Updates")
+                        Button { checkUpdate() } label: { HStack { Text(lang.lang == .zh ? "检查更新" : "Check for Updates").foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").foregroundColor(.gray) }.contentShape(Rectangle()) }
                         Divider()
-                        HStack { Text(lang.lang == .zh ? "自动检查更新" : "Auto Check Updates"); Spacer(); Toggle("", isOn: .constant(true)).labelsHidden().tint(.black) }
+                        HStack { Text(lang.lang == .zh ? "自动检查更新" : "Auto Check Updates"); Spacer(); Toggle("", isOn: $autoCheckUpdate).labelsHidden().tint(.black) }
                         Divider()
-                        Link(destination: URL(string: "https://github.com/yehaoge/speedtest-iOS")!) { Text(lang.lang == .zh ? "项目与更新" : "Project & Updates").foregroundColor(.primary) }
+                        Link(destination: URL(string: "https://github.com/yehaoge/speedtest-iOS")!) { HStack { Text(lang.lang == .zh ? "项目与更新" : "Project & Updates").foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").foregroundColor(.gray) }.contentShape(Rectangle()) }
                     }
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
