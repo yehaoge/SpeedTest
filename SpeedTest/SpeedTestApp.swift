@@ -4442,20 +4442,11 @@ struct ContentView: View {
             }
             compactSegmented(options: SpeedUnit.allCases.map { ($0.rawValue, $0.label) },
                              selection: $unitRaw)
-            Menu {
-                Menu(lang.lang == .zh ? "国内节点" : "China Nodes") {
-                    ForEach(SpeedNode.allCases.filter { $0.isChina }) { n in
-                        Button { nodeRaw = n.rawValue } label: {
-                            if node == n { Label(t(n.labelKey), systemImage: "checkmark") } else { Text(t(n.labelKey)) }
-                        }
-                    }
-                }
-                Menu(lang.lang == .zh ? "全球节点" : "Global Nodes") {
-                    ForEach(SpeedNode.allCases.filter { !$0.isChina }) { n in
-                        Button { nodeRaw = n.rawValue } label: {
-                            if node == n { Label(t(n.labelKey), systemImage: "checkmark") } else { Text(t(n.labelKey)) }
-                        }
-                    }
+            Button {
+                nodeGroupChina = node.isChina
+                nodePickerLevel = 0
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                    showNodePicker = true
                 }
             } label: {
                 HStack(spacing: 4) {
