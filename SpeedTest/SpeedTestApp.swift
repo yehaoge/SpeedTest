@@ -3657,9 +3657,7 @@ struct IPQueryView: View {
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                             .font(.system(.body, design: .monospaced))
-                        Button(querying ? t(.querying) : t(.query)) {
-                            Task { await lookup() }
-                        }
+                        Button { Task { await lookup() } } label: { Text(querying ? t(.querying) : t(.query)).foregroundColor(.black).font(.body.bold()) }
                         .disabled(querying || input.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     .padding()
@@ -3688,9 +3686,7 @@ struct IPQueryView: View {
                             .keyboardType(.phonePad)
                             .autocorrectionDisabled()
                             .font(.system(.body, design: .monospaced))
-                        Button(phoneQuerying ? t(.querying) : t(.query)) {
-                            Task { await lookupPhone() }
-                        }
+                        Button { Task { await lookupPhone() } } label: { Text(phoneQuerying ? t(.querying) : t(.query)).foregroundColor(.black).font(.body.bold()) }
                         .disabled(phoneQuerying || phoneInput.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     .padding()
