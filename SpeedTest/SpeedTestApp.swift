@@ -3650,7 +3650,7 @@ struct IPQueryView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(t(.ipSectionTitle)).font(.subheadline).foregroundColor(Color.secondary)
+                    Text(t(.ipSectionTitle)).font(.subheadline.bold()).foregroundColor(.black)
                     HStack {
                         TextField(t(.ipInputHint), text: $input)
                             .keyboardType(.numbersAndPunctuation)
@@ -3680,7 +3680,7 @@ struct IPQueryView: View {
                         .padding()
                         .liquidGlassWhite(corner: 16)
                     }
-                    Text(t(.phoneQueryTitle)).font(.subheadline).foregroundColor(Color.secondary)
+                    Text(t(.phoneQueryTitle)).font(.subheadline.bold()).foregroundColor(.black)
                     HStack {
                         TextField(t(.phoneInputHint), text: $phoneInput)
                             .keyboardType(.phonePad)
