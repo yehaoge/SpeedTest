@@ -4169,13 +4169,13 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 16) {
-                        Menu {
-                            Picker(t(.language), selection: $lang.setting) {
-                                ForEach(AppLanguage.allCases) { l in
-                                    Text(lang.name(of: l)).tag(l)
-                                }
-                            }
-                        } label: {
+                        Button {
+                nodeGroupChina = node.isChina
+                nodePickerLevel = 0
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                    showNodePicker = true
+                }
+            } label: {
                             Image(systemName: "globe")
                         }
                         Button {
