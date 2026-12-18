@@ -4175,12 +4175,8 @@ struct ContentView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 16) {
                         Button {
-                nodeGroupChina = node.isChina
-                nodePickerLevel = 0
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
-                    showNodePicker = true
-                }
-            } label: {
+                            lang.setting = lang.lang == .zh ? .en : .zh
+                        } label: {
                             Image(systemName: "globe")
                         }
                         Button {
