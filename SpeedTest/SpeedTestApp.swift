@@ -4240,11 +4240,14 @@ struct CompassView: View {
                 }
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: direction)
+                MetricTapBounce(shrink: 0.98) {
                 HStack {
                     VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.white); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.white); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.white); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                 }.padding().liquidGlass(corner: 20)
+                }
+                MetricTapBounce(shrink: 0.98) {
                 VStack(spacing: 4) {
                     Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.white)
                     HStack {
@@ -4252,7 +4255,10 @@ struct CompassView: View {
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().liquidGlass(corner: 20)
+                }
+                MetricTapBounce(shrink: 0.98) {
                 HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.white); Text(placeText != "—" ? placeText : compass.place).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
+                }
                 Button { compass.start() } label: { Label(lang.lang == .zh ? "刷新定位" : "Refresh Location", systemImage: "location.circle").frame(maxWidth: .infinity).contentShape(Rectangle()) }.padding().foregroundColor(.white).background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: [Color(red: 0.35, green: 0.65, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.95)], startPoint: .top, endPoint: .bottom)))
             }.padding()
             }
@@ -4262,12 +4268,24 @@ struct CompassView: View {
     }
 }
 
-struct MetricPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
-            .brightness(configuration.isPressed ? 0.08 : 0)
-            .animation(.spring(response: 0.28, dampingFraction: 0.55), value: configuration.isPressed)
+struct MetricTapBounce<Content: View>: View {
+    let shrink: CGFloat
+    let content: Content
+    @State private var tapped = false
+    init(shrink: CGFloat = 0.92, @ViewBuilder content: () -> Content) {
+        self.shrink = shrink
+        self.content = content()
+    }
+    var body: some View {
+        content
+            .scaleEffect(tapped ? shrink : 1.0)
+            .brightness(tapped ? 0.08 : 0)
+            .simultaneousGesture(TapGesture().onEnded {
+                withAnimation(.easeOut(duration: 0.08)) { tapped = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.35)) { tapped = false }
+                }
+            })
     }
 }
 
@@ -4279,6 +4297,7 @@ struct ContentView: View {
     @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
     @State private var showLanguage = false
+    @State private var showDisclaimer = false
     @AppStorage("autoCheckUpdate") private var autoCheckUpdate = true
     @State private var showIPQuery = false
     @State private var showNodePicker = false
@@ -4560,9 +4579,9 @@ struct ContentView: View {
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
                     Text(lang.lang == .zh ? "开发者" : "Developer").foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 12) {
-                        Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) { Label(t(.authorQQ), systemImage: "paperplane").foregroundColor(.blue) }
+                        Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) { HStack { Label(t(.authorQQ), systemImage: "paperplane").foregroundColor(.blue); Spacer() }.contentShape(Rectangle()) }
                         Divider()
-                        Link(destination: URL(string: "https://qr.alipay.com/fkx10167tqtuschqxs28u57")!) { Label(t(.supportAuthor), systemImage: "heart").foregroundColor(.blue) }
+                        Link(destination: URL(string: "https://qr.alipay.com/fkx10167tqtuschqxs28u57")!) { HStack { Label(t(.supportAuthor), systemImage: "heart").foregroundColor(.blue); Spacer() }.contentShape(Rectangle()) }
                     }
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -4582,6 +4601,8 @@ struct ContentView: View {
                         HStack { Text(lang.lang == .zh ? "自动检查更新" : "Auto Check Updates"); Spacer(); Toggle("", isOn: $autoCheckUpdate).labelsHidden().tint(.black) }
                         Divider()
                         Link(destination: URL(string: "https://github.com/yehaoge/speedtest-iOS")!) { HStack { Text(lang.lang == .zh ? "项目与更新" : "Project & Updates").foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").foregroundColor(.gray) }.contentShape(Rectangle()) }
+                        Divider()
+                        Button { showDisclaimer = true } label: { HStack { Text(lang.lang == .zh ? "查看完整免责声明" : "View Full Disclaimer").foregroundColor(.primary); Spacer() }.contentShape(Rectangle()) }
                     }
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
@@ -4589,6 +4610,52 @@ struct ContentView: View {
         .padding()
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color(red: 0.95, green: 0.95, blue: 0.97).ignoresSafeArea())
+        .sheet(isPresented: $showDisclaimer) { disclaimerSheet }
+    }
+
+    // 免责声明页面
+    private var disclaimerSheet: some View {
+        let sections: [(String, String)] = lang.lang == .zh ? [
+            ("1. 软件性质", "本软件是开源第三方网络测速工具，本身不提供网络服务。"),
+            ("2. 测速节点", "测速节点取自公开第三方来源，软件将联网完成测速。"),
+            ("3. 版权与用途", "本项目仅供个人学习交流，禁止商用、违规使用。请遵守当地网络相关法律法规。"),
+            ("4. 隐私", "开发者不会主动收集用户数据；定位、IP 查询等相关信息仅在设备本地或测速请求过程临时使用。"),
+            ("5. 免责", "本软件按“现状”提供，在法律允许范围内，开发者不对使用本软件带来的任何损失负责。本项目以对应开源协议发布。"),
+            ("6. 其他", "如节点链接涉及侵权，请联系我，核实后及时删除。")
+        ] : [
+            ("1. Nature of the App", "This app is an open-source third-party network speed test tool and does not itself provide network services."),
+            ("2. Test Nodes", "Test nodes come from public third-party sources. The app connects to the network to perform speed tests."),
+            ("3. Copyright & Use", "This project is for personal learning and exchange only. Commercial or unlawful use is prohibited. Please comply with local network laws and regulations."),
+            ("4. Privacy", "The developer does not actively collect user data. Location, IP lookup and related information are used only on the device or temporarily during speed test requests."),
+            ("5. Disclaimer", "This app is provided \"as is\". To the extent permitted by law, the developer is not liable for any loss arising from its use. This project is released under its corresponding open-source license."),
+            ("6. Other", "If any node link infringes your rights, please contact me and it will be removed promptly after verification.")
+        ]
+        return VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Image(systemName: "exclamationmark.shield").font(.largeTitle).foregroundColor(.red)
+                    Text(lang.lang == .zh ? "免责声明" : "Disclaimer").font(.largeTitle.bold())
+                    Text(lang.lang == .zh ? "使用本测速软件前请阅读以下条款，点按“同意并继续”即表示接受。" : "Please read the following terms before using this speed test app. Tapping \"Agree and Continue\" means you accept them.").foregroundColor(.gray)
+                    ForEach(sections.indices, id: \.self) { i in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(sections[i].0).font(.headline)
+                            Text(sections[i].1).foregroundColor(.gray)
+                        }
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Divider()
+            Button { showDisclaimer = false } label: {
+                Text(lang.lang == .zh ? "关闭" : "Close").font(.headline).foregroundColor(.red)
+                    .frame(maxWidth: .infinity).padding(.vertical, 16)
+                    .background(RoundedRectangle(cornerRadius: 28).fill(Color.red.opacity(0.12)))
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+        }
+        .background(Color.white.ignoresSafeArea())
     }
 
     // 网络信息卡片
@@ -4695,7 +4762,7 @@ struct ContentView: View {
 
     private func metric(_ title: String, _ value: Double, _ unit: String,
                         _ icon: String, _ color: Color, alwaysShow: Bool = false) -> some View {
-        Button { } label: {
+        MetricTapBounce {
             VStack(spacing: 4) {
                 Image(systemName: icon).foregroundColor(color)
                 Text(value > 0 || alwaysShow ? formatSpeed(value) : "—")
@@ -4708,7 +4775,6 @@ struct ContentView: View {
             .liquidGlass(corner: 14)
             .contentShape(RoundedRectangle(cornerRadius: 14))
         }
-        .buttonStyle(MetricPressStyle())
     }
 
     // 开始按钮
