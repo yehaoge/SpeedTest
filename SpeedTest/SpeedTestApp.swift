@@ -3611,9 +3611,9 @@ struct FrostedSheetBackground: ViewModifier {
         if frosted {
             // 查询页自带冰川蓝渐变底，磨砂卡片才透得出蓝色；
             // 只靠 ultraThinMaterial 时，底下主页是珍珠白，磨砂看起来就是纯白
-            let glacier = LinearGradient(colors: [Color(red: 0.92, green: 0.96, blue: 1.0),
-                                                  Color(red: 0.72, green: 0.85, blue: 1.0),
-                                                  Color(red: 0.55, green: 0.75, blue: 1.0)],
+            let glacier = LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0),
+                                                  Color(red: 0.0, green: 0.28, blue: 0.85),
+                                                  Color(red: 0.45, green: 0.70, blue: 1.0)],
                                          startPoint: .topLeading, endPoint: .bottomTrailing)
             if #available(iOS 16.4, *) {
                 content.presentationBackground(glacier)
@@ -3649,7 +3649,7 @@ struct IPQueryView: View {
         VStack(spacing: 0) {
             ZStack {
                 Text(t(.ipQueryTitle)).font(.headline)
-                HStack { Spacer(); Button(t(.done)) { dismiss() }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()).contentShape(Capsule()) }
+                HStack { Spacer(); Button(t(.done)) { dismiss() } }
             }
             .padding()
             ScrollView {
@@ -4239,21 +4239,21 @@ struct CompassView: View {
                     Circle().fill(Color.white).frame(width: 44, height: 44).shadow(radius: 4)
                 }
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
-                Text(direction).foregroundColor(.gray).animation(nil, value: direction)
+                Text(direction).foregroundColor(.white).animation(nil, value: direction)
                 HStack {
-                    VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.gray); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
-                    VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.gray); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
-                    VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.gray); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.white); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.white); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.white); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                 }.padding().liquidGlass(corner: 20)
                 VStack(spacing: 4) {
-                    Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.gray)
+                    Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.white)
                     HStack {
-                        VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
-                        VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
+                        VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
+                        VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().liquidGlass(corner: 20)
-                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(placeText == "—" ? compass.place : placeText).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
-                Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).foregroundColor(.white).background(Color.blue).clipShape(Capsule())
+                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.white); Text(placeText == "—" ? compass.place : placeText).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
+                Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle").frame(maxWidth: .infinity).contentShape(Rectangle()) }.padding().foregroundColor(.white).background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: [Color(red: 0.35, green: 0.65, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.95)], startPoint: .top, endPoint: .bottom)))
             }.padding()
             }
         }
@@ -4269,6 +4269,7 @@ struct ContentView: View {
     @State private var unitRaw = SpeedUnit.mbps.rawValue
     @AppStorage("speed.node") private var nodeRaw = SpeedNode.chinaAuto.rawValue
     @State private var showAbout = false
+    @State private var showLanguage = false
     @State private var showIPQuery = false
     @State private var showNodePicker = false
     @State private var showCompass = false
@@ -4363,7 +4364,21 @@ struct ContentView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showIPQuery) {
+            .sheet(isPresented: $showLanguage) {
+            ZStack { Color(red: 0.95, green: 0.95, blue: 0.97).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 16) {
+                HStack { Button { showLanguage = false } label: { Image(systemName: "house").font(.title2).foregroundColor(.black).frame(width: 44, height: 44).background(Circle().fill(Color.white)) }; Spacer() }
+                Text(lang.lang == .zh ? "语言" : "Language").font(.largeTitle.bold())
+                Button { lang.setting = .system; showLanguage = false } label: { HStack { Image(systemName: "globe").foregroundColor(.gray); VStack(alignment: .leading) { Text(t(.langSystem)).foregroundColor(.black); Text(lang.lang == .zh ? "中文" : "English").foregroundColor(.gray) }; Spacer(); if lang.setting == .system { Image(systemName: "checkmark").foregroundColor(.blue) } }.padding().background(RoundedRectangle(cornerRadius: 20).fill(Color.white)) }
+                VStack(spacing: 0) {
+                    Button { lang.setting = .zh; showLanguage = false } label: { HStack { Text("🇨🇳"); VStack(alignment: .leading) { Text("简体中文").foregroundColor(.black); Text("中文").foregroundColor(.gray) }; Spacer(); if lang.setting == .zh { Image(systemName: "checkmark").foregroundColor(.blue) } }.padding() }
+                    Divider()
+                    Button { lang.setting = .en; showLanguage = false } label: { HStack { Text("🇺🇸"); VStack(alignment: .leading) { Text("English").foregroundColor(.black); Text(lang.lang == .zh ? "英文" : "English").foregroundColor(.gray) }; Spacer(); if lang.setting == .en { Image(systemName: "checkmark").foregroundColor(.blue) } }.padding() }
+                }.background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
+                Spacer()
+            }.padding() }
+        }
+        .sheet(isPresented: $showIPQuery) {
                 IPQueryView(lang: lang, initialIP: info.publicIP == "—" ? "" : info.publicIP)
             }
             .sheet(isPresented: $showAbout) {
@@ -4466,7 +4481,7 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.75, green: 0.88, blue: 1.0).opacity(0.35), Color(red: 0.55, green: 0.78, blue: 1.0).opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing))))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0).opacity(0.45), Color(red: 0.0, green: 0.28, blue: 0.85).opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
                     .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
                 }
@@ -4483,13 +4498,7 @@ struct ContentView: View {
             }
                     Text(lang.lang == .zh ? "通用" : "General").foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 12) {
-                        Menu {
-                            Button { lang.setting = .system } label: { if lang.setting == .system { Label(t(.langSystem), systemImage: "checkmark") } else { Text(t(.langSystem)) } }
-                            Button { lang.setting = .zh } label: { if lang.setting == .zh { Label("中文", systemImage: "checkmark") } else { Text("中文") } }
-                            Button { lang.setting = .en } label: { if lang.setting == .en { Label("English", systemImage: "checkmark") } else { Text("English") } }
-                        } label: {
-                            HStack { Label(lang.lang == .zh ? "语言" : "Language", systemImage: "globe").foregroundColor(.primary); Spacer(); Text(lang.setting == .system ? t(.langSystem) : (lang.setting == .zh ? "中文" : "English")).foregroundColor(.gray); Image(systemName: "chevron.right").foregroundColor(.gray) }
-                        }
+                        Button { showLanguage = true } label: { HStack { Label(lang.lang == .zh ? "语言" : "Language", systemImage: "globe").foregroundColor(.primary); Spacer(); Text(lang.setting == .system ? t(.langSystem) : (lang.setting == .zh ? "中文" : "English")).foregroundColor(.gray); Image(systemName: "chevron.right").foregroundColor(.gray) } }
                     }
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
@@ -4504,11 +4513,19 @@ struct ContentView: View {
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
                     Text(t(.about)).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 12) {
-                        HStack { Text(lang.lang == .zh ? "名称" : "Name"); Spacer(); Text(t(.title)).foregroundColor(.gray) }
+                        HStack(spacing: 12) {
+                            Image(systemName: "gauge").font(.system(size: 28)).foregroundColor(.white).frame(width: 56, height: 56).background(RoundedRectangle(cornerRadius: 14).fill(Color(red: 0.0, green: 0.28, blue: 0.85)))
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.2").foregroundColor(.gray) }
+                                Text(lang.lang == .zh ? "简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测。" : "A clean iOS network speed test tool for download, upload, latency, jitter and packet loss.").foregroundColor(.gray).font(.subheadline)
+                            }
+                        }
                         Divider()
-                        HStack { Text(lang.lang == .zh ? "版本" : "Version"); Spacer(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.3.2").foregroundColor(.gray) }
+                        Text(lang.lang == .zh ? "检查更新" : "Check for Updates")
                         Divider()
-                        Text(lang.lang == .zh ? "简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测。" : "A clean iOS network speed test tool for download, upload, latency, jitter and packet loss.").foregroundColor(.gray)
+                        HStack { Text(lang.lang == .zh ? "自动检查更新" : "Auto Check Updates"); Spacer(); Toggle("", isOn: .constant(true)).labelsHidden().tint(.black) }
+                        Divider()
+                        Text(lang.lang == .zh ? "项目与更新" : "Project & Updates")
                     }
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
