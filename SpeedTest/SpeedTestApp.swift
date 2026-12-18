@@ -4350,19 +4350,6 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 16) {
-                        Menu {
-                            Button { lang.setting = .system } label: {
-                                if lang.setting == .system { Label(t(.langSystem), systemImage: "checkmark") } else { Text(t(.langSystem)) }
-                            }
-                            Button { lang.setting = .zh } label: {
-                                if lang.setting == .zh { Label("中文", systemImage: "checkmark") } else { Text("中文") }
-                            }
-                            Button { lang.setting = .en } label: {
-                                if lang.setting == .en { Label("English", systemImage: "checkmark") } else { Text("English") }
-                            }
-                        } label: {
-                            Image(systemName: "globe")
-                        }
                         Button {
                             info.refresh()
                         } label: {
@@ -4494,6 +4481,18 @@ struct ContentView: View {
             ZStack {
                 Text(lang.lang == .zh ? "设置" : "Settings").font(.headline)
             }
+                    Text(lang.lang == .zh ? "通用" : "General").foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Menu {
+                            Button { lang.setting = .system } label: { if lang.setting == .system { Label(t(.langSystem), systemImage: "checkmark") } else { Text(t(.langSystem)) } }
+                            Button { lang.setting = .zh } label: { if lang.setting == .zh { Label("中文", systemImage: "checkmark") } else { Text("中文") } }
+                            Button { lang.setting = .en } label: { if lang.setting == .en { Label("English", systemImage: "checkmark") } else { Text("English") } }
+                        } label: {
+                            HStack { Label(lang.lang == .zh ? "语言" : "Language", systemImage: "globe").foregroundColor(.primary); Spacer(); Text(lang.setting == .system ? t(.langSystem) : (lang.setting == .zh ? "中文" : "English")).foregroundColor(.gray); Image(systemName: "chevron.right").foregroundColor(.gray) }
+                        }
+                    }
+                    .padding()
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
                     Text(lang.lang == .zh ? "开发者" : "Developer").foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 12) {
                         Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) { Label(t(.authorQQ), systemImage: "paperplane").foregroundColor(.blue) }
@@ -4502,7 +4501,7 @@ struct ContentView: View {
                     }
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.85)))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
                     Text(t(.about)).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack { Text(lang.lang == .zh ? "名称" : "Name"); Spacer(); Text(t(.title)).foregroundColor(.gray) }
@@ -4512,11 +4511,11 @@ struct ContentView: View {
                         Text(lang.lang == .zh ? "简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测。" : "A clean iOS network speed test tool for download, upload, latency, jitter and packet loss.").foregroundColor(.gray)
                     }
                     .padding()
-                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.85)))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
         }
         .padding()
         .frame(maxHeight: .infinity, alignment: .top)
-        .modifier(FrostedSheetBackground())
+        .background(Color(red: 0.95, green: 0.95, blue: 0.97).ignoresSafeArea())
     }
 
     // 网络信息卡片
