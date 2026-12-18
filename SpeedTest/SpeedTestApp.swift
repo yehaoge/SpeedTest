@@ -4162,6 +4162,7 @@ struct CompassView: View {
             }
         }
         .onAppear { compass.start() }
+        .animation(nil, value: compass.heading)
         .onDisappear { compass.stop() }
     }
 }
@@ -4215,7 +4216,7 @@ struct ContentView: View {
     var body: some View {
         TabView {
             speedBody
-                .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "gauge.medium") }
+                .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "speedometer") }
             CompassView(lang: lang)
                 .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.line") }
         }
