@@ -3527,7 +3527,7 @@ struct GaugeView: View {
                     .foregroundColor(Color.secondary)
                 Text(title)
                     .font(.subheadline)
-                    .foregroundColor(color)
+                    .foregroundColor(.black)
                     .padding(.top, 4)
             }
             .offset(y: 88)
@@ -4213,28 +4213,28 @@ struct CompassView: View {
     }
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red:0.92,green:0.96,blue:1), Color(red:0.75,green:0.86,blue:1)], startPoint:.top, endPoint:.bottom).ignoresSafeArea()
+            LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0), Color(red: 0.0, green: 0.28, blue: 0.85)], startPoint:.top, endPoint:.bottom).ignoresSafeArea()
             ScrollView {
             VStack(spacing: 18) {
                 HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()); Spacer() }
                 ZStack {
-                    Circle().fill(Color.white.opacity(0.55)).frame(width: 280, height: 280)
+                    Circle().fill(Color.white.opacity(0.55)).frame(width: 240, height: 240)
                     ZStack {
                         ForEach(0..<72) { i in
-                            Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -125).rotationEffect(.degrees(Double(i) * 5))
+                            Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -107).rotationEffect(.degrees(Double(i) * 5))
                         }
-                        Text("N").font(.title3.bold()).foregroundColor(.blue).offset(y: -100)
-                        Text("S").foregroundColor(.gray).offset(y: 100)
-                        Text("E").foregroundColor(.gray).offset(x: 100)
-                        Text("W").foregroundColor(.gray).offset(x: -100)
-                        Text("NE").font(.caption).foregroundColor(.gray).offset(x: 71, y: -71)
-                        Text("SE").font(.caption).foregroundColor(.gray).offset(x: 71, y: 71)
-                        Text("SW").font(.caption).foregroundColor(.gray).offset(x: -71, y: 71)
-                        Text("NW").font(.caption).foregroundColor(.gray).offset(x: -71, y: -71)
+                        Text("N").font(.title3.bold()).foregroundColor(.blue).offset(y: -86)
+                        Text("S").foregroundColor(.gray).offset(y: 86)
+                        Text("E").foregroundColor(.gray).offset(x: 86)
+                        Text("W").foregroundColor(.gray).offset(x: -86)
+                        Text("NE").font(.caption).foregroundColor(.gray).offset(x: 61, y: -61)
+                        Text("SE").font(.caption).foregroundColor(.gray).offset(x: 61, y: 61)
+                        Text("SW").font(.caption).foregroundColor(.gray).offset(x: -61, y: 61)
+                        Text("NW").font(.caption).foregroundColor(.gray).offset(x: -61, y: -61)
                     }.animation(nil, value: compass.heading)
                     VStack(spacing: 0) {
-                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.red).scaleEffect(x: 0.7, y: 3.2).frame(height: 105)
-                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 105)
+                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.red).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
+                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 90)
                     }.rotationEffect(.degrees(-compass.heading))
                     Circle().fill(Color.white).frame(width: 44, height: 44).shadow(radius: 4)
                 }
@@ -4244,15 +4244,15 @@ struct CompassView: View {
                     VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.gray); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.gray); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.gray); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
-                }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                }.padding().liquidGlass(corner: 20)
                 VStack(spacing: 4) {
                     Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.gray)
                     HStack {
                         VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
-                }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
-                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(placeText == "—" ? compass.place : placeText).bold() }; Spacer() }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                }.padding().liquidGlass(corner: 20)
+                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(placeText == "—" ? compass.place : placeText).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
                 Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).foregroundColor(.white).background(Color.blue).clipShape(Capsule())
             }.padding()
             }
@@ -4713,7 +4713,7 @@ struct ContentView: View {
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .liquidGlassLite(corner: 10)
+                    .liquidGlass(corner: 10)
                     .contextMenu {
                         Button(t(.deleteItem), role: .destructive) { engine.deleteResult(r) }
                     }
@@ -4743,7 +4743,7 @@ struct ContentView: View {
             .font(.subheadline)
         }
         .padding(10)
-        .liquidGlassLite(corner: 10)
+        .liquidGlass(corner: 10)
     }
 
     private func statRow(_ label: String, _ color: Color, _ values: [Double]) -> some View {
