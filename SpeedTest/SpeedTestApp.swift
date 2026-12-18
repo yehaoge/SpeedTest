@@ -4100,10 +4100,17 @@ extension View {
 
 final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var heading: Double = 0
+    @Published var altitude: Double = 0
+    @Published var accuracy: Double = 0
+    @Published var latitude: Double = 0
+    @Published var longitude: Double = 0
     private let manager = CLLocationManager()
     override init() { super.init(); manager.delegate = self; manager.headingFilter = 0.5 }
-    func start() { manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading() }
-    func stop() { manager.stopUpdatingHeading() }
+    func start() { manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading(); manager.startUpdatingLocation() }
+    func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation() }
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if let loc = locations.last { altitude = loc.altitude; accuracy = loc.horizontalAccuracy; latitude = loc.coordinate.latitude; longitude = loc.coordinate.longitude }
+    }
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         let target = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
         var diff = target - heading
@@ -4126,44 +4133,51 @@ struct CompassView: View {
     }
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 30) {
-                Spacer()
+            LinearGradient(colors: [Color(red:0.92,green:0.96,blue:1), Color(red:0.75,green:0.86,blue:1)], startPoint:.top, endPoint:.bottom).ignoresSafeArea()
+            ScrollView {
+            VStack(spacing: 18) {
+                HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()); Spacer() }
                 ZStack {
-                    // 刻度盘随方向转动
+                    Circle().fill(Color.white.opacity(0.55)).frame(width: 320, height: 320)
                     ZStack {
-                        ForEach(0..<180) { i in
-                            Rectangle().fill(Color.white)
-                                .frame(width: i % 15 == 0 ? 3 : 1, height: i % 15 == 0 ? 18 : 10)
-                                .offset(y: -150)
-                                .rotationEffect(.degrees(Double(i) * 2))
+                        ForEach(0..<72) { i in
+                            Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -145).rotationEffect(.degrees(Double(i) * 5))
                         }
-                        ForEach([0,30,60,90,120,150,180,210,240,270,300,330], id: \.self) { deg in
-                            Text("\(deg)").font(.caption).foregroundColor(.white)
-                                .offset(y: -185)
-                                .rotationEffect(.degrees(Double(deg)))
-                        }
-                        Text(lang.lang == .zh ? "北" : "N").font(.title2).foregroundColor(.white).offset(y: -105)
-                        Text(lang.lang == .zh ? "南" : "S").font(.title2).foregroundColor(.white).offset(y: 105)
-                        Text(lang.lang == .zh ? "东" : "E").font(.title2).foregroundColor(.white).offset(x: 105)
-                        Text(lang.lang == .zh ? "西" : "W").font(.title2).foregroundColor(.white).offset(x: -105)
-                        Image(systemName: "triangle.fill").font(.caption).foregroundColor(.red).offset(y: -168)
-                    }
-                    .rotationEffect(.degrees(-compass.heading))
-                    Circle().fill(Color.white.opacity(0.12)).frame(width: 90, height: 90)
-                    Rectangle().fill(Color.white.opacity(0.6)).frame(width: 1, height: 150)
-                    Rectangle().fill(Color.white.opacity(0.6)).frame(width: 150, height: 1)
-                    Rectangle().fill(Color.white).frame(width: 3, height: 36).offset(y: -168)
+                        Text("N").font(.title3.bold()).foregroundColor(.blue).offset(y: -118)
+                        Text("S").foregroundColor(.gray).offset(y: 118)
+                        Text("E").foregroundColor(.gray).offset(x: 118)
+                        Text("W").foregroundColor(.gray).offset(x: -118)
+                        Text("NE").font(.caption).foregroundColor(.gray).offset(x: 84, y: -84)
+                        Text("SE").font(.caption).foregroundColor(.gray).offset(x: 84, y: 84)
+                        Text("SW").font(.caption).foregroundColor(.gray).offset(x: -84, y: 84)
+                        Text("NW").font(.caption).foregroundColor(.gray).offset(x: -84, y: -84)
+                    }.rotationEffect(.degrees(-compass.heading))
+                    VStack(spacing: 0) {
+                        Image(systemName: "triangle.fill").font(.system(size: 44)).foregroundColor(.red).frame(height: 80)
+                        Image(systemName: "triangle.fill").font(.system(size: 44)).foregroundColor(.blue).rotationEffect(.degrees(180)).frame(height: 80)
+                    }.rotationEffect(.degrees(-compass.heading))
+                    Circle().fill(Color.white).frame(width: 44, height: 44).shadow(radius: 4)
                 }
-                .frame(width: 380, height: 380)
-                Text("\(Int(compass.heading))° \(direction)")
-                    .font(.system(size: 54, weight: .light)).foregroundColor(.white)
-                Spacer()
+                Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold))
+                Text(direction).foregroundColor(.gray)
+                HStack {
+                    VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.gray); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.gray); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
+                }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                VStack(spacing: 8) {
+                    Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.gray)
+                    HStack {
+                        VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
+                        VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
+                    }
+                }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).background(Color.white.opacity(0.5)).clipShape(Capsule())
+            }.padding()
             }
         }
         .onAppear { compass.start() }
-        .transaction { $0.animation = nil }
         .onDisappear { compass.stop() }
+        .transaction { $0.animation = nil }
     }
 }
 
@@ -4216,7 +4230,7 @@ struct ContentView: View {
     var body: some View {
         TabView {
             speedBody
-                .tabItem { Label { Text(lang.lang == .zh ? "测速" : "Speed") } icon: { Image(uiImage: UIImage(data: Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAYAAAA5ZDbSAAACdElEQVR4nO3c21LDMAxFUcPw/79cXjpDMAnxRbKPlL1meOJSS8dKmpK2FAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDPx+4FOHlN/G6qnmQoZibMVmH7FHXhK0K9EqpnkRa7M9Qr8v2TX2DRDLYm20fZhZUYwdbk+im3oBIz2JpMX2UWUnIEW9ve38/dC3jLGG4pAnXt3mGeDRipTW09MR/0zbKZnnVEWafGA75ZNG3H2sOte3WTwjXoQpg6VjZrtikKwdbka1rVtOz/3ZGtb0XzRouPEGxNrlbv62C5gg38V9Pout0uz9QuL5SDLeW8pqs1S9Sv8kpWKfrhXnkdvo4k6vEKuHf3SjTjxl1NZzX01mV+qPYIOGO4M7aGbB1w1nBHprfn+72P12znOThKuFa21GsZcM+uixTu7PSO/qzJFFsF/NRwRywNefUhOlK4LUbrWdYHi4C337XgxPLQPGOqvysnONv0zlrSj9mAW3dXtHBXTW/r3xmeYqWXKuFgJmCm14brFDPBv6V7wjgacNbpveNVj9sUM8E/VC6LTHkGHLIhG7n0ayTgdOepEmt6u/rvNcFKDbmjtGFT37KjKtJm/aM3YKXdbiHSofmoOQePCVZtShSm/XvyITrq9Hb52r2AhbKdXpo8IWCJG9B36TlER5uAs5vRM2mqzfocrLLzZd/t18hsDU9+kvUIGQOePSynOqxnDBgH2QK2mr40U5wtYFQIODmFSwJLoT+0zAMTnFy2gFffkC4vW8CoZAx4dvrSTG8pOQPGQdaA5d+3u0q6gk60XDql7UPawk70fEodAAAAAAAAAAAAAAAAAAB/fAPm8FJrvLA7sQAAAABJRU5ErkJggg==")!, scale: 2)!.withRenderingMode(.alwaysTemplate)) } }
+                .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "gauge") }
             CompassView(lang: lang)
                 .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.fill") }
         }
