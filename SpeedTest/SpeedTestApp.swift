@@ -13,6 +13,7 @@ import UIKit
 import Network
 import CoreTelephony
 import CoreLocation
+import CoreMotion
 import Foundation
 import Darwin
 import CoreFoundation
@@ -4104,12 +4105,19 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     @Published var accuracy: Double = 0
     @Published var latitude: Double = 0
     @Published var longitude: Double = 0
+    @Published var pressure: Double = 0
+    @Published var place: String = "—"
+    private let altimeter = CMAltimeter()
     private let manager = CLLocationManager()
     override init() { super.init(); manager.delegate = self; manager.headingFilter = 0.5 }
-    func start() { manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading(); manager.startUpdatingLocation() }
-    func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation() }
+    func start() { manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading(); manager.startUpdatingLocation()
+        if CMAltimeter.isRelativeAltitudeAvailable() { altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, _ in if let d = data { self?.pressure = d.pressure.doubleValue * 10 } } }
+    }
+    func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates() }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        if let loc = locations.last { altitude = loc.altitude; accuracy = loc.horizontalAccuracy; latitude = loc.coordinate.latitude; longitude = loc.coordinate.longitude }
+        if let loc = locations.last { altitude = loc.altitude; accuracy = loc.horizontalAccuracy; latitude = loc.coordinate.latitude; longitude = loc.coordinate.longitude
+            CLGeocoder().reverseGeocodeLocation(loc) { [weak self] marks, _ in if let m = marks?.first { self?.place = [m.country, m.administrativeArea, m.locality].compactMap { $0 }.joined(separator: " ") } }
+        }
     }
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         let target = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
@@ -4162,6 +4170,7 @@ struct CompassView: View {
                 Text(direction).foregroundColor(.gray)
                 HStack {
                     VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.gray); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.gray); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.gray); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                 }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
                 VStack(spacing: 8) {
@@ -4171,6 +4180,7 @@ struct CompassView: View {
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(compass.place).bold() }; Spacer() }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
                 Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).background(Color.white.opacity(0.5)).clipShape(Capsule())
             }.padding()
             }
