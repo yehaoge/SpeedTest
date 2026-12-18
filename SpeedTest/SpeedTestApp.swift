@@ -908,7 +908,7 @@ final class SpeedTestEngine: ObservableObject {
         liveSpeed = 0
         progress = 0
     }
-    private let testDuration: TimeInterval = 10
+    private let testDuration: TimeInterval = 15
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
 
