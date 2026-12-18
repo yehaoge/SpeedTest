@@ -4280,6 +4280,7 @@ struct ContentView: View {
     @State private var showUpdate = false
     @State private var updateVersion = ""
     @State private var updateNotes = ""
+    @State private var showLatest = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
@@ -4323,6 +4324,10 @@ struct ContentView: View {
                 .tabItem { Label(lang.lang == .zh ? "设置" : "Settings", systemImage: "gearshape.fill") }
         }
         .onAppear { if autoCheckUpdate { checkUpdate() } }
+        .alert(isPresented: $showLatest) {
+            Alert(title: Text(lang.lang == .zh ? "当前已是最新版本" : "You are up to date"),
+                  dismissButton: .default(Text(lang.lang == .zh ? "关闭" : "Close")))
+        }
         .alert(isPresented: $showUpdate) {
             Alert(title: Text((lang.lang == .zh ? "发现新版本 " : "New version ") + updateVersion),
                   message: Text(updateNotes),
@@ -4333,7 +4338,7 @@ struct ContentView: View {
         }
     }
 
-    private func checkUpdate() {
+    private func checkUpdate(manual: Bool = false) {
         guard let url = URL(string: "https://api.github.com/repos/yehaoge/speedtest-iOS/releases/latest") else { return }
         URLSession.shared.dataTask(with: url) { data, _, _ in
             guard let data = data,
@@ -4356,6 +4361,8 @@ struct ContentView: View {
                     updateURL = obj["html_url"] as? String ?? "https://github.com/yehaoge/speedtest-iOS/releases/latest"
                     showUpdate = true
                 }
+            } else if manual {
+                DispatchQueue.main.async { showLatest = true }
             }
         }.resume()
     }
@@ -4561,7 +4568,7 @@ struct ContentView: View {
                             }
                         }
                         Divider()
-                        Button { checkUpdate() } label: { HStack { Text(lang.lang == .zh ? "检查更新" : "Check for Updates").foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").foregroundColor(.gray) }.contentShape(Rectangle()) }
+                        Button { checkUpdate(manual: true) } label: { HStack { Text(lang.lang == .zh ? "检查更新" : "Check for Updates").foregroundColor(.primary); Spacer(); Image(systemName: "chevron.right").foregroundColor(.gray) }.contentShape(Rectangle()) }
                         Divider()
                         HStack { Text(lang.lang == .zh ? "自动检查更新" : "Auto Check Updates"); Spacer(); Toggle("", isOn: $autoCheckUpdate).labelsHidden().tint(.black) }
                         Divider()
