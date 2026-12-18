@@ -4472,9 +4472,7 @@ struct ContentView: View {
                         .fill(Color.white.opacity(0.001))
                         .ignoresSafeArea()
                         .onTapGesture {
-                            withAnimation(.easeOut(duration: 0.18)) {
-                                showNodePicker = false
-                            }
+                            showNodePicker = false
                         }
                     VStack(spacing: 0) {
                         if nodePickerLevel == 0 {
@@ -4551,11 +4549,12 @@ struct ContentView: View {
                             .frame(height: 340)
                         }
                     }
-                    .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.82), Color(red: 0.20, green: 0.50, blue: 0.98).opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.7), lineWidth: 1)))
+                    .frame(width: 300, height: 430, alignment: .top)
+                    .background(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.94), Color(red: 0.20, green: 0.50, blue: 0.98).opacity(0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.7), lineWidth: 1)))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
-                    .transition(.opacity)
+                    .transition(.identity)
                     .animation(nil, value: nodePickerLevel)
+                    .animation(nil, value: showNodePicker)
                 }
             }
         }
@@ -4721,9 +4720,7 @@ struct ContentView: View {
             Button {
                 nodeGroupChina = node.isChina
                 nodePickerLevel = 0
-                withAnimation(.easeOut(duration: 0.18)) {
-                    showNodePicker = true
-                }
+                showNodePicker = true
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "server.rack")
