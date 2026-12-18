@@ -937,7 +937,7 @@ final class SpeedTestEngine: ObservableObject {
             download = await runThroughput(upload: false, gen: gen)
             if stopped || gen != runGeneration { return }
             liveSpeed = download   // 仪表盘停在最终值，和卡片一致
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 200_000_000)
             if stopped || gen != runGeneration { return }
 
             phase = .upload
@@ -945,7 +945,7 @@ final class SpeedTestEngine: ObservableObject {
             upload = await runThroughput(upload: true, gen: gen)
             if stopped || gen != runGeneration { return }
             liveSpeed = upload
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 200_000_000)
             if stopped || gen != runGeneration { return }
 
             progress = 1
@@ -4174,8 +4174,16 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     HStack(spacing: 16) {
-                        Button {
-                            lang.setting = lang.lang == .zh ? .en : .zh
+                        Menu {
+                            Button { lang.setting = .system } label: {
+                                if lang.setting == .system { Label(t(.langSystem), systemImage: "checkmark") } else { Text(t(.langSystem)) }
+                            }
+                            Button { lang.setting = .zh } label: {
+                                if lang.setting == .zh { Label("中文", systemImage: "checkmark") } else { Text("中文") }
+                            }
+                            Button { lang.setting = .en } label: {
+                                if lang.setting == .en { Label("English", systemImage: "checkmark") } else { Text("English") }
+                            }
                         } label: {
                             Image(systemName: "globe")
                         }
