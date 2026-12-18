@@ -4133,6 +4133,7 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
 struct CompassView: View {
     @ObservedObject var lang: LanguageManager
     @StateObject private var compass = CompassManager()
+    var placeText: String = "—"
     private var direction: String {
         let dirsZh = ["北","东北","东","东南","南","西南","西","西北"]
         let dirsEn = ["N","NE","E","SE","S","SW","W","NW"]
@@ -4166,8 +4167,8 @@ struct CompassView: View {
                     }.rotationEffect(.degrees(-compass.heading))
                     Circle().fill(Color.white).frame(width: 44, height: 44).shadow(radius: 4)
                 }
-                Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold))
-                Text(direction).foregroundColor(.gray)
+                Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
+                Text(direction).foregroundColor(.gray).animation(nil, value: direction)
                 HStack {
                     VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.gray); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
                     VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.gray); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
@@ -4180,7 +4181,7 @@ struct CompassView: View {
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
-                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(compass.place).bold() }; Spacer() }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(placeText).bold() }; Spacer() }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
                 Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).background(Color.white.opacity(0.5)).clipShape(Capsule())
             }.padding()
             }
@@ -4240,7 +4241,7 @@ struct ContentView: View {
         TabView {
             speedBody
                 .tabItem { Label(lang.lang == .zh ? "测速" : "Speed", systemImage: "gauge") }
-            CompassView(lang: lang)
+            CompassView(lang: lang, placeText: lang.lang == .zh ? info.place : info.placeEn)
                 .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.fill") }
         }
     }
