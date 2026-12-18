@@ -7,9 +7,11 @@
 <h1 align="center">SpeedTest</h1>
 
 ## 软件介绍/Description
-一款简洁的 iOS 网络测速工具，最高支持 5000 Mbps（5 Gbps）高速网络测试。可检测下载、上传、延迟、抖动与丢包，界面干净清爽，无多余干扰，支持在 iOS 15 及以上版本安装。
+一款简洁的 iOS 网络测速工具，最高支持 10000 Mbps（10 Gbps）高速网络测试，支持下载、上传、延迟、抖动与丢包检测，带指南针，可显示海拔、经纬度和气压，支持 IP 和手机号码归属地查询及离线查询，界面干净清爽，无多余干扰。支持在 iOS 15 及以上版本侧载安装。
 
-A clean network speed test tool for iOS, supporting up to 5000 Mbps (5 Gbps). Measure download, upload, latency, jitter and packet loss with a neat, clutter‑free interface,Supports installation on iOS 15 and above.
+A clean iOS network speed test tool, supporting up to 10000 Mbps (10 Gbps) high‑speed network testing. It can measure download, upload, latency, jitter and packet loss. Built‑in compass shows altitude, coordinates and air pressure. It also supports IP and mobile number location lookup, including offline queries. The interface is neat and uncluttered with no unnecessary distractions. Sideload installation is supported on iOS 15 and above.
+
+
 ## 软件界面/App interface
 <p align="center">
   <img src="IMG_0802.jpeg" width="320" alt="SpeedTest 预览图">
