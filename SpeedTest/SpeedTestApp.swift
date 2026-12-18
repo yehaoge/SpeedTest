@@ -4369,7 +4369,7 @@ struct ContentView: View {
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let tag = obj["tag_name"] as? String else { return }
             let latest = tag.replacingOccurrences(of: "v", with: "")
-            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.1"
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.2"
             let a = latest.split(separator: ".").map { Int($0) ?? 0 }
             let b = current.split(separator: ".").map { Int($0) ?? 0 }
             var newer = false
@@ -4472,7 +4472,7 @@ struct ContentView: View {
                         .fill(Color.white.opacity(0.001))
                         .ignoresSafeArea()
                         .onTapGesture {
-                            withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) {
+                            withAnimation(.easeOut(duration: 0.18)) {
                                 showNodePicker = false
                             }
                         }
@@ -4552,9 +4552,10 @@ struct ContentView: View {
                         }
                     }
                     .frame(width: 300)
-                    .background(RoundedRectangle(cornerRadius: 20).fill(.ultraThinMaterial).overlay(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0).opacity(0.45), Color(red: 0.0, green: 0.28, blue: 0.85).opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))))
+                    .background(RoundedRectangle(cornerRadius: 20).fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.82), Color(red: 0.20, green: 0.50, blue: 0.98).opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.7), lineWidth: 1)))
                     .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
-                    .transition(.scale(scale: 0.7, anchor: .center).combined(with: .opacity))
+                    .transition(.opacity)
+                    .animation(nil, value: nodePickerLevel)
                 }
             }
         }
@@ -4587,7 +4588,7 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             Image(uiImage: UIImage(named: "AppIcon60x60") ?? UIImage()).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 14))
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.1").foregroundColor(.gray) }
+                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.2").foregroundColor(.gray) }
                                 Text(lang.lang == .zh ? "一款简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测，带指南针、IP 和手机号码归属地查询，支持离线 IP 和手机号码归属地查询。" : "A clean iOS network speed test tool supporting up to 10000 Mbps (10 Gbps), with download, upload, latency, jitter and packet loss tests, a compass, and online/offline IP and phone number lookup.").foregroundColor(.gray).font(.subheadline)
                             }
                         }
@@ -4720,7 +4721,7 @@ struct ContentView: View {
             Button {
                 nodeGroupChina = node.isChina
                 nodePickerLevel = 0
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.72)) {
+                withAnimation(.easeOut(duration: 0.18)) {
                     showNodePicker = true
                 }
             } label: {
