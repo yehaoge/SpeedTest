@@ -908,7 +908,7 @@ final class SpeedTestEngine: ObservableObject {
         liveSpeed = 0
         progress = 0
     }
-    private let testDuration: TimeInterval = 15
+    private let testDuration: TimeInterval = 10
 
     var isRunning: Bool { phase == .ping || phase == .download || phase == .upload }
 
@@ -937,7 +937,7 @@ final class SpeedTestEngine: ObservableObject {
             download = await runThroughput(upload: false, gen: gen)
             if stopped || gen != runGeneration { return }
             liveSpeed = download   // 仪表盘停在最终值，和卡片一致
-            try? await Task.sleep(nanoseconds: 500_000_000)
+            try? await Task.sleep(nanoseconds: 300_000_000)
             if stopped || gen != runGeneration { return }
 
             phase = .upload
@@ -945,6 +945,8 @@ final class SpeedTestEngine: ObservableObject {
             upload = await runThroughput(upload: true, gen: gen)
             if stopped || gen != runGeneration { return }
             liveSpeed = upload
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if stopped || gen != runGeneration { return }
 
             progress = 1
             phase = .done
@@ -3002,8 +3004,8 @@ final class SpeedTestEngine: ObservableObject {
         sessions.forEach { $0.invalidateAndCancel() }
         activeSessions.removeAll { session in sessions.contains { $0 === session } }
 
-        // 下载结果取最后显示值，上传取平均
-        if !isUpload, smooth > 0 { return smooth }
+        // 结果取最后显示值
+        if smooth > 0 { return smooth }
         if smoothSamples.count >= 8 {
             let sorted = smoothSamples.sorted()
             let trim = sorted.count / 10
