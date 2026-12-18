@@ -14,6 +14,7 @@ import Network
 import CoreTelephony
 import CoreLocation
 import CoreMotion
+import Compression
 import Foundation
 import Darwin
 import CoreFoundation
@@ -4099,6 +4100,75 @@ extension View {
 
 
 
+
+enum GeoNamesOffline {
+    static var cities: [(lat: Double, lon: Double, zh: String, en: String, cc: String)] = []
+    static var loading = false
+    static func load() {
+        if !cities.isEmpty || loading { return }
+        loading = true
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let file = docs.appendingPathComponent("cities5000.txt")
+        if let data = try? Data(contentsOf: file), data.count > 1000000 { parse(data); loading = false; return }
+        guard let url = URL(string: "https://download.geonames.org/export/dump/cities5000.zip") else { loading = false; return }
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            guard let data = data, let txt = unzip(data) else { loading = false; return }
+            try? txt.write(to: file)
+            parse(txt); loading = false
+        }.resume()
+    }
+    static func unzip(_ zip: Data) -> Data? {
+        // find local file header
+        guard zip.count > 30 else { return nil }
+        let nameLen = Int(zip[26]) | (Int(zip[27]) << 8)
+        let extraLen = Int(zip[28]) | (Int(zip[29]) << 8)
+        let method = Int(zip[8]) | (Int(zip[9]) << 8)
+        let compSize = Int(zip[18]) | (Int(zip[19]) << 8) | (Int(zip[20]) << 16) | (Int(zip[21]) << 24)
+        let uncompSize = Int(zip[22]) | (Int(zip[23]) << 8) | (Int(zip[24]) << 16) | (Int(zip[25]) << 24)
+        let start = 30 + nameLen + extraLen
+        guard start + compSize <= zip.count else { return nil }
+        let comp = zip.subdata(in: start..<(start + compSize))
+        if method == 0 { return comp }
+        var out = Data(count: uncompSize)
+        let result = out.withUnsafeMutableBytes { dst -> Int in
+            comp.withUnsafeBytes { src -> Int in
+                compression_decode_buffer(dst.baseAddress!.assumingMemoryBound(to: UInt8.self), uncompSize, src.baseAddress!.assumingMemoryBound(to: UInt8.self), compSize, nil, COMPRESSION_ZLIB)
+            }
+        }
+        return result == uncompSize ? out : nil
+    }
+    static func parse(_ data: Data) {
+        guard let text = String(data: data, encoding: .utf8) else { return }
+        var arr: [(Double, Double, String, String, String)] = []
+        for line in text.split(separator: "\n") {
+            let f = line.split(separator: "\t", omittingEmptySubsequences: false)
+            guard f.count > 8, let lat = Double(f[4]), let lon = Double(f[5]) else { continue }
+            var zh = ""
+            for alt in f[3].split(separator: ",") {
+                if alt.unicodeScalars.contains(where: { $0.value >= 0x4E00 && $0.value <= 0x9FFF }) { zh = String(alt); break }
+            }
+            arr.append((lat, lon, zh, String(f[2]), String(f[8])))
+        }
+        cities = arr
+    }
+    static func nearest(lat: Double, lon: Double, zh: Bool) -> String? {
+        if cities.isEmpty { load(); return nil }
+        var best: (Double, String, String, String)? = nil
+        for c in cities {
+            let dlat = c.lat - lat
+            var dlon = c.lon - lon
+            if dlon > 180 { dlon -= 360 }
+            if dlon < -180 { dlon += 360 }
+            let d = dlat * dlat + dlon * dlon
+            if best == nil || d < best!.0 { best = (d, c.zh, c.en, c.cc) }
+        }
+        guard let b = best else { return nil }
+        let country = Locale(identifier: zh ? "zh_CN" : "en_US").localizedString(forRegionCode: b.3) ?? b.3
+        let city = zh && !b.1.isEmpty ? b.1 : b.2
+        return country + " " + city
+    }
+}
+
 final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var heading: Double = 0
     @Published var altitude: Double = 0
@@ -4116,6 +4186,7 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates() }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         if let loc = locations.last { altitude = loc.altitude; accuracy = loc.horizontalAccuracy; latitude = loc.coordinate.latitude; longitude = loc.coordinate.longitude
+            if let offline = GeoNamesOffline.nearest(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude, zh: true) { place = offline }
             CLGeocoder().reverseGeocodeLocation(loc) { [weak self] marks, _ in if let m = marks?.first { self?.place = [m.country, m.administrativeArea, m.locality].compactMap { $0 }.joined(separator: " ") } }
         }
     }
@@ -4181,8 +4252,8 @@ struct CompassView: View {
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.gray); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
-                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(placeText).bold() }; Spacer() }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
-                Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).background(Color.white.opacity(0.5)).clipShape(Capsule())
+                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.gray); Text(placeText == "—" ? compass.place : placeText).bold() }; Spacer() }.padding().background(Color.white.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 20))
+                Button { compass.start() } label: { Label(lang.lang == .zh ? "重新定位" : "Relocate", systemImage: "location.circle") }.padding().frame(maxWidth: .infinity).foregroundColor(.white).background(Color.blue).clipShape(Capsule())
             }.padding()
             }
         }
@@ -4269,7 +4340,7 @@ struct ContentView: View {
             }
             .background(
                 ZStack {
-                    LinearGradient(colors: [Color(red: 0.97, green: 0.98, blue: 1.0), Color(red: 0.78, green: 0.88, blue: 1.0), Color(red: 0.94, green: 0.97, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0), Color(red: 0.0, green: 0.28, blue: 0.85), Color(red: 0.45, green: 0.70, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)
                     Circle().fill(RadialGradient(colors: [Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.55), Color(red: 0.45, green: 0.70, blue: 1.0).opacity(0.0)], center: .center, startRadius: 0, endRadius: 260)).frame(width: 520, height: 520).offset(x: 220, y: -420)
                     Circle().fill(RadialGradient(colors: [Color(red: 0.60, green: 0.82, blue: 1.0).opacity(0.50), Color(red: 0.60, green: 0.82, blue: 1.0).opacity(0.0)], center: .center, startRadius: 0, endRadius: 280)).frame(width: 560, height: 560).offset(x: -240, y: 480)
                     Circle().fill(RadialGradient(colors: [Color.white.opacity(0.65), Color.white.opacity(0.0)], center: .center, startRadius: 0, endRadius: 210)).frame(width: 420, height: 420).offset(x: -180, y: -80)
