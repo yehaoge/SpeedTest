@@ -4244,7 +4244,7 @@ struct ContentView: View {
             CompassView(lang: lang, placeText: lang.lang == .zh ? info.place : info.placeEn)
                 .tabItem { Label(lang.lang == .zh ? "指南针" : "Compass", systemImage: "location.north.fill") }
             aboutSheet
-                .tabItem { Label(lang.lang == .zh ? "关于" : "About", systemImage: "info.circle") }
+                .tabItem { Label(lang.lang == .zh ? "设置" : "Settings", systemImage: "gearshape.fill") }
         }
     }
 
@@ -4419,9 +4419,20 @@ struct ContentView: View {
     // 关于页面（右上角 ⓘ 按钮）
     private var aboutSheet: some View {
         VStack(spacing: 16) {
+            Spacer().frame(height: 8)
             ZStack {
-                Text(t(.about)).font(.headline)
+                Text(lang.lang == .zh ? "设置" : "Settings").font(.headline)
             }
+                    Text(lang.lang == .zh ? "开发者" : "Developer").foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) { Label(t(.authorQQ), systemImage: "paperplane").foregroundColor(.blue) }
+                        Divider()
+                        Link(destination: URL(string: "https://qr.alipay.com/fkx10167tqtuschqxs28u57")!) { Label(t(.supportAuthor), systemImage: "heart").foregroundColor(.blue) }
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.85)))
+                    Text(t(.about)).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack { Text(lang.lang == .zh ? "名称" : "Name"); Spacer(); Text(t(.title)).foregroundColor(.gray) }
                         Divider()
@@ -4431,30 +4442,9 @@ struct ContentView: View {
                     }
                     .padding()
                     .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.85)))
-                    Link(destination: URL(string: "https://v.douyin.com/dgeK6hlODU0/")!) {
-                        HStack(spacing: 4) {
-                            Text(t(.authorQQ))
-                            Image(systemName: "arrow.up.right.square")
-                        }
-                        .font(.headline)
-                        .foregroundColor(.blue)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .liquidGlassLite(corner: 16)
-                    Link(destination: URL(string: "https://qr.alipay.com/fkx10167tqtuschqxs28u57")!) {
-                        HStack(spacing: 4) {
-                            Text(t(.supportAuthor))
-                            Image(systemName: "arrow.up.right.square")
-                        }
-                        .font(.headline)
-                        .foregroundColor(.blue)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .liquidGlassLite(corner: 16)
         }
         .padding()
+        .frame(maxHeight: .infinity, alignment: .top)
         .modifier(FrostedSheetBackground())
     }
 
