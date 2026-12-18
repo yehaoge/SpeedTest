@@ -4098,6 +4098,51 @@ extension View {
 
 
 
+final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegate {
+    @Published var heading: Double = 0
+    private let manager = CLLocationManager()
+    override init() { super.init(); manager.delegate = self }
+    func start() { manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading() }
+    func stop() { manager.stopUpdatingHeading() }
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        heading = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+    }
+}
+
+struct CompassView: View {
+    @ObservedObject var lang: LanguageManager
+    @StateObject private var compass = CompassManager()
+    @Environment(\.dismiss) private var dismiss
+    private var direction: String {
+        let dirsZh = ["北","东北","东","东南","南","西南","西","西北"]
+        let dirsEn = ["N","NE","E","SE","S","SW","W","NW"]
+        let idx = Int((compass.heading + 22.5) / 45) % 8
+        return lang.lang == .zh ? dirsZh[idx] : dirsEn[idx]
+    }
+    var body: some View {
+        VStack(spacing: 24) {
+            HStack { Spacer(); Button(lang.t(.done)) { dismiss() }.padding(.horizontal,16).padding(.vertical,8).background(Color.white.opacity(0.55)).clipShape(Capsule()) }
+            Text(lang.lang == .zh ? "指南针" : "Compass").font(.title.bold())
+            ZStack {
+                Circle().fill(Color.white.opacity(0.7)).frame(width: 300, height: 300)
+                Circle().stroke(Color.blue, lineWidth: 3).frame(width: 300, height: 300)
+                Text(lang.lang == .zh ? "北" : "N").offset(y: -120)
+                Text(lang.lang == .zh ? "南" : "S").offset(y: 120)
+                Text(lang.lang == .zh ? "东" : "E").offset(x: 120)
+                Text(lang.lang == .zh ? "西" : "W").offset(x: -120)
+                Image(systemName: "location.north.fill").font(.system(size: 90)).foregroundColor(.red)
+                    .rotationEffect(.degrees(-compass.heading))
+            }
+            Text("\(Int(compass.heading))° \(direction)").font(.title2.bold())
+            Spacer()
+        }
+        .padding()
+        .background(LinearGradient(colors: [Color(red:0.85,green:0.92,blue:1), Color(red:0.65,green:0.82,blue:1)], startPoint:.top, endPoint:.bottom).ignoresSafeArea())
+        .onAppear { compass.start() }
+        .onDisappear { compass.stop() }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var engine = SpeedTestEngine()
     @StateObject private var info = NetworkInfo()
@@ -4107,6 +4152,7 @@ struct ContentView: View {
     @State private var showAbout = false
     @State private var showIPQuery = false
     @State private var showNodePicker = false
+    @State private var showCompass = false
     @State private var nodeGroupChina = true
     @State private var nodePickerLevel = 0
     @State private var updateURL = ""
@@ -4211,6 +4257,9 @@ struct ContentView: View {
             .sheet(isPresented: $showAbout) {
                 aboutSheet
             }
+            .sheet(isPresented: $showCompass) {
+                CompassView(lang: lang)
+            }
         }
         .navigationViewStyle(.stack)
         .environment(\.locale, lang.locale)
@@ -4220,6 +4269,28 @@ struct ContentView: View {
         .onChange(of: info.countryCode) { code in
             if code == "CN" { nodeRaw = SpeedNode.chinaAuto.rawValue }
             else if !code.isEmpty { nodeRaw = SpeedNode.cloudflare.rawValue }
+        }
+        .overlay(alignment: .bottom) {
+            HStack(spacing: 8) {
+                VStack(spacing: 2) {
+                    Image(systemName: "gauge.medium")
+                    Text(lang.lang == .zh ? "测速" : "Speed").font(.caption2)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 8)
+                .background(Color.white.opacity(0.45)).clipShape(Capsule())
+                Button { showCompass = true } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: "location.north.line")
+                        Text(lang.lang == .zh ? "指南针" : "Compass").font(.caption2)
+                    }
+                    .foregroundColor(Color.primary)
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+                }
+            }
+            .padding(6)
+            .background(.ultraThinMaterial).clipShape(Capsule())
+            .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+            .padding(.horizontal, 28).padding(.bottom, 12)
         }
         .overlay {
             if showNodePicker {
