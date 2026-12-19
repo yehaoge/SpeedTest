@@ -4248,7 +4248,7 @@ struct CompassView: View {
                     if targetHeading != nil && abs(headingDeviation) > 0.5 {
                         Path { p in
                             p.move(to: CGPoint(x: 120, y: 120))
-                            p.addArc(center: CGPoint(x: 120, y: 120), radius: 100, startAngle: .degrees(-90), endAngle: .degrees(-90 + headingDeviation), clockwise: headingDeviation > 0)
+                            p.addArc(center: CGPoint(x: 120, y: 120), radius: 100, startAngle: .degrees(-90), endAngle: .degrees(-90 + headingDeviation), clockwise: headingDeviation < 0)
                             p.closeSubpath()
                         }.fill(Color.red.opacity(0.85)).frame(width: 240, height: 240)
                     }
@@ -4269,7 +4269,7 @@ struct CompassView: View {
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: direction)
                 if let t = targetHeading {
-                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.red)
+                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.black)
                 }
                 MetricTapBounce(shrink: 0.98) {
                 HStack {
