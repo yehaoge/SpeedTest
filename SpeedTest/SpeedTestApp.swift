@@ -4309,8 +4309,10 @@ struct CompassView: View {
                     Rectangle().fill(Color.white.opacity(0.8)).frame(width: 150, height: 1)
                     if tubeLevel {
                         Circle().fill(abs(tubeAngle) < 0.5 ? Color.green : Color.black.opacity(0.55)).frame(width: 110, height: 110).overlay(Circle().stroke(Color.white, lineWidth: 1.5))
-                        HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92).rotationEffect(.degrees(tubeAngle))
-                        Text("\(Int(abs(tubeAngle).rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
+                        ZStack {
+                            HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92)
+                            Text("\(Int(abs(tubeAngle).rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
+                        }.rotationEffect(.degrees(abs(compass.tiltX) > abs(compass.tiltY) ? (compass.tiltX > 0 ? 90 : -90) : 0))
                     } else {
                         Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
                     }
@@ -4366,7 +4368,7 @@ struct CompassView: View {
                         Button { tubeLevel = true } label: { Text(lang.lang == .zh ? "管状" : "Tube").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .black : .white).frame(width: 52, height: 28).background(tubeLevel ? Color.white : Color.clear).clipShape(Capsule()) }
                     }.padding(2).background(Color.white.opacity(0.25)).clipShape(Capsule()).overlay(Capsule().stroke(Color.white.opacity(0.9), lineWidth: 1)) }
                 }
-                Text(compass.tiltAngle < 0.5 ? (lang.lang == .zh ? "已水平" : "Level") : (lang.lang == .zh ? "倾斜 \(String(format: "%.1f", compass.tiltAngle))°" : "Tilt \(String(format: "%.1f", compass.tiltAngle))°")).foregroundColor(compass.tiltAngle < 0.5 ? .green : .white)
+                Text((tubeLevel ? abs(tubeAngle) : compass.tiltAngle) < 0.5 ? (lang.lang == .zh ? "已水平" : "Level") : (lang.lang == .zh ? "倾斜 \(String(format: "%.1f", tubeLevel ? abs(tubeAngle) : compass.tiltAngle))°" : "Tilt \(String(format: "%.1f", tubeLevel ? abs(tubeAngle) : compass.tiltAngle))°")).font(.system(size: 23, weight: .semibold)).foregroundColor((tubeLevel ? abs(tubeAngle) : compass.tiltAngle) < 0.5 ? .green : .white)
                 if let t = targetHeading {
                     Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.white)
                 }
