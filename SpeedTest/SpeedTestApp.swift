@@ -4177,13 +4177,18 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     @Published var longitude: Double = 0
     @Published var pressure: Double = 0
     @Published var place: String = "—"
+    @Published var tiltX: Double = 0
+    @Published var tiltY: Double = 0
+    @Published var tiltAngle: Double = 0
     private let altimeter = CMAltimeter()
+    private let motion = CMMotionManager()
     private let manager = CLLocationManager()
     override init() { super.init(); manager.delegate = self; manager.headingFilter = 0.5 }
     func start() { GeoNamesOffline.load(); manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading(); manager.startUpdatingLocation()
+        if motion.isDeviceMotionAvailable { motion.deviceMotionUpdateInterval = 1.0 / 30.0; motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in if let g = data?.gravity { self?.tiltX = g.x; self?.tiltY = g.y; self?.tiltAngle = acos(min(1, max(-1, -g.z))) * 180 / Double.pi } } }
         if CMAltimeter.isRelativeAltitudeAvailable() { altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, _ in if let d = data { self?.pressure = d.pressure.doubleValue * 10 } } }
     }
-    func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates() }
+    func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates(); motion.stopDeviceMotionUpdates() }
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         if let loc = locations.last { altitude = loc.altitude; accuracy = loc.horizontalAccuracy; latitude = loc.coordinate.latitude; longitude = loc.coordinate.longitude
             if place == "—", let offline = GeoNamesOffline.nearest(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude, zh: true) { place = offline }
@@ -4260,6 +4265,29 @@ struct CompassView: View {
         return d
     }
     var placeText: String = "—"
+    private var sun: (rise: String, set: String, length: String, riseAz: Double, setAz: Double)? {
+        let lat = compass.latitude, lon = compass.longitude
+        if lat == 0 && lon == 0 { return nil }
+        let cal = Calendar.current
+        let now = Date()
+        let doy = Double(cal.ordinality(of: .day, in: .year, for: now) ?? 1)
+        let gamma = 2 * Double.pi / 365 * (doy - 1)
+        let eqtime = 229.18 * (0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma) - 0.014615 * cos(2 * gamma) - 0.040849 * sin(2 * gamma))
+        let decl = 0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma) - 0.006758 * cos(2 * gamma) + 0.000907 * sin(2 * gamma) - 0.002697 * cos(3 * gamma) + 0.00148 * sin(3 * gamma)
+        let latRad = lat * Double.pi / 180
+        let cosHA = cos(90.833 * Double.pi / 180) / (cos(latRad) * cos(decl)) - tan(latRad) * tan(decl)
+        if cosHA < -1 || cosHA > 1 { return nil }
+        let ha = acos(cosHA) * 180 / Double.pi
+        let tz = Double(TimeZone.current.secondsFromGMT(for: now)) / 60
+        func fmt(_ mins: Double) -> String { var m = Int(mins.rounded()) % 1440; if m < 0 { m += 1440 }; return String(format: "%02d:%02d", m / 60, m % 60) }
+        let riseMin = 720 - 4 * (lon + ha) - eqtime + tz
+        let setMin = 720 - 4 * (lon - ha) - eqtime + tz
+        let alt = -0.833 * Double.pi / 180
+        let cosAz = (sin(decl) - sin(alt) * sin(latRad)) / (cos(alt) * cos(latRad))
+        let az = acos(min(1, max(-1, cosAz))) * 180 / Double.pi
+        let len = Int((setMin - riseMin).rounded())
+        return (fmt(riseMin), fmt(setMin), String(format: "%d:%02d", len / 60, len % 60), az, 360 - az)
+    }
     private var direction: String {
         let dirsZh = ["北","北偏东","东北","东偏北","东","东偏南","东南","南偏东","南","南偏西","西南","西偏南","西","西偏北","西北","北偏西"]
         let dirsEn = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]
@@ -4273,10 +4301,11 @@ struct CompassView: View {
             VStack(spacing: 10) {
                 HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()).foregroundColor(.white); Spacer() }
                 ZStack {
-                    Circle().fill(Color.white.opacity(0.18)).frame(width: 92, height: 92)
+                    Circle().fill(Color.white.opacity(0.18)).frame(width: 110, height: 110).overlay(Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5))
+                    Circle().stroke(Color.white.opacity(0.7), lineWidth: 1).frame(width: 56, height: 56)
                     Rectangle().fill(Color.white.opacity(0.8)).frame(width: 1, height: 150)
                     Rectangle().fill(Color.white.opacity(0.8)).frame(width: 150, height: 1)
-                    Rectangle().fill(Color.white.opacity(0.8)).frame(width: 24, height: 1).offset(y: 14)
+                    Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
                     ZStack {
                         ForEach(0..<180) { i in
                             Rectangle().fill(Color.white).frame(width: i % 15 == 0 ? 3 : 1, height: i % 15 == 0 ? 20 : 13).offset(y: -132).rotationEffect(.degrees(Double(i) * 2))
@@ -4298,6 +4327,10 @@ struct CompassView: View {
                         Text("南").font(.system(size: 30, weight: .medium)).foregroundColor(.white).rotationEffect(.degrees(compass.heading - 180)).offset(y: -92).rotationEffect(.degrees(180))
                         Text("西").font(.system(size: 30, weight: .medium)).foregroundColor(.white).rotationEffect(.degrees(compass.heading - 270)).offset(y: -92).rotationEffect(.degrees(270))
                         Image(systemName: "triangle.fill").font(.system(size: 14)).foregroundColor(.red).offset(y: -148)
+                        if let sun = sun {
+                            Image(systemName: "sunrise.fill").font(.system(size: 22)).foregroundColor(.orange).rotationEffect(.degrees(compass.heading - sun.riseAz)).offset(y: -118).rotationEffect(.degrees(sun.riseAz))
+                            Image(systemName: "sunset.fill").font(.system(size: 22)).foregroundColor(.orange).rotationEffect(.degrees(compass.heading - sun.setAz)).offset(y: -118).rotationEffect(.degrees(sun.setAz))
+                        }
                     }.rotationEffect(.degrees(-compass.heading)).animation(nil, value: compass.heading)
                     if targetHeading != nil && abs(headingDeviation) > 0.5 {
                         Path { p in
@@ -4319,8 +4352,18 @@ struct CompassView: View {
                 }
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).foregroundColor(.white).animation(nil, value: compass.heading).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: compass.heading).animation(nil, value: direction)
+                Text(compass.tiltAngle < 0.5 ? (lang.lang == .zh ? "已水平" : "Level") : (lang.lang == .zh ? "倾斜 \(String(format: "%.1f", compass.tiltAngle))°" : "Tilt \(String(format: "%.1f", compass.tiltAngle))°")).foregroundColor(compass.tiltAngle < 0.5 ? .green : .white)
                 if let t = targetHeading {
                     Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.white)
+                }
+                if let sun = sun {
+                MetricTapBounce(shrink: 0.98) {
+                HStack {
+                    VStack { Text(lang.lang == .zh ? "日出" : "Sunrise").foregroundColor(.white); Text(sun.rise).bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "日落" : "Sunset").foregroundColor(.white); Text(sun.set).bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "昼长" : "Daylight").foregroundColor(.white); Text(sun.length).bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
+                }.padding().liquidGlass(corner: 20)
+                }
                 }
                 MetricTapBounce(shrink: 0.98) {
                 HStack {
