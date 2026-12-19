@@ -4260,7 +4260,7 @@ struct CompassView: View {
     @State private var targetHeading: Double? = nil
     @State private var tubeLevel = false
     private var tubeVertical: Bool { abs(compass.tiltY) >= abs(compass.tiltX) && abs(compass.tiltY) >= abs(compass.tiltZ) }
-    private var tubeAngle: Double { if tubeVertical { return (compass.tiltY < 0 ? atan2(compass.tiltX, -compass.tiltY) : atan2(-compass.tiltX, compass.tiltY)) * 180 / Double.pi }; if abs(compass.tiltX) > 0.7 { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return compass.tiltY < 0 ? -compass.tiltAngle : compass.tiltAngle }
+    private var tubeAngle: Double { if tubeVertical { return (compass.tiltY < 0 ? atan2(compass.tiltX, -compass.tiltY) : atan2(-compass.tiltX, compass.tiltY)) * 180 / Double.pi }; if abs(compass.tiltX) > 0.7 { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return asin(max(-1, min(1, compass.tiltY))) * 180 / Double.pi }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
@@ -4314,7 +4314,7 @@ struct CompassView: View {
                         ZStack {
                             HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92)
                             Text("\(Int(tubeAngle.rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
-                        }.rotationEffect(.degrees(sqrt(compass.tiltX * compass.tiltX + compass.tiltY * compass.tiltY) > 0.3 ? -atan2(compass.tiltX, -compass.tiltY) * 180 / Double.pi : 0))
+                        }.rotationEffect(.degrees(abs(compass.tiltZ) < 0.7 ? -atan2(compass.tiltX, -compass.tiltY) * 180 / Double.pi : 0))
                     } else {
                         Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
                     }
