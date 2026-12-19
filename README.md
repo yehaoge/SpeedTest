@@ -22,7 +22,7 @@ A clean network speed test tool for iOS, supporting up to 10000 Mbps (10 Gbps). 
   <img src="preview%20image/IMG_0997.png" width="320" alt="SpeedTest 预览图">
 </p>
 <p align="center">
-  <img src="preview%20image/IMG_0999.jpeg" width="320" alt="SpeedTest 预览图">
+  <img src="preview%20image/IMG_1039.jpeg" width="320" alt="SpeedTest 预览图">
 </p>
 
 
