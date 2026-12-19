@@ -4232,19 +4232,19 @@ struct CompassView: View {
                         ForEach(0..<72) { i in
                             Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -107).rotationEffect(.degrees(Double(i) * 5))
                         }
-                        Text("N").font(.title3.bold()).foregroundColor(.blue).offset(y: -86)
-                        Text("S").foregroundColor(.gray).offset(y: 86)
-                        Text("E").foregroundColor(.gray).offset(x: 86)
-                        Text("W").foregroundColor(.gray).offset(x: -86)
-                        Text("NE").font(.caption).foregroundColor(.gray).offset(x: 61, y: -61)
-                        Text("SE").font(.caption).foregroundColor(.gray).offset(x: 61, y: 61)
-                        Text("SW").font(.caption).foregroundColor(.gray).offset(x: -61, y: 61)
-                        Text("NW").font(.caption).foregroundColor(.gray).offset(x: -61, y: -61)
-                    }.animation(nil, value: compass.heading)
+                        Text("N").font(.title3.bold()).foregroundColor(.blue).rotationEffect(.degrees(compass.heading)).offset(y: -86)
+                        Text("S").foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(y: 86)
+                        Text("E").foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 86)
+                        Text("W").foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -86)
+                        Text("NE").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: -61)
+                        Text("SE").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: 61)
+                        Text("SW").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: 61)
+                        Text("NW").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: -61)
+                    }.rotationEffect(.degrees(-compass.heading)).animation(nil, value: compass.heading)
                     VStack(spacing: 0) {
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
                         Color.clear.frame(height: 90)
-                    }.rotationEffect(.degrees(compass.heading))
+                    }
                     Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
                     if targetHeading != nil {
                         Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -112).rotationEffect(.degrees(headingDeviation))
