@@ -4259,7 +4259,7 @@ struct CompassView: View {
     @State private var copiedPlace = false
     @State private var targetHeading: Double? = nil
     @State private var tubeLevel = false
-    private var tubeAngle: Double { if abs(compass.tiltX) > 0.7 { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return compass.tiltY < 0 ? -compass.tiltAngle : compass.tiltAngle }
+    private var tubeAngle: Double { asin(max(-1, min(1, compass.tiltY))) * 180 / Double.pi }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
