@@ -4207,6 +4207,45 @@ struct SafariView: UIViewControllerRepresentable {
     func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
 }
 
+struct UpdatePageView: View {
+    let zh: Bool
+    let version: String
+    let notes: String
+    let link: String
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(spacing: 16) {
+            Text((zh ? "发现新版本 " : "New version ") + version)
+                .font(.title2.bold())
+                .padding(.top, 24)
+            Text((zh ? "当前版本 " : "Current version ") + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.6"))
+                .foregroundColor(.gray)
+            Divider()
+            ScrollView {
+                Text(notes)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Link(destination: URL(string: link)!) {
+                Text(zh ? "更新" : "Update")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(Color.blue))
+            }
+            Button { dismiss() } label: {
+                Text(zh ? "关闭" : "Close")
+                    .font(.headline)
+                    .foregroundColor(.primary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(Color(red: 0.92, green: 0.93, blue: 0.96)))
+            }
+        }
+        .padding(24)
+    }
+}
+
 struct CompassView: View {
     @ObservedObject var lang: LanguageManager
     @StateObject private var compass = CompassManager()
@@ -4363,7 +4402,6 @@ struct ContentView: View {
     @State private var updateVersion = ""
     @State private var updateNotes = ""
     @State private var showLatest = false
-    @State private var showUpdatePage = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
@@ -4407,22 +4445,13 @@ struct ContentView: View {
                 .tabItem { Label(lang.lang == .zh ? "设置" : "Settings", systemImage: "gearshape.fill") }
         }
         .onAppear { if autoCheckUpdate { checkUpdate() } }
-        .alert(isPresented: Binding(get: { showUpdate || showLatest }, set: { if !$0 { showUpdate = false; showLatest = false } })) {
-            if showLatest {
-                return Alert(title: Text(lang.lang == .zh ? "当前已是最新版本" : "You are up to date"),
-                             dismissButton: .default(Text(lang.lang == .zh ? "关闭" : "Close")))
-            }
-            return Alert(title: Text((lang.lang == .zh ? "发现新版本 " : "New version ") + updateVersion),
-                  message: Text(updateNotes),
-                  primaryButton: .cancel(Text(lang.lang == .zh ? "关闭" : "Close")),
-                  secondaryButton: .default(Text(lang.lang == .zh ? "更新" : "Update")) {
-                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                          showUpdatePage = true
-                      }
-                  })
+        .alert(isPresented: $showLatest) {
+            Alert(title: Text(lang.lang == .zh ? "当前已是最新版本" : "You are up to date"),
+                  dismissButton: .default(Text(lang.lang == .zh ? "关闭" : "Close")))
         }
-        .sheet(isPresented: $showUpdatePage) {
-            SafariView(url: URL(string: updateURL.isEmpty ? "https://github.com/yehaoge/speedtest-iOS/releases/latest" : updateURL)!)
+        .sheet(isPresented: $showUpdate) {
+            UpdatePageView(zh: lang.lang == .zh, version: updateVersion, notes: updateNotes,
+                           link: updateURL.isEmpty ? "https://github.com/yehaoge/speedtest-iOS/releases/latest" : updateURL)
         }
     }
 
