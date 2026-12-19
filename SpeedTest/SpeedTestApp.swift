@@ -4187,7 +4187,7 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     private let manager = CLLocationManager()
     override init() { super.init(); manager.delegate = self; manager.headingFilter = 0.5 }
     func start() { GeoNamesOffline.load(); manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading(); manager.startUpdatingLocation()
-        if motion.isDeviceMotionAvailable { motion.deviceMotionUpdateInterval = 1.0 / 30.0; motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in if let g = data?.gravity { self?.tiltX = g.x; self?.tiltY = g.y; self?.tiltZ = g.z; self?.tiltAngle = acos(min(1, max(-1, -g.z))) * 180 / Double.pi; if abs(g.z) < 0.5 { self?.tubeLandscape = abs(g.x) > abs(g.y) } } } }
+        if motion.isDeviceMotionAvailable { motion.deviceMotionUpdateInterval = 1.0 / 30.0; motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in if let g = data?.gravity { self?.tiltX = g.x; self?.tiltY = g.y; self?.tiltZ = g.z; self?.tiltAngle = acos(min(1, max(-1, -g.z))) * 180 / Double.pi; if abs(g.z) < 0.2 { self?.tubeLandscape = abs(g.x) > abs(g.y) } } } }
         if CMAltimeter.isRelativeAltitudeAvailable() { altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, _ in if let d = data { self?.pressure = d.pressure.doubleValue * 10 } } }
     }
     func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates(); motion.stopDeviceMotionUpdates() }
