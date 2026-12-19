@@ -4244,6 +4244,10 @@ struct CompassView: View {
                         Text("南").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(y: 60)
                         Text("东").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 60)
                         Text("西").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -60)
+                        Text("东北").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 42, y: -42)
+                        Text("东南").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 42, y: 42)
+                        Text("西南").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -42, y: 42)
+                        Text("西北").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -42, y: -42)
                     }.rotationEffect(.degrees(-compass.heading)).animation(nil, value: compass.heading)
                     if targetHeading != nil && abs(headingDeviation) > 0.5 {
                         Path { p in
