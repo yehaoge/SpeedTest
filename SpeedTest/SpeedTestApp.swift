@@ -18,6 +18,7 @@ import Compression
 import Foundation
 import Darwin
 import CoreFoundation
+import SafariServices
 
 // MARK: - App 入口
 
@@ -4200,6 +4201,12 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     }
 }
 
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
+    func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
+}
+
 struct CompassView: View {
     @ObservedObject var lang: LanguageManager
     @StateObject private var compass = CompassManager()
@@ -4356,6 +4363,7 @@ struct ContentView: View {
     @State private var updateVersion = ""
     @State private var updateNotes = ""
     @State private var showLatest = false
+    @State private var showUpdatePage = false
 
     private var unit: SpeedUnit { SpeedUnit(rawValue: unitRaw) ?? .mbps }
     private var node: SpeedNode { SpeedNode(rawValue: nodeRaw) ?? .chinaAuto }
@@ -4408,11 +4416,13 @@ struct ContentView: View {
                   message: Text(updateNotes),
                   primaryButton: .cancel(Text(lang.lang == .zh ? "关闭" : "Close")),
                   secondaryButton: .default(Text(lang.lang == .zh ? "更新" : "Update")) {
-                      let link = updateURL.isEmpty ? "https://github.com/yehaoge/speedtest-iOS/releases/latest" : updateURL
-                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                          if let url = URL(string: link) { UIApplication.shared.open(url) }
+                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                          showUpdatePage = true
                       }
                   })
+        }
+        .sheet(isPresented: $showUpdatePage) {
+            SafariView(url: URL(string: updateURL.isEmpty ? "https://github.com/yehaoge/speedtest-iOS/releases/latest" : updateURL)!)
         }
     }
 
