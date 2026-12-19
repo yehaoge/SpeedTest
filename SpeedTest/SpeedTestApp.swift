@@ -4259,7 +4259,7 @@ struct CompassView: View {
     @State private var copiedPlace = false
     @State private var targetHeading: Double? = nil
     @State private var tubeLevel = false
-    private var tubeAngle: Double { if abs(compass.tiltX) > abs(compass.tiltY) { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return atan2(compass.tiltY, -compass.tiltZ) * 180 / Double.pi }
+    private var tubeAngle: Double { if abs(compass.tiltX) > 0.7 { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return atan2(compass.tiltY, -compass.tiltZ) * 180 / Double.pi }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
@@ -4313,7 +4313,7 @@ struct CompassView: View {
                         ZStack {
                             HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92)
                             Text("\(Int(tubeAngle.rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
-                        }.rotationEffect(.degrees(atan2(compass.tiltX, -compass.tiltY) * 180 / Double.pi))
+                        }.rotationEffect(.degrees(sqrt(compass.tiltX * compass.tiltX + compass.tiltY * compass.tiltY) > 0.3 ? -atan2(compass.tiltX, -compass.tiltY) * 180 / Double.pi : 0))
                     } else {
                         Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
                     }
@@ -4365,7 +4365,7 @@ struct CompassView: View {
                 ZStack {
                     Text(direction).foregroundColor(.white).animation(nil, value: compass.heading).animation(nil, value: direction)
                     HStack { Spacer(); HStack(spacing: 0) {
-                        Button { tubeLevel = false } label: { Text(lang.lang == .zh ? "牛眼" : "Bullseye").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .white : .black).frame(width: 52, height: 28).background(tubeLevel ? Color.clear : Color.white).clipShape(Capsule()) }
+                        Button { tubeLevel = false } label: { Text(lang.lang == .zh ? "牛眼" : "Bull").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .white : .black).frame(width: 52, height: 28).background(tubeLevel ? Color.clear : Color.white).clipShape(Capsule()) }
                         Button { tubeLevel = true } label: { Text(lang.lang == .zh ? "管状" : "Tube").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .black : .white).frame(width: 52, height: 28).background(tubeLevel ? Color.white : Color.clear).clipShape(Capsule()) }
                     }.padding(2).background(Color.white.opacity(0.25)).clipShape(Capsule()).overlay(Capsule().stroke(Color.white.opacity(0.9), lineWidth: 1)) }
                 }
