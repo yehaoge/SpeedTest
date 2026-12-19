@@ -4357,7 +4357,10 @@ struct ContentView: View {
                   message: Text(updateNotes),
                   primaryButton: .cancel(Text(lang.lang == .zh ? "关闭" : "Close")),
                   secondaryButton: .default(Text(lang.lang == .zh ? "更新" : "Update")) {
-                      if let url = URL(string: updateURL) { UIApplication.shared.open(url) }
+                      let link = updateURL.isEmpty ? "https://github.com/yehaoge/speedtest-iOS/releases/latest" : updateURL
+                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                          if let url = URL(string: link) { UIApplication.shared.open(url) }
+                      }
                   })
         }
     }
