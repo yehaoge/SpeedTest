@@ -4240,14 +4240,26 @@ struct CompassView: View {
                         Text("SE").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: 61)
                         Text("SW").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: 61)
                         Text("NW").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: -61)
+                        Text("北").font(.system(size: 17, weight: .bold)).foregroundColor(.blue).rotationEffect(.degrees(compass.heading)).offset(y: -60)
+                        Text("南").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(y: 60)
+                        Text("东").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 60)
+                        Text("西").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -60)
                     }.rotationEffect(.degrees(-compass.heading)).animation(nil, value: compass.heading)
+                    if targetHeading != nil && abs(headingDeviation) > 0.5 {
+                        Path { p in
+                            p.move(to: CGPoint(x: 120, y: 120))
+                            p.addArc(center: CGPoint(x: 120, y: 120), radius: 100, startAngle: .degrees(-90), endAngle: .degrees(-90 + headingDeviation), clockwise: headingDeviation > 0)
+                            p.closeSubpath()
+                        }.fill(Color.red.opacity(0.85)).frame(width: 240, height: 240)
+                    }
                     VStack(spacing: 0) {
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
                         Color.clear.frame(height: 90)
                     }
                     Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
-                    if targetHeading != nil {
+                    if let t = targetHeading {
                         Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -112).rotationEffect(.degrees(headingDeviation))
+                        Text("\(Int(t))°").font(.system(size: 17, weight: .bold)).foregroundColor(.red).rotationEffect(.degrees(-headingDeviation)).offset(y: -136).rotationEffect(.degrees(headingDeviation))
                     }
                 }
                 .contentShape(Circle())
@@ -4257,7 +4269,7 @@ struct CompassView: View {
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: direction)
                 if let t = targetHeading {
-                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.subheadline.bold()).foregroundColor(.red)
+                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.red)
                 }
                 MetricTapBounce(shrink: 0.98) {
                 HStack {
