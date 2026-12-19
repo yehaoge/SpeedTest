@@ -4242,9 +4242,9 @@ struct CompassView: View {
                         Text("NW").font(.caption).foregroundColor(.gray).offset(x: -61, y: -61)
                     }.animation(nil, value: compass.heading)
                     VStack(spacing: 0) {
+                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
                         Color.clear.frame(height: 90)
-                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 90)
-                    }.rotationEffect(.degrees(-compass.heading))
+                    }.rotationEffect(.degrees(compass.heading))
                     Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
                     if targetHeading != nil {
                         Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -112).rotationEffect(.degrees(headingDeviation))
@@ -4906,7 +4906,7 @@ struct ContentView: View {
         let ups = engine.history.map { $0.upload }
         let ratio = (downs.min() ?? 0) / max(downs.max() ?? 1, 0.001)
         let (stableKey, stableColor): (K, Color) =
-            ratio >= 0.8 ? (.stableGood, .green) :
+            ratio >= 0.8 ? (.stableGood, Color(red: 0.0, green: 0.52, blue: 0.14)) :
             ratio >= 0.5 ? (.stableOk, .orange) : (.stableBad, .red)
         return VStack(spacing: 8) {
             statRow(t(.download), .blue, downs)
