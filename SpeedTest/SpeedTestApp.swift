@@ -4242,7 +4242,7 @@ struct CompassView: View {
                         Text("NW").font(.caption).foregroundColor(.gray).offset(x: -61, y: -61)
                     }.animation(nil, value: compass.heading)
                     VStack(spacing: 0) {
-                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.red).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
+                        Color.clear.frame(height: 90)
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 90)
                     }.rotationEffect(.degrees(-compass.heading))
                     Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
@@ -4771,7 +4771,8 @@ struct ContentView: View {
                 .frame(minWidth: 220)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
-                .liquidGlass(corner: 18)
+                .background(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.50), Color.white.opacity(0.28), Color(red: 0.55, green: 0.75, blue: 1.0).opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .overlay(Capsule().stroke(Color.white.opacity(0.85), lineWidth: 1.5))
             }
             .disabled(engine.isRunning)
         }
