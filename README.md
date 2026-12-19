@@ -7,11 +7,19 @@
 <h1 align="center">SpeedTest</h1>
 
 ## 软件介绍/Description
-一款简洁的 iOS 网络测速工具，最高支持 10000 Mbps（10 Gbps）高速网络测试，支持下载、上传、延迟、抖动与丢包检测，带指南针，可显示海拔、气压、经纬度和位置，支持 IP 和手机号码归属地查询及离线查询，界面干净清爽，无多余干扰，支持在 iOS 15 及以上版本安装。
+一款简洁的 iOS 网络测速工具，最高支持 10000 Mbps（10 Gbps）高速网络测试，支持下载、上传、延迟、抖动与丢包检测，带苹果风格指南针，可显示航向、水平仪、日出日落、海拔、气压、经纬度和位置，支持 IP 和手机号码归属地查询及离线查询，界面干净清爽，无多余干扰，支持在 iOS 15 及以上版本安装。
 
-A clean network speed test tool for iOS, supporting up to 10000 Mbps (10 Gbps). Measure download, upload, latency, jitter and packet loss, with a compass showing altitude, pressure, coordinates and place, plus online/offline IP and phone number lookup. Neat, clutter-free interface. Supports installation on iOS 15 and above.
+A clean network speed test tool for iOS, supporting up to 10000 Mbps (10 Gbps). Measure download, upload, latency, jitter and packet loss, with an Apple-style compass showing heading, level, sunrise and sunset, altitude, pressure, coordinates and place, plus online/offline IP and phone number lookup. Neat, clutter-free interface. Supports installation on iOS 15 and above.
 ## 软件界面/App interface
-
+<p align="center">
+  <img src="IMG_0766.jpeg" width="320" alt="SpeedTest 预览图">
+</p>
+<p align="center">
+  <img src="IMG_0767.jpeg" width="320" alt="SpeedTest 预览图">
+</p>
+<p align="center">
+  <img src="IMG_0768.jpeg" width="320" alt="SpeedTest 预览图">
+</p>
 <p align="center">
   <img src="preview%20image/IMG_0995.png" width="320" alt="SpeedTest 预览图">
 </p>
@@ -22,7 +30,7 @@ A clean network speed test tool for iOS, supporting up to 10000 Mbps (10 Gbps). 
   <img src="preview%20image/IMG_0997.png" width="320" alt="SpeedTest 预览图">
 </p>
 <p align="center">
-  <img src="preview%20image/IMG_1039.jpeg" width="320" alt="SpeedTest 预览图">
+  <img src="preview%20image/IMG_0999.jpeg" width="320" alt="SpeedTest 预览图">
 </p>
 
 
@@ -66,7 +74,7 @@ A clean network speed test tool for iOS, supporting up to 10000 Mbps (10 Gbps). 
   - 英国：伦敦、爱丁堡、曼彻斯特、利物浦
   - 巴基斯坦：巴基斯坦
 - 网络信息：连接类型、蜂窝制式、本地 IP、子网掩码、公网 IPv4 / IPv6、出口节点、IP 归属地、运营商
-- 指南针：方向角度、海拔、气压、定位精度、GPS 经纬度、位置（在线优先，离线可用）
+- 指南针：苹果风格刻度盘、十六方位、锁定目标方向、水平仪气泡、日出日落方向和时间、海拔、气压、定位精度、GPS 经纬度、位置（在线优先，离线可用），点按复制经纬度和位置
 - IP 地址和手机号码归属地查询，支持国际号码识别，国内 IP 和手机号码都可以离线查询
 - 历史记录、趋势图、最高 / 最低 / 平均对比
 - 下载、上传结束时短暂停留显示最终结果
@@ -113,7 +121,7 @@ A clean network speed test tool for iOS, supporting up to 10000 Mbps (10 Gbps). 
   - UK: London, Edinburgh, Manchester, Liverpool
   - Pakistan: Pakistan
   - Network info: connection type, cellular radio, local IP, subnet mask, public IPv4 / IPv6, exit node, IP location, ISP
-  - Compass: heading, altitude, pressure, location accuracy, GPS coordinates, place (online first, offline available)
+  - Compass: Apple-style dial, sixteen-point direction, target-direction lock, level bubble, sunrise/sunset direction and times, altitude, pressure, location accuracy, GPS coordinates, place (online first, offline available), tap to copy coordinates and place
   - IP and phone number lookup, international numbers recognized, offline China IP and phone lookup
   - History, trend chart, max / min / average comparison
   - Download/upload briefly hold the final result at the end
