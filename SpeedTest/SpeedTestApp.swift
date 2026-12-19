@@ -4261,7 +4261,7 @@ struct CompassView: View {
     @State private var targetHeading: Double? = nil
     @State private var tubeLevel = false
     private var tubeVertical: Bool { abs(compass.tiltY) >= abs(compass.tiltX) && abs(compass.tiltZ) < 0.08 }
-    private var tubeAngle: Double { if abs(compass.tiltZ) < 0.08 { if abs(compass.tiltY) >= abs(compass.tiltX) { return (compass.tiltY < 0 ? atan2(compass.tiltX, -compass.tiltY) : atan2(-compass.tiltX, compass.tiltY)) * 180 / Double.pi }; var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return atan2(compass.tubeLandscape ? compass.tiltX : compass.tiltY, -compass.tiltZ) * 180 / Double.pi }
+    private var tubeAngle: Double { if abs(compass.tiltZ) < 0.08 { if abs(compass.tiltY) >= abs(compass.tiltX) { return (compass.tiltY < 0 ? atan2(compass.tiltX, -compass.tiltY) : atan2(-compass.tiltX, compass.tiltY)) * 180 / Double.pi }; var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; let axis = compass.tubeLandscape ? compass.tiltX : compass.tiltY; return compass.tiltZ > 0 ? atan2(axis, -compass.tiltZ) * 180 / Double.pi : asin(max(-1, min(1, axis))) * 180 / Double.pi }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
