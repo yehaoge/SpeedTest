@@ -4180,12 +4180,13 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
     @Published var tiltX: Double = 0
     @Published var tiltY: Double = 0
     @Published var tiltAngle: Double = 0
+    @Published var tiltZ: Double = 0
     private let altimeter = CMAltimeter()
     private let motion = CMMotionManager()
     private let manager = CLLocationManager()
     override init() { super.init(); manager.delegate = self; manager.headingFilter = 0.5 }
     func start() { GeoNamesOffline.load(); manager.requestWhenInUseAuthorization(); manager.startUpdatingHeading(); manager.startUpdatingLocation()
-        if motion.isDeviceMotionAvailable { motion.deviceMotionUpdateInterval = 1.0 / 30.0; motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in if let g = data?.gravity { self?.tiltX = g.x; self?.tiltY = g.y; self?.tiltAngle = acos(min(1, max(-1, -g.z))) * 180 / Double.pi } } }
+        if motion.isDeviceMotionAvailable { motion.deviceMotionUpdateInterval = 1.0 / 30.0; motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in if let g = data?.gravity { self?.tiltX = g.x; self?.tiltY = g.y; self?.tiltZ = g.z; self?.tiltAngle = acos(min(1, max(-1, -g.z))) * 180 / Double.pi } } }
         if CMAltimeter.isRelativeAltitudeAvailable() { altimeter.startRelativeAltitudeUpdates(to: .main) { [weak self] data, _ in if let d = data { self?.pressure = d.pressure.doubleValue * 10 } } }
     }
     func stop() { manager.stopUpdatingHeading(); manager.stopUpdatingLocation(); altimeter.stopRelativeAltitudeUpdates(); motion.stopDeviceMotionUpdates() }
@@ -4258,7 +4259,7 @@ struct CompassView: View {
     @State private var copiedPlace = false
     @State private var targetHeading: Double? = nil
     @State private var tubeLevel = false
-    private var tubeAngle: Double { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }
+    private var tubeAngle: Double { if abs(compass.tiltX) > abs(compass.tiltY) { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return atan2(compass.tiltY, -compass.tiltZ) * 180 / Double.pi }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
@@ -4311,7 +4312,7 @@ struct CompassView: View {
                         Circle().fill(abs(tubeAngle) < 0.5 ? Color.green : Color.black.opacity(0.55)).frame(width: 110, height: 110).overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                         ZStack {
                             HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92)
-                            Text("\(Int(abs(tubeAngle).rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
+                            Text("\(Int(tubeAngle.rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
                         }.rotationEffect(.degrees(abs(compass.tiltX) > abs(compass.tiltY) ? (compass.tiltX > 0 ? -90 : 90) : 0))
                     } else {
                         Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
