@@ -4313,7 +4313,7 @@ struct CompassView: View {
                         ZStack {
                             HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92)
                             Text("\(Int(tubeAngle.rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
-                        }.rotationEffect(.degrees(abs(compass.tiltX) > abs(compass.tiltY) ? (compass.tiltX > 0 ? -90 : 90) : 0))
+                        }.rotationEffect(.degrees(atan2(compass.tiltX, -compass.tiltY) * 180 / Double.pi))
                     } else {
                         Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
                     }
