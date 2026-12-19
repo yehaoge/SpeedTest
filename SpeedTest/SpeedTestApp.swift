@@ -4227,19 +4227,19 @@ struct CompassView: View {
             VStack(spacing: 18) {
                 HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()); Spacer() }
                 ZStack {
-                    Circle().fill(LinearGradient(colors: [Color.white.opacity(0.85), Color(red: 0.65, green: 0.82, blue: 1.0).opacity(0.75), Color.white.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 240, height: 240).overlay(Circle().stroke(LinearGradient(colors: [Color.white.opacity(0.95), Color.white.opacity(0.3), Color.white.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)).shadow(color: Color.black.opacity(0.18), radius: 14, x: 0, y: 8)
+                    Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.93, green: 0.95, blue: 0.98)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 240, height: 240).overlay(Circle().stroke(Color(red: 0.69, green: 0.78, blue: 0.91), lineWidth: 1.5)).shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 6)
                     ZStack {
                         ForEach(0..<72) { i in
-                            Rectangle().fill(Color.gray.opacity(0.5)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -107).rotationEffect(.degrees(Double(i) * 5))
+                            Rectangle().fill(Color(red: 0.68, green: 0.74, blue: 0.82)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -107).rotationEffect(.degrees(Double(i) * 5))
                         }
                         Text("N").font(.title3.bold()).foregroundColor(.blue).rotationEffect(.degrees(compass.heading)).offset(y: -86)
-                        Text("S").foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(y: 86)
-                        Text("E").foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 86)
-                        Text("W").foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -86)
-                        Text("NE").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: -61)
-                        Text("SE").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: 61)
-                        Text("SW").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: 61)
-                        Text("NW").font(.caption).foregroundColor(.gray).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: -61)
+                        Text("S").foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(y: 86)
+                        Text("E").foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: 86)
+                        Text("W").foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: -86)
+                        Text("NE").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: -61)
+                        Text("SE").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: 61)
+                        Text("SW").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: 61)
+                        Text("NW").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: -61)
                         Text("北").font(.system(size: 17, weight: .bold)).foregroundColor(.blue).rotationEffect(.degrees(compass.heading)).offset(y: -60)
                         Text("南").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(y: 60)
                         Text("东").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 60)
@@ -4256,7 +4256,7 @@ struct CompassView: View {
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
                         Color.clear.frame(height: 90)
                     }
-                    Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
+                    Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.94, green: 0.96, blue: 0.99)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).overlay(Circle().stroke(Color(red: 0.82, green: 0.88, blue: 0.96), lineWidth: 1)).shadow(color: Color.black.opacity(0.16), radius: 6, x: 0, y: 3)
                     if let t = targetHeading {
                         Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -112).rotationEffect(.degrees(headingDeviation))
                         Text("\(Int(t))°").font(.system(size: 17, weight: .bold)).foregroundColor(.red).rotationEffect(.degrees(-headingDeviation)).offset(y: -136).rotationEffect(.degrees(headingDeviation))
