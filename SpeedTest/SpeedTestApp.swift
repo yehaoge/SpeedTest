@@ -3565,12 +3565,12 @@ struct TrendChart: View {
                         .stroke(Color.gray.opacity(0.2), lineWidth: 1.6)
                     }
                     line(download, size: geo.size, maxV: maxV, color: .blue)
-                    line(upload, size: geo.size, maxV: maxV, color: .green)
+                    line(upload, size: geo.size, maxV: maxV, color: Color(red: 0.0, green: 0.52, blue: 0.14))
                 }
             }
             HStack(spacing: 16) {
                 legend(downloadLabel, .blue)
-                legend(uploadLabel, .green)
+                legend(uploadLabel, Color(red: 0.0, green: 0.52, blue: 0.14))
             }
             .font(.caption)
             .foregroundColor(Color.secondary)
@@ -3647,6 +3647,8 @@ struct IPQueryView: View {
 
     var body: some View {
         NavigationView {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0), Color(red: 0.0, green: 0.28, blue: 0.85), Color(red: 0.45, green: 0.70, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -3723,6 +3725,7 @@ struct IPQueryView: View {
         .navigationTitle(t(.ipQueryTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button(t(.done)) { dismiss() } } }
+        }
         }
         .modifier(FrostedSheetBackground())
     }
@@ -4372,7 +4375,7 @@ struct ContentView: View {
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let tag = obj["tag_name"] as? String else { return }
             let latest = tag.replacingOccurrences(of: "v", with: "")
-            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.2"
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.5"
             let a = latest.split(separator: ".").map { Int($0) ?? 0 }
             let b = current.split(separator: ".").map { Int($0) ?? 0 }
             var newer = false
@@ -4590,7 +4593,7 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             Image(uiImage: UIImage(named: "AppIcon60x60") ?? UIImage()).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 14))
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.2").foregroundColor(.gray) }
+                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.5").foregroundColor(.gray) }
                                 Text(lang.lang == .zh ? "一款简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测，带指南针、IP 和手机号码归属地查询，支持离线 IP 和手机号码归属地查询。" : "A clean iOS network speed test tool supporting up to 10000 Mbps (10 Gbps), with download, upload, latency, jitter and packet loss tests, a compass, and online/offline IP and phone number lookup.").foregroundColor(.gray).font(.subheadline)
                             }
                         }
@@ -4736,7 +4739,7 @@ struct ContentView: View {
                 .frame(minWidth: 220)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
-                .liquidGlass(corner: 999)
+                .liquidGlass(corner: 24)
             }
             .disabled(engine.isRunning)
         }
@@ -4835,7 +4838,7 @@ struct ContentView: View {
                             Label("\(formatSpeed(unit.convert(r.download))) \(unit.label)", systemImage: "arrow.down")
                                 .foregroundColor(.blue)
                             Label("\(formatSpeed(unit.convert(r.upload))) \(unit.label)", systemImage: "arrow.up")
-                                .foregroundColor(.green)
+                                .foregroundColor(Color(red: 0.0, green: 0.52, blue: 0.14))
                             Label(String(format: "%.0f ms", r.ping), systemImage: "bolt")
                                 .foregroundColor(.orange)
                             Label(String(format: "%.1f ms", r.jitter), systemImage: "waveform.path")
@@ -4874,7 +4877,7 @@ struct ContentView: View {
             ratio >= 0.5 ? (.stableOk, .orange) : (.stableBad, .red)
         return VStack(spacing: 8) {
             statRow(t(.download), .blue, downs)
-            statRow(t(.upload), .green, ups)
+            statRow(t(.upload), Color(red: 0.0, green: 0.52, blue: 0.14), ups)
             HStack {
                 Text(t(.stability)).foregroundColor(Color.secondary)
                 Spacer()
