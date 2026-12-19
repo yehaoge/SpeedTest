@@ -4223,7 +4223,7 @@ struct UpdatePageView: View {
             Text((zh ? "发现新版本 " : "New version ") + version)
                 .font(.title2.bold())
                 .padding(.top, 24)
-            Text((zh ? "当前版本 " : "Current version ") + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0"))
+            Text((zh ? "当前版本 " : "Current version ") + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.3"))
                 .foregroundColor(.gray)
             Divider()
             ScrollView {
@@ -4257,6 +4257,8 @@ struct CompassView: View {
     @State private var copiedCoords = false
     @State private var copiedPlace = false
     @State private var targetHeading: Double? = nil
+    @State private var tubeLevel = false
+    private var tubeAngle: Double { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
@@ -4305,7 +4307,13 @@ struct CompassView: View {
                     Circle().stroke(Color.white.opacity(0.7), lineWidth: 1).frame(width: 56, height: 56)
                     Rectangle().fill(Color.white.opacity(0.8)).frame(width: 1, height: 150)
                     Rectangle().fill(Color.white.opacity(0.8)).frame(width: 150, height: 1)
-                    Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
+                    if tubeLevel {
+                        Circle().fill(abs(tubeAngle) < 0.5 ? Color.green : Color.black.opacity(0.55)).frame(width: 110, height: 110).overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        HStack { Rectangle().fill(Color.white).frame(width: 26, height: 2); Spacer(); Rectangle().fill(Color.white).frame(width: 26, height: 2) }.frame(width: 92).rotationEffect(.degrees(tubeAngle))
+                        Text("\(Int(abs(tubeAngle).rounded()))°").font(.system(size: 34, weight: .light)).foregroundColor(.white)
+                    } else {
+                        Circle().fill(compass.tiltAngle < 0.5 ? Color.green : Color(red: 0.0, green: 0.9, blue: 0.6)).frame(width: 34, height: 34).overlay(Circle().stroke(Color.white, lineWidth: 1.5)).offset(x: CGFloat(max(-38, min(38, -compass.tiltX * 160))), y: CGFloat(max(-38, min(38, compass.tiltY * 160))))
+                    }
                     ZStack {
                         ForEach(0..<180) { i in
                             Rectangle().fill(Color.white).frame(width: i % 15 == 0 ? 3 : 1, height: i % 15 == 0 ? 20 : 13).offset(y: -132).rotationEffect(.degrees(Double(i) * 2))
@@ -4351,7 +4359,13 @@ struct CompassView: View {
                     if targetHeading == nil { targetHeading = compass.heading } else { targetHeading = nil }
                 }
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).foregroundColor(.white).animation(nil, value: compass.heading).animation(nil, value: compass.heading)
-                Text(direction).foregroundColor(.white).animation(nil, value: compass.heading).animation(nil, value: direction)
+                ZStack {
+                    Text(direction).foregroundColor(.white).animation(nil, value: compass.heading).animation(nil, value: direction)
+                    HStack { Spacer(); HStack(spacing: 0) {
+                        Button { tubeLevel = false } label: { Text(lang.lang == .zh ? "牛眼" : "Bullseye").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .white : .black).frame(width: 52, height: 28).background(tubeLevel ? Color.clear : Color.white).clipShape(Capsule()) }
+                        Button { tubeLevel = true } label: { Text(lang.lang == .zh ? "管状" : "Tube").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .black : .white).frame(width: 52, height: 28).background(tubeLevel ? Color.white : Color.clear).clipShape(Capsule()) }
+                    }.padding(2).background(Color.white.opacity(0.25)).clipShape(Capsule()).overlay(Capsule().stroke(Color.white.opacity(0.9), lineWidth: 1)) }
+                }
                 Text(compass.tiltAngle < 0.5 ? (lang.lang == .zh ? "已水平" : "Level") : (lang.lang == .zh ? "倾斜 \(String(format: "%.1f", compass.tiltAngle))°" : "Tilt \(String(format: "%.1f", compass.tiltAngle))°")).foregroundColor(compass.tiltAngle < 0.5 ? .green : .white)
                 if let t = targetHeading {
                     Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.white)
@@ -4402,6 +4416,16 @@ struct CompassView: View {
         }
         .onAppear { compass.start() }
         .onDisappear { compass.stop() }
+    }
+}
+
+struct RefreshCircleBackground: View {
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Color.clear
+        } else {
+            Circle().fill(Color.white.opacity(0.55)).overlay(Circle().stroke(Color.white.opacity(0.95), lineWidth: 1.2)).shadow(color: Color.black.opacity(0.15), radius: 6, x: 0, y: 3)
+        }
     }
 }
 
@@ -4506,7 +4530,7 @@ struct ContentView: View {
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let tag = obj["tag_name"] as? String else { return }
             let latest = tag.replacingOccurrences(of: "v", with: "")
-            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0"
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.3"
             let a = latest.split(separator: ".").map { Int($0) ?? 0 }
             let b = current.split(separator: ".").map { Int($0) ?? 0 }
             var newer = false
@@ -4563,6 +4587,10 @@ struct ContentView: View {
                             info.refresh()
                         } label: {
                             Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 19, weight: .bold))
+                                .foregroundColor(.black)
+                                .frame(width: 42, height: 42)
+                                .background(RefreshCircleBackground())
                                 .rotationEffect(.degrees(info.isRefreshing ? 360 : 0))
                                 .animation(info.isRefreshing
                                            ? .linear(duration: 0.8).repeatForever(autoreverses: false)
@@ -4724,7 +4752,7 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             Image(uiImage: UIImage(named: "AppIcon60x60") ?? UIImage()).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 14))
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0").foregroundColor(.gray) }
+                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.3").foregroundColor(.gray) }
                                 Text(lang.lang == .zh ? "一款简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测，带指南针、IP 和手机号码归属地查询，支持离线 IP 和手机号码归属地查询。" : "A clean iOS network speed test tool supporting up to 10000 Mbps (10 Gbps), with download, upload, latency, jitter and packet loss tests, a compass, and online/offline IP and phone number lookup.").foregroundColor(.gray).font(.subheadline)
                             }
                         }

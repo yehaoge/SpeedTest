@@ -103,7 +103,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yehaoge.speedtest
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: 1.5.0
+        MARKETING_VERSION: 1.5.3
         CURRENT_PROJECT_VERSION: "16"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
