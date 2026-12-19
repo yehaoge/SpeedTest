@@ -4218,7 +4218,7 @@ struct UpdatePageView: View {
             Text((zh ? "发现新版本 " : "New version ") + version)
                 .font(.title2.bold())
                 .padding(.top, 24)
-            Text((zh ? "当前版本 " : "Current version ") + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.5"))
+            Text((zh ? "当前版本 " : "Current version ") + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0"))
                 .foregroundColor(.gray)
             Divider()
             ScrollView {
@@ -4261,79 +4261,80 @@ struct CompassView: View {
     }
     var placeText: String = "—"
     private var direction: String {
-        let dirsZh = ["北","东北","东","东南","南","西南","西","西北"]
-        let dirsEn = ["N","NE","E","SE","S","SW","W","NW"]
-        let idx = Int((compass.heading + 22.5) / 45) % 8
+        let dirsZh = ["北","北偏东","东北","东偏北","东","东偏南","东南","南偏东","南","南偏西","西南","西偏南","西","西偏北","西北","北偏西"]
+        let dirsEn = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]
+        let idx = Int((compass.heading + 11.25) / 22.5) % 16
         return lang.lang == .zh ? dirsZh[idx] : dirsEn[idx]
     }
     var body: some View {
         ZStack {
             LinearGradient(colors: [Color(red: 0.35, green: 0.60, blue: 1.0), Color(red: 0.0, green: 0.28, blue: 0.85)], startPoint:.top, endPoint:.bottom).ignoresSafeArea()
             ScrollView {
-            VStack(spacing: 18) {
-                HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()); Spacer() }
+            VStack(spacing: 10) {
+                HStack { Text(lang.lang == .zh ? "指南针" : "Compass").font(.largeTitle.bold()).foregroundColor(.white); Spacer() }
                 ZStack {
-                    Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.93, green: 0.95, blue: 0.98)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 240, height: 240).overlay(Circle().stroke(Color(red: 0.69, green: 0.78, blue: 0.91), lineWidth: 1.5)).shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 6)
+                    Circle().fill(Color.white.opacity(0.18)).frame(width: 92, height: 92)
+                    Rectangle().fill(Color.white.opacity(0.8)).frame(width: 1, height: 150)
+                    Rectangle().fill(Color.white.opacity(0.8)).frame(width: 150, height: 1)
+                    Rectangle().fill(Color.white.opacity(0.8)).frame(width: 24, height: 1).offset(y: 14)
                     ZStack {
-                        ForEach(0..<72) { i in
-                            Rectangle().fill(Color(red: 0.68, green: 0.74, blue: 0.82)).frame(width: 1, height: i % 18 == 0 ? 14 : 8).offset(y: -107).rotationEffect(.degrees(Double(i) * 5))
+                        ForEach(0..<180) { i in
+                            Rectangle().fill(Color.white).frame(width: i % 15 == 0 ? 3 : 1, height: i % 15 == 0 ? 20 : 13).offset(y: -132).rotationEffect(.degrees(Double(i) * 2))
                         }
-                        Text("N").font(.title3.bold()).foregroundColor(.blue).rotationEffect(.degrees(compass.heading)).offset(y: -86)
-                        Text("S").foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(y: 86)
-                        Text("E").foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: 86)
-                        Text("W").foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: -86)
-                        Text("NE").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: -61)
-                        Text("SE").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: 61, y: 61)
-                        Text("SW").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: 61)
-                        Text("NW").font(.caption).foregroundColor(Color(red: 0.55, green: 0.60, blue: 0.67)).rotationEffect(.degrees(compass.heading)).offset(x: -61, y: -61)
-                        Text("北").font(.system(size: 17, weight: .bold)).foregroundColor(.blue).rotationEffect(.degrees(compass.heading)).offset(y: -60)
-                        Text("南").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(y: 60)
-                        Text("东").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 60)
-                        Text("西").font(.system(size: 17, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -60)
-                        Text("东北").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 42, y: -42)
-                        Text("东南").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: 42, y: 42)
-                        Text("西南").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -42, y: 42)
-                        Text("西北").font(.system(size: 14, weight: .bold)).foregroundColor(Color(red: 0.25, green: 0.30, blue: 0.40)).rotationEffect(.degrees(compass.heading)).offset(x: -42, y: -42)
+                        Text("0").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(0))
+                        Text("30").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(30))
+                        Text("60").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(60))
+                        Text("90").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(90))
+                        Text("120").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(120))
+                        Text("150").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(150))
+                        Text("180").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(180))
+                        Text("210").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(210))
+                        Text("240").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(240))
+                        Text("270").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(270))
+                        Text("300").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(300))
+                        Text("330").font(.system(size: 17)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -164).rotationEffect(.degrees(330))
+                        Text("北").font(.system(size: 30, weight: .medium)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -92).rotationEffect(.degrees(0))
+                        Text("东").font(.system(size: 30, weight: .medium)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -92).rotationEffect(.degrees(90))
+                        Text("南").font(.system(size: 30, weight: .medium)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -92).rotationEffect(.degrees(180))
+                        Text("西").font(.system(size: 30, weight: .medium)).foregroundColor(.white).rotationEffect(.degrees(compass.heading)).offset(y: -92).rotationEffect(.degrees(270))
+                        Image(systemName: "triangle.fill").font(.system(size: 14)).foregroundColor(.red).offset(y: -148)
                     }.rotationEffect(.degrees(-compass.heading)).animation(nil, value: compass.heading)
                     if targetHeading != nil && abs(headingDeviation) > 0.5 {
                         Path { p in
-                            p.move(to: CGPoint(x: 120, y: 120))
-                            p.addArc(center: CGPoint(x: 120, y: 120), radius: 100, startAngle: .degrees(-90), endAngle: .degrees(-90 + headingDeviation), clockwise: headingDeviation < 0)
+                            p.move(to: CGPoint(x: 140, y: 140))
+                            p.addArc(center: CGPoint(x: 140, y: 140), radius: 117, startAngle: .degrees(-90), endAngle: .degrees(-90 + headingDeviation), clockwise: headingDeviation < 0)
                             p.closeSubpath()
-                        }.fill(Color.red.opacity(0.85)).frame(width: 240, height: 240)
+                        }.fill(Color.red.opacity(0.85)).frame(width: 280, height: 280)
                     }
-                    VStack(spacing: 0) {
-                        Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).frame(height: 90)
-                        Color.clear.frame(height: 90)
-                    }
-                    Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.94, green: 0.96, blue: 0.99)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).overlay(Circle().stroke(Color(red: 0.82, green: 0.88, blue: 0.96), lineWidth: 1)).shadow(color: Color.black.opacity(0.16), radius: 6, x: 0, y: 3)
+                    Rectangle().fill(Color.white).frame(width: 4, height: 42).offset(y: -166)
                     if let t = targetHeading {
-                        Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -112).rotationEffect(.degrees(headingDeviation))
-                        Text("\(Int(t))°").font(.system(size: 17, weight: .bold)).foregroundColor(.red).rotationEffect(.degrees(-headingDeviation)).offset(y: -136).rotationEffect(.degrees(headingDeviation))
+                        Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -131).rotationEffect(.degrees(headingDeviation))
+                        Text("\(Int(t))°").font(.system(size: 17, weight: .bold)).foregroundColor(.red).rotationEffect(.degrees(-headingDeviation)).offset(y: -190).rotationEffect(.degrees(headingDeviation))
                     }
                 }
+                .frame(width: 340, height: 340)
                 .contentShape(Circle())
                 .onTapGesture {
                     if targetHeading == nil { targetHeading = compass.heading } else { targetHeading = nil }
                 }
-                Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
+                Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).foregroundColor(.white).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: direction)
                 if let t = targetHeading {
-                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.black)
+                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.white)
                 }
                 MetricTapBounce(shrink: 0.98) {
                 HStack {
-                    VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.white); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
-                    VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.white); Text("\(Int(compass.pressure)) hPa").bold() }.frame(maxWidth: .infinity)
-                    VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.white); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.white); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "气压" : "Pressure").foregroundColor(.white); Text("\(Int(compass.pressure)) hPa").bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
+                    VStack { Text(lang.lang == .zh ? "定位精度" : "Accuracy").foregroundColor(.white); Text("\(Int(max(compass.accuracy,0))) \(lang.lang == .zh ? "米" : "m")").bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
                 }.padding().liquidGlass(corner: 20)
                 }
                 MetricTapBounce(shrink: 0.98) {
                 VStack(spacing: 4) {
                     Text(copiedCoords ? (lang.lang == .zh ? "已复制" : "Copied") : (lang.lang == .zh ? "当前坐标（点按复制）" : "Coordinates (tap to copy)")).foregroundColor(.white)
                     HStack {
-                        VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
-                        VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
+                        VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.latitude))).bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
+                        VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.longitude))).bold().foregroundColor(.white) }.frame(maxWidth: .infinity)
                     }
                 }.padding().liquidGlass(corner: 20)
                 .contentShape(Rectangle())
@@ -4344,7 +4345,7 @@ struct CompassView: View {
                 }
                 }
                 MetricTapBounce(shrink: 0.98) {
-                HStack { VStack(alignment: .leading) { Text(copiedPlace ? (lang.lang == .zh ? "已复制" : "Copied") : (lang.lang == .zh ? "位置（点按复制）" : "Place (tap to copy)")).foregroundColor(.white); Text(placeText != "—" ? placeText : compass.place).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
+                HStack { VStack(alignment: .leading) { Text(copiedPlace ? (lang.lang == .zh ? "已复制" : "Copied") : (lang.lang == .zh ? "位置（点按复制）" : "Place (tap to copy)")).foregroundColor(.white); Text(placeText != "—" ? placeText : compass.place).bold().foregroundColor(.white) }; Spacer() }.padding().liquidGlass(corner: 20)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     UIPasteboard.general.string = placeText != "—" ? placeText : compass.place
@@ -4462,7 +4463,7 @@ struct ContentView: View {
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let tag = obj["tag_name"] as? String else { return }
             let latest = tag.replacingOccurrences(of: "v", with: "")
-            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.5"
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0"
             let a = latest.split(separator: ".").map { Int($0) ?? 0 }
             let b = current.split(separator: ".").map { Int($0) ?? 0 }
             var newer = false
@@ -4680,7 +4681,7 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             Image(uiImage: UIImage(named: "AppIcon60x60") ?? UIImage()).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 14))
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.4.5").foregroundColor(.gray) }
+                                HStack { Text(t(.title)).bold(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.5.0").foregroundColor(.gray) }
                                 Text(lang.lang == .zh ? "一款简洁的 iOS 网络测速工具，支持下载、上传、延迟、抖动与丢包检测，带指南针、IP 和手机号码归属地查询，支持离线 IP 和手机号码归属地查询。" : "A clean iOS network speed test tool supporting up to 10000 Mbps (10 Gbps), with download, upload, latency, jitter and packet loss tests, a compass, and online/offline IP and phone number lookup.").foregroundColor(.gray).font(.subheadline)
                             }
                         }
