@@ -4203,6 +4203,16 @@ final class CompassManager: NSObject, ObservableObject, CLLocationManagerDelegat
 struct CompassView: View {
     @ObservedObject var lang: LanguageManager
     @StateObject private var compass = CompassManager()
+    @State private var copiedCoords = false
+    @State private var copiedPlace = false
+    @State private var targetHeading: Double? = nil
+    private var headingDeviation: Double {
+        guard let t = targetHeading else { return 0 }
+        var d = t - compass.heading
+        while d > 180 { d -= 360 }
+        while d < -180 { d += 360 }
+        return d
+    }
     var placeText: String = "—"
     private var direction: String {
         let dirsZh = ["北","东北","东","东南","南","西南","西","西北"]
@@ -4236,9 +4246,19 @@ struct CompassView: View {
                         Image(systemName: "triangle.fill").font(.system(size: 30)).foregroundColor(.blue).scaleEffect(x: 0.7, y: 3.2).rotationEffect(.degrees(180)).frame(height: 90)
                     }.rotationEffect(.degrees(-compass.heading))
                     Circle().fill(LinearGradient(colors: [Color.white, Color(red: 0.88, green: 0.93, blue: 1.0)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 44, height: 44).shadow(color: Color.black.opacity(0.22), radius: 6, x: 0, y: 3)
+                    if targetHeading != nil {
+                        Image(systemName: "triangle.fill").font(.system(size: 20)).foregroundColor(.red).rotationEffect(.degrees(180)).offset(y: -112).rotationEffect(.degrees(headingDeviation))
+                    }
+                }
+                .contentShape(Circle())
+                .onTapGesture {
+                    if targetHeading == nil { targetHeading = compass.heading } else { targetHeading = nil }
                 }
                 Text("\(Int(compass.heading))°").font(.system(size: 56, weight: .semibold)).animation(nil, value: compass.heading)
                 Text(direction).foregroundColor(.white).animation(nil, value: direction)
+                if let t = targetHeading {
+                    Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.subheadline.bold()).foregroundColor(.red)
+                }
                 MetricTapBounce(shrink: 0.98) {
                 HStack {
                     VStack { Text(lang.lang == .zh ? "海拔" : "Altitude").foregroundColor(.white); Text("\(Int(compass.altitude)) \(lang.lang == .zh ? "米" : "m")").bold() }.frame(maxWidth: .infinity)
@@ -4248,15 +4268,27 @@ struct CompassView: View {
                 }
                 MetricTapBounce(shrink: 0.98) {
                 VStack(spacing: 4) {
-                    Text(lang.lang == .zh ? "当前坐标" : "Coordinates").foregroundColor(.white)
+                    Text(copiedCoords ? (lang.lang == .zh ? "已复制" : "Copied") : (lang.lang == .zh ? "当前坐标（点按复制）" : "Coordinates (tap to copy)")).foregroundColor(.white)
                     HStack {
                         VStack { Text(compass.latitude >= 0 ? (lang.lang == .zh ? "北纬" : "N") : (lang.lang == .zh ? "南纬" : "S")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.latitude))).bold() }.frame(maxWidth: .infinity)
                         VStack { Text(compass.longitude >= 0 ? (lang.lang == .zh ? "东经" : "E") : (lang.lang == .zh ? "西经" : "W")).foregroundColor(.white); Text(String(format: "%.4f°", abs(compass.longitude))).bold() }.frame(maxWidth: .infinity)
                     }
                 }.padding().liquidGlass(corner: 20)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    UIPasteboard.general.string = String(format: "%.6f, %.6f", compass.latitude, compass.longitude)
+                    copiedCoords = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copiedCoords = false }
+                }
                 }
                 MetricTapBounce(shrink: 0.98) {
-                HStack { VStack(alignment: .leading) { Text(lang.lang == .zh ? "位置" : "Place").foregroundColor(.white); Text(placeText != "—" ? placeText : compass.place).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
+                HStack { VStack(alignment: .leading) { Text(copiedPlace ? (lang.lang == .zh ? "已复制" : "Copied") : (lang.lang == .zh ? "位置（点按复制）" : "Place (tap to copy)")).foregroundColor(.white); Text(placeText != "—" ? placeText : compass.place).bold() }; Spacer() }.padding().liquidGlass(corner: 20)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    UIPasteboard.general.string = placeText != "—" ? placeText : compass.place
+                    copiedPlace = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copiedPlace = false }
+                }
                 }
                 Button { compass.start() } label: { Label(lang.lang == .zh ? "刷新定位" : "Refresh Location", systemImage: "location.circle").frame(maxWidth: .infinity).contentShape(Rectangle()) }.padding().foregroundColor(.white).background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: [Color(red: 0.35, green: 0.65, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.95)], startPoint: .top, endPoint: .bottom)))
             }.padding()
@@ -4739,7 +4771,7 @@ struct ContentView: View {
                 .frame(minWidth: 220)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
-                .liquidGlass(corner: 24)
+                .liquidGlass(corner: 18)
             }
             .disabled(engine.isRunning)
         }
