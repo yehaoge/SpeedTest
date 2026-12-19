@@ -4259,7 +4259,7 @@ struct CompassView: View {
     @State private var copiedPlace = false
     @State private var targetHeading: Double? = nil
     @State private var tubeLevel = false
-    private var tubeAngle: Double { if abs(compass.tiltX) > 0.7 { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return atan2(compass.tiltY, -compass.tiltZ) * 180 / Double.pi }
+    private var tubeAngle: Double { if abs(compass.tiltX) > 0.7 { var a = atan2(compass.tiltY, compass.tiltX) * 180 / Double.pi; if a > 90 { a -= 180 }; if a < -90 { a += 180 }; return a }; return compass.tiltY < 0 ? -compass.tiltAngle : compass.tiltAngle }
     private var headingDeviation: Double {
         guard let t = targetHeading else { return 0 }
         var d = t - compass.heading
@@ -4369,7 +4369,7 @@ struct CompassView: View {
                         Button { tubeLevel = true } label: { Text(lang.lang == .zh ? "管状" : "Tube").font(.system(size: 13, weight: .semibold)).foregroundColor(tubeLevel ? .black : .white).frame(width: 52, height: 28).background(tubeLevel ? Color.white : Color.clear).clipShape(Capsule()) }
                     }.padding(2).background(Color.white.opacity(0.25)).clipShape(Capsule()).overlay(Capsule().stroke(Color.white.opacity(0.9), lineWidth: 1)) }
                 }
-                Text((tubeLevel ? abs(tubeAngle) : compass.tiltAngle) < 0.5 ? (lang.lang == .zh ? "已水平" : "Level") : (lang.lang == .zh ? "倾斜 \(String(format: "%.1f", tubeLevel ? abs(tubeAngle) : compass.tiltAngle))°" : "Tilt \(String(format: "%.1f", tubeLevel ? abs(tubeAngle) : compass.tiltAngle))°")).font(.system(size: 23, weight: .semibold)).foregroundColor((tubeLevel ? abs(tubeAngle) : compass.tiltAngle) < 0.5 ? .green : .white)
+                Text((tubeLevel ? abs(tubeAngle) : compass.tiltAngle) < 0.5 ? (lang.lang == .zh ? "已水平" : "Level") : (lang.lang == .zh ? "倾角 \(String(format: "%.1f", tubeLevel ? abs(tubeAngle) : compass.tiltAngle))°" : "Tilt \(String(format: "%.1f", tubeLevel ? abs(tubeAngle) : compass.tiltAngle))°")).font(.system(size: 23, weight: .semibold)).foregroundColor((tubeLevel ? abs(tubeAngle) : compass.tiltAngle) < 0.5 ? .green : .white)
                 if let t = targetHeading {
                     Text(lang.lang == .zh ? "目标 \(Int(t))° · " + (abs(headingDeviation) < 3 ? "已对准" : "偏离 \(Int(abs(headingDeviation)))°，向\(headingDeviation > 0 ? "右" : "左")转") : "Target \(Int(t))° · " + (abs(headingDeviation) < 3 ? "Aligned" : "Off by \(Int(abs(headingDeviation)))°, turn \(headingDeviation > 0 ? "right" : "left")")).font(.system(size: 22, weight: .bold)).foregroundColor(.white)
                 }
